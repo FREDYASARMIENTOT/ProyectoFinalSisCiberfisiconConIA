@@ -15,11 +15,11 @@
 
 | ID | Criterio | Método | Precondición | Estado actual | Evidencia esperada |
 |---|---|---|---|---|---|
-| CA-01 | Windows reconoce el dispositivo USB | D/I | ESP32-CAM conectada por adaptador | **PASS** (FTDI COM11 + ESP32 responde a `esptool`) | `evidence/firmware/COM11_boot_full_*.log`, `esptool_chipid_*.log` |
+| CA-01 | Windows reconoce el dispositivo USB | D/I | ESP32-CAM conectada por adaptador | **PASS** (FTDI COM11 + ESP32 responde a `esptool`; el adaptador se desconectó a las 21:25, ver `HARDWARE_INVENTORY` §11) | `evidence/firmware/COM11_boot_full_*.log`, `esptool_chipid_*.log` |
 | CA-02 | El agente identifica el puerto COM correcto | I/T | Dispositivo conectado | **PARTIAL** (COM11 = ESP32-D0WD-V3; modelo de placa pendiente de fotos) | `10_port_detection.json` + `esptool_chipid_*.log` |
 | CA-03 | El firmware compila | T | arduino-cli + core ESP32 + sketch | **BLOCKED** (sin sketch ni arduino-cli) | `evidence/compilation/compile_*.log` + `.bin` |
 | CA-04 | El firmware se carga correctamente | T/D | Puerto confirmado, modo bootloader | **BLOCKED** (no autorizado aún; respaldo de flash en curso) | `evidence/firmware/flash_*.log` + arranque serial |
-| CA-05 | La cámara se inicializa | T | Firmware cargado | **FAIL** con el firmware actual: `camera_probe(): Detected camera not supported` (`0x20004`) | `evidence/firmware/COM11_boot_full_*.log` |
+| CA-05 | La cámara se inicializa | T | Firmware cargado | **FAIL**: primero `0x20004`; tras reconectar, OV3660 detectado y fallo `0x20002` al configurar 1600×1200. Ver `docs/CAMERA_ERROR_0x20004.md` | `evidence/firmware/COM11_boot_full_*.log`, `COM11_boot_after_reconnect_*.log` |
 | CA-06 | Se reciben imágenes | T | Cámara OK + Wi-Fi | **BLOCKED** | JPEG de `/capture` + métricas de FPS |
 | CA-07 | Python detecta rostros | T | Fuente de frames (ESP32 o webcam/video) | **NOT TESTED** | Test unitario + imagen anotada |
 | CA-08 | El modelo reconoce el rostro autorizado | T/D | Modelo entrenado + iluminación controlada | **NOT TESTED** | Matriz de confusión + captura de la UI |
@@ -29,6 +29,22 @@
 | CA-12 | La interfaz muestra el estado actualizado | D | App Python corriendo | **NOT TESTED** | Captura de la UI |
 | CA-13 | Se detecta la pérdida de comunicación | T | Simulador o desconexión real | **NOT TESTED** | Log de transición `STREAMING → COMM_LOST` |
 | CA-14 | Se conserva evidencia de las pruebas | I | Ejecución de pruebas | **PARTIAL** (solo entorno) | Índice de evidencias + hashes |
+
+## 1.1 Pruebas de diagnóstico adicionales (2026-11-07)
+
+| ID | Prueba | Resultado | Evidencia |
+|---|---|---|---|
+| P-01 | Enumeración USB/serie | `PASS` | `evidence/environment/10_port_detection.*` |
+| P-02 | Identificación de chip (`esptool chip-id`) | `PASS` | `evidence/firmware/esptool_chipid_2026-11-07.log` |
+| P-03 | Identificación de flash (`esptool flash-id`) | `PASS` | `evidence/firmware/esptool_flashid_2026-11-07.log` |
+| P-04 | Captura de arranque | `PASS` (log obtenido) | `evidence/firmware/COM11_boot_full_2026-11-07.log` |
+| P-05 | Inicialización de cámara | `FAIL` (`0x20004` primero; tras reconectar, OV3660 y `0x20002`) | `COM11_boot_full_*.log`, `COM11_boot_after_reconnect_*.log` |
+| P-06 | Lectura del PID del sensor | `NOT TESTED` (requiere firmware de diagnóstico y autorización) | — |
+| P-07 | Respaldo completo de 4 MB | `INCOMPLETE` (13/64 bloques; dos desconexiones USB) | `evidence/environment/flash_backup/`, `USB_DROPOUT_2026-11-07.md` |
+| P-08 | Fotos / modelo de placa | `BLOCKED` (no accesibles) | `evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md` §8 |
+| P-09 | Rúbrica del docente | `BLOCKED` (e-Aulas requiere login) | `references/COURSE_PAGE_2026-2E.md` |
+| P-10 | LEDs soldados y probados | `NOT TESTED` | — |
+| P-11 | Tres capturas de arranque para OV3660 | `NOT EXECUTED` (`spawn UNKNOWN`) | `evidence/environment/RECOVERY_REPORT_2026-11-07.md` |
 
 ## 2. Procedimientos detallados
 
@@ -146,3 +162,8 @@
 | 2026-11-07 | Identificación de flash | `PASS` | `esptool_flashid_*.log` | 4 MB, DIO 40 MHz |
 | 2026-11-07 | Inicialización de cámara | `FAIL` | `COM11_boot_full_*.log` | `Detected camera not supported` (0x20004) |
 | 2026-11-07 | Preflight | `BLOCKED` (2) / `WARN` (3) | `11_preflight.txt` | Falta arduino-cli y sketch |
+| 2026-11-07 21:24 | Respaldo de flash 64 KB | `INCOMPLETE` | `evidence/environment/flash_backup/` | 13/64 bloques; dos desconexiones USB |
+| 2026-11-07 21:25 | Desconexión del adaptador FTDI | `FAIL` (evento de hardware) | `HARDWARE_INVENTORY` §11 | COM11 desaparece del sistema |
+| 2026-11-07 21:32 | Arranque tras reconectar | `PASS` (log obtenido) | `COM11_boot_after_reconnect_*.log` | Detecta OV3660; falla `0x20002` |
+| 2026-11-07 21:34 | Segunda desconexión USB (5 s) | `FAIL` (evento de hardware) | `USB_DROPOUT_2026-11-07.md` | Se detiene el respaldo en 13/64 |
+| 2026-11-07 21:36 | Tres capturas de arranque | `NOT EXECUTED` | `RECOVERY_REPORT_2026-11-07.md` | `spawn UNKNOWN`; sin archivos |

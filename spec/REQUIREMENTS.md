@@ -17,6 +17,39 @@
 
 ---
 
+## 0. Fuentes y alineación con el material del docente
+
+| Código | Fuente | Ubicación |
+|---|---|---|
+| `DOCENTE` | Código/enunciado del curso 2026-2E (IA para Sistemas Ciberfísicos) | `references/teacher_code/`, `references/COURSE_PAGE_2026-2E.md` |
+| `ENCARGO` | Enunciado del proyecto entregado por el estudiante (SPEC-DRIVEN MASTER PROMPT) | Conversación del proyecto |
+| `DERIVADO` | Requisito técnico derivado del análisis (no exigido explícitamente) | Este documento |
+
+### 0.1 Lo que el material del docente sí establece
+
+| Tema | Evidencia en el material | Requisito |
+|---|---|---|
+| Stream MJPEG | `GET /mjpeg` en el sketch con cámara | RF-02 |
+| Detección Haar | `haarcascade_frontalface_default.xml` | RF-04 |
+| Reconocimiento LBPH | `cv2.face.LBPHFaceRecognizer_create()` | RF-05, RF-06 |
+| Umbral de confianza | `CONFIDENCE_THRESHOLD = 70.0` | RF-06, RF-07 |
+| LEDs verde/rojo | `PIN_LED_VERDE`, `PIN_LED_ROJO` | RF-09 |
+| Watchdog | `WATCHDOG_TIMEOUT_MS = 300` | RF-12 |
+| Control HTTP | `GET /control?status=&angle=` | RF-08 |
+| Control UDP | `struct '<Ihb'` | RF-08 (alternativa DevKit) |
+| Servo | `ESP32Servo` | **Descartado en v1** (decisión del propietario) |
+
+### 0.2 Lo que el material **no** establece
+
+- Rúbrica con criterios y porcentajes (la página de e-Aulas requiere login).
+- Entregables formales, fechas y formato de sustentación.
+- Gemelo digital, interfaz web, ACK o telemetría (provienen del `ENCARGO`, no del docente).
+- Modelo de placa ni sensor exactos.
+
+> **Regla:** ningún requisito del `ENCARGO` se presentará como exigencia del docente. Se implementará como valor agregado, marcado `ENCARGO` o `DERIVADO`.
+
+---
+
 ## 1. Requisitos funcionales
 
 ### RF-01 — Inicialización de cámara · MUST · T/D
@@ -69,9 +102,9 @@ La ESP32-CAM debe exponer una API HTTP autenticada o restringida a LAN para reci
 
 ### RF-09 — Actualización de indicadores físicos · MUST · D
 
-Cuando existan indicadores (LED integrado, LED externo, servo), el dispositivo debe aplicarlos y reflejarlos en su telemetría.
+Cuando existan indicadores (LED integrado o LEDs externos), el dispositivo debe aplicarlos y reflejarlos en su telemetría. En v1 se usan **solo LEDs**; el servomotor está descartado.
 
-**Criterio:** observación física del LED/servo + telemetría coherente. Si no hay servo, el requisito se limita al LED y se documenta.
+**Criterio:** observación física del LED verde/rojo + telemetría coherente. Cada LED externo debe llevar resistencia limitadora y estar documentado en `docs/LED_WIRING.md`.
 
 ### RF-10 — Interfaz web de estado · MUST · D
 
@@ -111,6 +144,9 @@ El gemelo digital debe distinguir `commanded_action` (esperado) de `physical_ack
 | RF-16 | El umbral LBPH y los parámetros de cámara deben ser configurables por archivo de configuración, sin recompilar. | SHOULD | I/T |
 | RF-17 | El sistema debe operar en modo `simulation` con webcam local o video pregrabado cuando la ESP32-CAM no esté disponible, marcando claramente los datos como simulados. | SHOULD | T |
 | RF-18 | El firmware debe identificarse con `device_id` único y versión, visibles en `/api/status`. | MUST | T |
+| RF-19 | Cada LED externo debe tener resistencia limitadora de corriente, montaje soldado sin protoboard y diagrama documentado; los GPIO no se fijan hasta confirmar la placa. | MUST | I/D |
+| RF-20 | El sistema debe identificar el modelo de placa y el PID del sensor de cámara con diagnóstico no destructivo, y documentarlo antes de fijar la configuración de pines. | MUST | T/I |
+| RF-21 | El firmware debe exponer los endpoints compatibles con el material del docente (`/mjpeg`, `/control`) además de la API extendida (`/api/status`). | SHOULD | T |
 
 ---
 
@@ -128,6 +164,8 @@ El gemelo digital debe distinguir `commanded_action` (esperado) de `physical_ack
 | NFR-08 | Portabilidad: Python ≥ 3.11 (probado en 3.14) y PowerShell 7 en Windows 11. | SHOULD | T |
 | NFR-09 | Seguridad: sin credenciales en el repositorio; endpoints de control solo en LAN; validación de payloads. | MUST | I/T |
 | NFR-10 | Trazabilidad: todo evento con timestamp, `device_id` y severidad. | MUST | T |
+| NFR-11 | No se desactivan protecciones eléctricas (brownout, watchdog) para ocultar problemas de alimentación; se mide y se corrige la causa. | MUST | I/T |
+| NFR-12 | El respaldo de la flash debe ser verificable (bloques completos, tamaño, SHA-256 y relectura) antes de cualquier escritura. | MUST | T/I |
 
 ---
 
@@ -145,8 +183,10 @@ El gemelo digital debe distinguir `commanded_action` (esperado) de `physical_ack
 
 | Tema | Estado | Acción |
 |---|---|---|
-| Entregables exactos y ponderación | PENDIENTE DE CONTRASTE | Solicitar guía al estudiante |
+| Rúbrica, criterios y ponderación | **NO DISPONIBLE** (e-Aulas requiere login; no está en el texto aportado) | Solicitar PDF o captura al estudiante |
+| Entregables exactos y formato | PENDIENTE DE CONTRASTE | Solicitar guía al estudiante |
 | ¿Se exige clasificación de emociones? | PENDIENTE DE CONTRASTE | No implementar hasta confirmar |
-| ¿Se exige un modelo específico (Eigenfaces/Fisherfaces/LBPH/CNN)? | PENDIENTE DE CONTRASTE | LBPH por defecto |
-| ¿Se exige servo/seguimiento motorizado? | PENDIENTE DE CONTRASTE | Implementar solo si hay hardware |
-| Formato de informe y sustentación | PENDIENTE DE CONTRASTE | Ajustar `docs/` |
+| ¿Se exige un modelo específico (Eigenfaces/Fisherfaces/LBPH/CNN)? | PENDIENTE DE CONTRASTE | LBPH por defecto (coincide con el docente) |
+| ¿Se exige servo? | **Descartado por el propietario en v1** | Reevaluar solo si la rúbrica lo exige |
+| PDF “Gemelos digitales” del curso (15.3 MB) | Parcial: se tiene Tao et al. 2019 (6.8 MB), no coincide | Solicitar el PDF del curso si es distinto |
+| Fechas y formato de sustentación | PENDIENTE DE CONTRASTE | Ajustar `docs/` |

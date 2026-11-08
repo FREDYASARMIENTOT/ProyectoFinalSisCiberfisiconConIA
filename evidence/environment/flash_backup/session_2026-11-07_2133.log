@@ -1,0 +1,17 @@
+[21:33:24] Respaldo de flash: puerto=COM11 chip=esp32 total=0x400000 chunk=0x10000
+[21:33:24] Salida: D:\Proyectos\ProyectoFinalSisCiberfisiconConIA\evidence\environment\flash_backup\original_flash_2026-11-07.bin
+[21:33:24] Bloque 1/64 @0x00000000 ya existe (65536 bytes); se reutiliza
+[21:33:24] Bloque 2/64 @0x00010000 ya existe (65536 bytes); se reutiliza
+[21:33:24] Bloque 3/64 @0x00020000 ya existe (65536 bytes); se reutiliza
+[21:33:24] Bloque 4/64 @0x00030000 ya existe (65536 bytes); se reutiliza
+[21:33:24] Bloque 5/64 @0x00040000 ya existe (65536 bytes); se reutiliza
+[21:33:24] Bloque 6/64 @0x00050000 ya existe (65536 bytes); se reutiliza
+[21:33:24] Bloque 7/64 @0x00060000 ya existe (65536 bytes); se reutiliza
+[21:33:25] Bloque 8/64 @0x00070000 intento 1
+[21:33:35] Bloque 9/64 @0x00080000 intento 1
+[21:33:44] Bloque 10/64 @0x00090000 intento 1
+[21:33:53] Bloque 11/64 @0x000A0000 intento 1
+[21:34:04] Puerto COM11 ausente. Esperando hasta 15 s a que reaparezca...
+[21:34:09] Puerto COM11 disponible de nuevo.
+[21:34:09] Bloque 12/64 @0x000B0000 intento 1
+[21:34:19] Bloque 13/64 @0x000C0000 intento 1

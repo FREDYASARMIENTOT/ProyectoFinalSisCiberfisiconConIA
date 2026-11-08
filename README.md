@@ -9,7 +9,7 @@ Prototipo académico de sistema ciberfísico: **ESP32-CAM → Wi-Fi → Python/O
 | Estado | **Fase 0–1 completada** (diagnóstico) · Fase 2–4 en curso |
 | Documento de auditoría | [`evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md`](evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md) |
 
-> ⚠️ **Estado del hardware (2026-11-07 21:10):** la ESP32-CAM **sí está conectada** en `COM11` (FTDI FT232R). Se identificó como **ESP32-D0WD-V3 rev 3.1**, 4 MB flash, PSRAM OK, MAC `20:50:0d:8d:0e:14`. La **cámara falla al inicializar** con el firmware actual (`0x20004`). No se ha escrito nada en la flash. Ver [`spec/HARDWARE_INVENTORY.md`](spec/HARDWARE_INVENTORY.md) y [`evidence/firmware/`](evidence/firmware/).
+> ⚠️ **Estado del hardware (2026-11-07 21:35):** la ESP32-CAM está en `COM11` (FTDI FT232R), identificada como **ESP32-D0WD-V3 rev 3.1**, 4 MB flash, PSRAM OK, MAC `20:50:0d:8d:0e:14`. El arranque tras reconectar **detecta un OV3660** y falla al configurar 1600×1200 (`0x20002`) por escrituras SCCB. El **respaldo de flash está en 13/64 bloques** por dos desconexiones USB; se reanuda con `-Resume`. **No se ha escrito nada en la flash.** Ver [`spec/HARDWARE_INVENTORY.md`](spec/HARDWARE_INVENTORY.md) y [`evidence/environment/USB_DROPOUT_2026-11-07.md`](evidence/environment/USB_DROPOUT_2026-11-07.md).
 
 ---
 

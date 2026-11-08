@@ -10,7 +10,7 @@
 | Estado | Fase 0–1 completada; fase 2 en curso |
 | Raíz del repositorio | `D:\Proyectos\ProyectoFinalSisCiberfisiconConIA` |
 
-> **Nota de procedencia.** La guía docente del proyecto no fue localizada en el equipo al momento de esta auditoría. Los requisitos de este documento se derivan del enunciado entregado por el estudiante (SPEC-DRIVEN MASTER PROMPT) y de la bibliografía disponible (`references/digital_twins_Tao_2019.pdf`). Cualquier requisito que provenga de la guía oficial debe marcarse como `PENDIENTE DE CONTRASTE` hasta verificar el documento del docente. Ver `spec/DECISIONS.md` (D-012).
+> **Nota de procedencia.** Se dispone del **material de referencia del curso 2026-2E** (código Arduino/Python y enunciado de la práctica) transcrito en `references/teacher_code/` y `references/COURSE_PAGE_2026-2E.md`. La **rúbrica formal con criterios y ponderaciones no está disponible**: la página de e-Aulas requiere autenticación y el texto aportado no la incluye. Los requisitos se clasifican por fuente (`DOCENTE`, `ENCARGO`, `DERIVADO`) y lo que dependa de la rúbrica queda `PENDIENTE DE CONTRASTE`. Ver `spec/DECISIONS.md` (D-012, D-020).
 
 ---
 
@@ -36,12 +36,12 @@ Construir y validar un gemelo digital funcional de reconocimiento y seguimiento 
 
 1. Identificar y documentar el hardware real disponible (ESP32-CAM, adaptador USB, ESP32 DevKit auxiliar) y su configuración.
 2. Compilar y cargar firmware reproducible en la ESP32-CAM desde CLI, con evidencia de compilación y de arranque.
-3. Transmitir imágenes desde la cámara al PC por Wi-Fi y procesarlas en Python.
+3. Recuperar la captura de imagen de la ESP32-CAM (prioridad absoluta) y transmitirla al PC por Wi-Fi.
 4. Detectar rostros y reconocer una identidad autorizada con un modelo LBPH y una política de umbral explícita.
-5. Producir una decisión interpretable y enviarla al dispositivo por HTTP.
-6. Confirmar físicamente la actuación (LED/servo) y reflejarla en el gemelo digital.
+5. Producir una decisión interpretable y enviarla al dispositivo por Wi-Fi.
+6. Confirmar físicamente la actuación con **LEDs** (servo descartado en v1) y reflejarla en el gemelo digital.
 7. Detectar pérdida de comunicación, reconectar y registrar los eventos.
-8. Entregar especificaciones, pruebas, evidencias y documentación de sustentación.
+8. Entregar especificaciones, pruebas, evidencias y documentación de sustentación alineadas con el material del docente.
 
 ## 3. Alcance
 
@@ -51,19 +51,35 @@ Construir y validar un gemelo digital funcional de reconocimiento y seguimiento 
 - Detección facial con Haar Cascade.
 - Reconocimiento facial con LBPH (OpenCV contrib) y umbral configurable.
 - Motor de decisión con estados: `AUTHORIZED`, `UNKNOWN`, `NO_FACE`, `ERROR`.
-- API HTTP de control en la ESP32 (LED, servo si existe, estado, ping).
+- API HTTP de control en la ESP32 (LED; servo descartado en v1), estado y ping.
 - Interfaz web local con vídeo, recuadros, identidad, confianza, estado de conexión, última orden, ACK físico y log de eventos.
 - Watchdog de comunicación, reconexión y registro de eventos.
 - Pruebas unitarias e integración; pruebas físicas cuando el hardware esté disponible.
 - Scripts PowerShell reproducibles y evidencias.
+- Diagnóstico de la cámara: revisión de cinta FFC, lectura de PID del sensor y firmware de diagnóstico (solo con autorización).
 
 ### 3.2 Fuera del alcance (v1)
 
-- Clasificación de emociones (alegría, tristeza, enojo): **no** es requisito inicial; solo se añadiría si la guía docente lo exige (ver `spec/DECISIONS.md` D-010).
+- Clasificación de emociones (alegría, tristeza, enojo): **no** es requisito inicial; solo se añadiría si la guía docente lo exige (ver `spec/DECISIONS.md` D-009).
+- **Servomotor**: descartado en v1 por decisión del propietario (2026-11-07); se reevalúa solo en una fase posterior.
 - Autenticación biométrica de alta seguridad o control de acceso real.
 - Exposición a Internet, multiusuario, nube.
 - Entrenamiento de redes neuronales profundas (se prioriza LBPH por fidelidad a la orientación docente y bajo costo).
 - Seguimiento con servomotores de precisión (se implementará solo si el hardware lo permite y con confirmación física).
+
+### 3.3 Alineación con el material del docente
+
+| Elemento | Estado | Ubicación |
+|---|---|---|
+| Curso 2026-2E (IA para Sistemas Ciberfísicos) | Identificado | `references/COURSE_PAGE_2026-2E.md` |
+| Sketch ESP32 sin cámara (UDP + LEDs + servo) | Transcrito | `references/teacher_code/esp32_no_camera_udp.ino` |
+| Sketch ESP32 con cámara (MJPEG + `/control`) | Transcrito | `references/teacher_code/esp32_cam_mjpeg.ino` |
+| Entrenamiento LBPH | Transcrito | `references/teacher_code/train_lbph.py` |
+| Reconocimiento + UDP | Transcrito | `references/teacher_code/recognize_udp.py` |
+| Rúbrica con criterios/ponderaciones | **NO DISPONIBLE** (login requerido; no está en el texto aportado) | — |
+| PDF “Gemelos digitales” del curso (15.3 MB) | Parcial: se tiene Tao et al. 2019 (6.8 MB), no coincide en tamaño | `references/digital_twins_Tao_2019.pdf` |
+
+**Decisión de arquitectura:** el material del docente usa la **webcam del PC** para el reconocimiento y la ESP32 solo como actuador (UDP) o stream (HTTP). El proyecto usará la **ESP32-CAM como fuente de vídeo** (es el objeto del proyecto) y conservará la compatibilidad con los endpoints `/mjpeg` y `/control` del docente, añadiendo telemetría/ACK como extensión.
 
 ## 4. Interesados
 

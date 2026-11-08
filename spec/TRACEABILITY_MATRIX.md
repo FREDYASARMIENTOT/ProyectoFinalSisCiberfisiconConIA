@@ -30,6 +30,9 @@
 | RF-16 | Configurabilidad | CA-03, CA-12 | `config/` + firmware | Inspección | Diff de config | NOT TESTED |
 | RF-17 | Modo simulación | CA-07, CA-12 | `python/camera` | `test_simulation.py` | Snapshot `mode=simulation` | NOT TESTED |
 | RF-18 | `device_id` y versión | CA-10 | Firmware | `curl` | JSON | BLOCKED |
+| RF-19 | LEDs con resistencia y diagrama | CA-11 | Firmware + `docs/LED_WIRING.md` | Inspección + prueba física | Foto + diagrama | NOT TESTED |
+| RF-20 | Identificación de placa y sensor | CA-02, CA-05 | Diagnóstico | `esptool` + PID | `HARDWARE_INVENTORY` | PARTIAL |
+| RF-21 | Compatibilidad `/mjpeg` y `/control` | CA-06, CA-10 | Firmware | `curl` | Texto/JSON | BLOCKED |
 
 ## 2. Requisitos no funcionales → verificación
 
@@ -54,7 +57,7 @@
 | CA-02 | JSON de puertos + placa | `evidence/environment/10_port_detection.json` | **PARTIAL** (modelo pendiente) |
 | CA-03 | Log de compilación + `.bin` | `evidence/compilation/compile_esp32cam.log` | BLOCKED |
 | CA-04 | Log de flash + arranque | `evidence/firmware/flash_esp32cam.log` | BLOCKED |
-| CA-05 | Log de cámara | `evidence/firmware/boot_*.log` | **FAIL** (`0x20004`) |
+| CA-05 | Log de cámara | `evidence/firmware/boot_*.log` | **FAIL** (`0x20004`) — ver `docs/CAMERA_ERROR_0x20004.md` |
 | CA-06 | JPEG + métricas | `evidence/camera/capture_*.jpg` | BLOCKED |
 | CA-07 | Test + imagen anotada | `evidence/acceptance/CA-07_*` | NOT TESTED |
 | CA-08 | Matriz de confusión | `evidence/acceptance/CA-08_confusion.json` | NOT TESTED |

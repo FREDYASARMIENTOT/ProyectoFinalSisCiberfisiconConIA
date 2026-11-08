@@ -31,6 +31,9 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `environment/09_summary.txt` / `.json` | Resumen legible por máquina |
 | `environment/10_port_detection.txt` / `.json` | Detección de COM11 (FTDI) |
 | `environment/11_preflight.txt` | Preflight (PASS/WARN/BLOCKED) |
+| `environment/USB_DROPOUT_2026-11-07.md` | Dos desconexiones USB y estado del respaldo (13/64) |
+| `environment/RECOVERY_REPORT_2026-11-07.md` | Auditoría de recuperación tras el cierre de DSH |
+| `environment/flash_backup/` | Bloques de 64 KB, manifiesto, sesión y (cuando complete) el binario de 4 MB |
 | `environment/pdf_pages/` | Render del PDF de Tao et al. para inspección |
 
 ### Firmware / hardware (2026-11-07)
@@ -38,6 +41,7 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | Archivo | Qué demuestra |
 |---|---|
 | `firmware/COM11_boot_full_2026-11-07.log` | Arranque completo: ESP-IDF 4.1, 4 MB, PSRAM OK, particiones |
+| `firmware/COM11_boot_after_reconnect_2026-11-07.log` | Arranque tras reconectar: detecta **OV3660**, falla `0x20002` al configurar 1600×1200 |
 | `firmware/COM11_boot_2026-11-07.log` / `.raw` | Primeras capturas del log |
 | `firmware/esptool_chipid_2026-11-07.log` | ESP32-D0WD-V3 rev 3.1, MAC |
 | `firmware/esptool_flashid_2026-11-07.log` | Flash 4 MB, DIO 40 MHz |

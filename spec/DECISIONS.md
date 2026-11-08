@@ -186,4 +186,143 @@
 
 **Decisión.** Antes de cualquier `write-flash` se ejecuta `esptool read-flash 0 0x400000` y se archiva el binario en `evidence/firmware/original_flash_backup_<fecha>.bin` con hash SHA-256 y log. La restauración se documenta con `write-flash 0x0 <backup>`.
 
-**Consecuencias.** Se preserva el estado original (4 MB). La lectura a 460800 falló con error SLIP; a 115200 también falla con “Read more than expected” cuando el bloque supera ~192 KB. Las lecturas de 64 KB son estables (probado en `0x5A000`). El respaldo completo por bloques de 64 KB queda **pendiente** y es requisito para la fase 7; no se ha escrito nada en la flash.
+**Consecuencias.** Se preserva el estado original (4 MB). La lectura a 460800 falló con error SLIP; a 115200 también falla con “Read more than expected” cuando el bloque supera ~192 KB. Las lecturas de 64 KB son estables (probado). Durante el respaldo del 2026-11-07 el adaptador USB **desapareció dos veces** (21:25 y 21:34); se conservan **13 bloques** (0x000000–0x0CFFFF) y el proceso es reanudable con `-Resume`. No se ha escrito nada en la flash.
+
+---
+
+## D-023 — Sensor OV3660 como hipótesis de trabajo
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA (pendiente de confirmación por PID directo)
+
+**Contexto.** El arranque inicial reportó `0x20004` (sensor no detectado). Tras reconectar, el firmware detectó un **OV3660** (driver `ov3660.c`) e intentó configurar 1600×1200, fallando con `0x20002` por escrituras SCCB fallidas.
+
+**Decisión.** Trabajar con la hipótesis **OV3660** y un firmware que:
+- soporte OV3660 (esp32-camera 2.x),
+- use VGA/SVGA en lugar de UXGA para la primera prueba,
+- no asuma que la placa es AI-Thinker hasta confirmar fotos y pines.
+
+**Consecuencias.** El sketch del docente (OV2640, 1600×1200) no se usará tal cual. El sketch de diagnóstico `firmware/esp32cam_diag/` ya contempla OV3660 y QVGA.
+
+---
+
+## D-024 — Diagnóstico de cámara sin flashear
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** No hay autorización de escritura y el enlace USB es inestable.
+
+**Decisión.** Mientras no haya autorización, el diagnóstico se limita a:
+1. capturas de arranque repetidas (3 veces) para ver si la detección del sensor es intermitente,
+2. inspección física de la cinta y del módulo,
+3. medición de tensiones (5 V, 3.3 V, 2.8 V),
+4. revisión del modelo de placa con fotos.
+
+**Consecuencias.** No se modifica el firmware ni la flash. La lectura directa del PID y la prueba de VGA/SVGA quedan para cuando se autorice el flasheo, con respaldo verificado.
+
+---
+
+## D-016 — Mantener los endpoints del docente
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** El sketch con cámara del docente expone `GET /mjpeg` y `GET /control?status=1&angle=110`. El proyecto necesita además telemetría y ACK.
+
+**Decisión.** Implementar `/mjpeg` y `/control` tal como los usa el docente, y añadir `/api/status` y `/api/control` (JSON) como extensión. `angle` se acepta y se ignora en v1.
+
+**Consecuencias.** El código de referencia del docente puede seguir usándose; la app del proyecto usa la API extendida. Se documenta en `spec/ARCHITECTURE.md` §5.5.
+
+---
+
+## D-017 — Servomotor fuera de la v1
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA (decisión del propietario)
+
+**Contexto.** El material del docente incluye servo, pero el propietario indicó: “no vamos a hacer lo del servomotor, queda descartado; si llegamos, sería hasta fase 2”.
+
+**Decisión.** No incluir servo en la v1, ni como dependencia, ni en el firmware, ni en el presupuesto. Los GPIO de servo no se reservan.
+
+**Consecuencias.** La actuación física se limita a LEDs. El seguimiento angular se registra como trabajo futuro.
+
+---
+
+## D-018 — LEDs soldados con resistencia y GPIO pendiente
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** El propietario tiene LEDs rojos/verdes de 2 patas, no usará protoboard y los soldará con cables. No se conoce aún el modelo exacto de placa ni los pines libres.
+
+**Decisión.** Cada LED llevará resistencia limitadora (220 Ω o 330 Ω) y se documentará en `docs/LED_WIRING.md`. **No se fijan GPIO** hasta confirmar el modelo de placa y los pines ocupados por cámara/SD/flash.
+
+**Consecuencias.** El diseño es seguro y verificable. La asignación final se hará después de la identificación física.
+
+---
+
+## D-019 — No desactivar protecciones eléctricas
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** El sketch del docente desactiva el detector de brownout (`WRITE_PERI_REG(RTC_CNTL_BROWNOUT_REG, 0)`).
+
+**Decisión.** El proyecto **no** desactivará brownout ni watchdogs. Si hay caídas de tensión, se mide y se corrige la alimentación.
+
+**Consecuencias.** Se detectan problemas reales en lugar de ocultarlos. Puede requerir fuente de 5 V más estable o cable más corto.
+
+---
+
+## D-020 — Rúbrica no disponible: no inventar requisitos
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** La URL de e-Aulas redirige al login y el texto aportado no contiene la rúbrica con criterios/ponderaciones.
+
+**Decisión.** Trabajar con lo que sí está documentado (código del docente, enunciado del curso) y marcar como `PENDIENTE DE CONTRASTE` todo lo que dependa de la rúbrica. No presentar requisitos del `ENCARGO` como exigencias del docente.
+
+**Consecuencias.** La entrega puede requerir ajustes cuando se obtenga la rúbrica. Se solicita al estudiante el PDF o captura.
+
+---
+
+## D-021 — La ESP32-CAM es la fuente de vídeo del reconocimiento
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** El código del docente entrena y reconoce con la webcam del PC (`cv2.VideoCapture(0)`) y usa la ESP32 solo como actuador (UDP) o stream (HTTP). El título y el encargo del proyecto piden la ESP32-CAM como sensor.
+
+**Decisión.** El pipeline del proyecto capturará frames de la ESP32-CAM (`/mjpeg` o `/capture`), manteniendo Haar + LBPH y el umbral del docente. La webcam queda como modo simulación (`mode=webcam`), no como fuente principal.
+
+**Consecuencias.** Se cumple el objeto del proyecto y se conserva la lógica del docente. Si el stream de la ESP32 no está disponible, se puede demostrar el pipeline con la webcam, marcado como simulación.
+
+---
+
+## D-022 — Respaldo obligatorio, verificable y reanudable
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** El respaldo de 4 MB falla en lecturas largas; además, el adaptador USB se desconectó durante el proceso.
+
+**Decisión.** El respaldo se hace en bloques de 64 KB con `-Resume`, verificando tamaño por bloque, concatenación ordenada, SHA-256, cabecera ESP, tabla de particiones y relectura de 3 bloques. Sin respaldo verificado no se solicita autorización de flasheo.
+
+**Consecuencias.** El proceso puede durar varias sesiones si el USB se desconecta. Los bloques ya leídos se conservan.
+
+---
+
+## D-025 — Respaldo primero; pruebas de arranque solo con autorización
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** La prueba de tres arranques coincidió con el cierre inesperado de DSH y no llegó a ejecutarse. Cada captura de arranque reinicia la placa.
+
+**Decisión.** No se repiten pruebas de arranque ni reinicios sin autorización expresa. La prioridad es completar el respaldo verificado. Cuando se autorice, las capturas serán de solo lectura serial y se guardarán por separado.
+
+**Consecuencias.** Menos riesgo de interrumpir el respaldo o de mover el cable. La prueba de cámara espera.
+
+---
+
+## D-026 — `spawn UNKNOWN` no es un fallo de hardware
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** El error `spawn UNKNOWN` ocurrió al intentar lanzar Python desde DSH; no se crearon archivos y la placa no se reinició por esa prueba. Python y COM11 funcionan ahora.
+
+**Decisión.** Tratarlo como un fallo del arnés de procesos (DSH/Node), no del hardware. No reinstalar ni modificar DSH; usar comandos más cortos y con salida a archivo.
+
+**Consecuencias.** Se evita una reinstalación innecesaria. Si se repite, se documenta con hora y comando exacto.

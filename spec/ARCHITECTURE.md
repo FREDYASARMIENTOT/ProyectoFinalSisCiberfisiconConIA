@@ -12,9 +12,9 @@
 ┌───────────────────────────── MUNDO FÍSICO ─────────────────────────────┐
 │                                                                        │
 │   ESP32-CAM (AI-Thinker u otra)          ESP32 DevKit (auxiliar, opcional) │
-│   ├─ Sensor OV2640/OV3660                ├─ LED / buzzer                  │
-│   ├─ LED rojo GPIO33 / flash GPIO4       └─ Servo (si se cablea)          │
-│   ├─ Servo (opcional, 5 V externo)                                        │
+│   ├─ Sensor OV2640/OV3660                ├─ LEDs (si se usa)               │
+│   ├─ LED rojo GPIO33 / flash GPIO4       └─ (sin servo en v1)              │
+│   ├─ LEDs externos (GPIO por confirmar)                                   │
 │   └─ Wi-Fi STA                                                            │
 │                                                                           │
 └───────────────┬───────────────────────────────────────────────┬──────────┘
@@ -135,14 +135,16 @@ Respuesta (ACK):
 }
 ```
 
-Acciones: `led` (`value`: bool), `servo` (`value`: 0–180, solo si existe), `ping` (sin efecto).
+Acciones: `led` (`value`: bool), `status` (`value`: 0/1, compatible con el docente), `ping` (sin efecto). El servo se omite en v1.
 
 ### 5.3 Endpoints de imagen
 
 | Endpoint | Método | Respuesta |
 |---|---|---|
-| `/stream` | GET | `multipart/x-mixed-replace; boundary=frame` |
+| `/mjpeg` | GET | `multipart/x-mixed-replace; boundary=frame` (nombre compatible con el docente) |
+| `/stream` | GET | Alias de `/mjpeg` |
 | `/capture` | GET | `image/jpeg` |
+| `/control?status=0\|1` | GET | `200 OK` texto plano (compatible con el docente) |
 | `/health` | GET | `200 OK` texto plano |
 
 ### 5.4 Seguridad del endpoint de control
@@ -150,6 +152,19 @@ Acciones: `led` (`value`: bool), `servo` (`value`: 0–180, solo si existe), `pi
 - Cabecera opcional `X-Device-Token` validada contra `config/secrets.h`.
 - Sin token válido ⇒ `401`.
 - El servidor solo escucha en la LAN; no se configura NAT/port forwarding.
+
+### 5.5 Compatibilidad con el material del docente
+
+El sketch del docente expone `GET /mjpeg` y `GET /control?status=1&angle=110`. Para no romper esa interfaz:
+
+| Ruta del docente | Comportamiento en el proyecto |
+|---|---|
+| `GET /mjpeg` | Idéntico (stream MJPEG) |
+| `GET /control?status=0` | LED rojo encendido, verde apagado (estado seguro) |
+| `GET /control?status=1` | LED verde encendido, rojo apagado |
+| `angle` | Se acepta y se ignora (no hay servo en v1); se registra en el log |
+
+La API extendida (`/api/status`, `/api/control` JSON, ACK) convive con la anterior; el cliente Python del proyecto usará la extendida, y el código del docente seguirá funcionando con la básica.
 
 ## 6. Modelo del gemelo digital
 
@@ -186,6 +201,9 @@ Campos adicionales internos (no exigidos, útiles para trazabilidad):
 | Concurrencia del firmware | `esp_http_server` con un handler de streaming y handlers independientes para control/estado | Permite atender control mientras se transmite vídeo |
 | Transporte | HTTP/JSON sobre LAN | Simple, depurable con `curl`, sin broker adicional |
 | Reconocimiento | Haar + LBPH | Bajo costo, sin GPU, alineado con visión clásica |
+| Fuente de vídeo | ESP32-CAM (`/mjpeg`) | Es el objeto del proyecto; la webcam queda como simulación |
+| Compatibilidad docente | `/mjpeg` y `/control` se mantienen | El código de referencia del docente sigue funcionando |
+| Servo | Fuera de v1 | Decisión del propietario (2026-11-07) |
 | Umbral | Configurable, con registro del valor aplicado | Permite analizar falsos positivos/negativos |
 | UI | FastAPI + HTML/JS estático, sin build | Menos dependencias, reproducible |
 | Estado | En memoria + log JSONL | Suficiente para demo; auditable |

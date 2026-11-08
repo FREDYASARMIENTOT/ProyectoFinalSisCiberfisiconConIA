@@ -20,12 +20,12 @@
 | PSRAM | **Presente** (el firmware imprime `PSRAM OK`); tamaño no determinado |
 | Puente USB-UART | **FTDI FT232R** (`0403:6001`, serial `A5069RR4`), COM11 |
 | Auto-reset | **Sí** — esptool entra al bootloader y reinicia por DTR/RTS |
-| Cámara | **Falla la inicialización** con el firmware actual: `camera_probe(): Detected camera not supported`, error `0x20004` |
+| Cámara | **OV3660 detectado** por el driver del firmware; falla al configurar 1600×1200 (`0x20002`) por escrituras SCCB fallidas |
 | Tarjeta SD | `Card Mount Failed` (no hay tarjeta insertada; esperado) |
 | ESP32 DevKit auxiliar | **No detectada** |
 | Modelo de placa | **Pendiente de confirmar con fotografías** (compatible con AI-Thinker ESP32-CAM) |
 | Estado para flasheo | Chip y puerto identificados; **falta confirmar modelo físico, resolver la cámara y completar el respaldo** |
-| Respaldo de flash | **Incompleto**: lecturas > ~192 KB fallan (`Read more than expected`); 64 KB estables |
+| Respaldo de flash | **Incompleto**: 13/64 bloques (0x00000–0xCFFFF, 832 KB); dos desconexiones USB (21:25 y 21:34); reanudable con `-Resume` |
 
 > El dispositivo ya contiene un firmware (ESP-IDF v4.1-dirty) que arranca, detecta PSRAM y falla al inicializar la cámara. **No se ha escrito nada en la flash.** El respaldo completo de 4 MB está pendiente: las lecturas de más de ~192 KB fallan con el adaptador actual; las de 64 KB son estables.
 
@@ -104,19 +104,14 @@ Archivos: `evidence/firmware/COM11_boot_full_2026-11-07.log`, `COM11_boot_2026-1
 
 | Aspecto | Observación |
 |---|---|
-| Inicialización | **Falla** de forma reproducible en dos arranques |
-| Código | `camera_probe(): Detected camera not supported` |
-| Error | `0x20004` (`ESP_ERR_NOT_SUPPORTED`) |
-| Causas probables | (a) cinta FFC mal insertada o dañada; (b) sensor distinto al esperado por el firmware (p. ej., OV3660/OV5640 con configuración OV2640); (c) módulo de cámara ausente o defectuoso; (d) firmware antiguo (IDF 4.1) que no soporta el sensor instalado |
-| Qué **no** se puede concluir aún | Que la cámara esté rota: primero hay que revisar la cinta y leer el PID del sensor |
+| Inicialización (21:10) | **Falla** con `camera_probe(): Detected camera not supported` (`0x20004`) |
+| Inicialización (21:32, tras reconectar) | **Detecta OV3660** (`ov3660.c`), pero falla al configurar 1600×1200 (`0x20002`) |
+| SCCB | Dos escrituras fallidas: `W [5825]=15 0 fail` y `W [3802]=00 1 fail` |
+| Causas probables | (a) cinta/conector con contacto marginal; (b) alimentación insuficiente; (c) resolución UXGA no sostenible; (d) firmware/driver antiguo |
+| Qué **no** se puede concluir aún | Que la cámara esté rota o que la placa sea AI-Thinker; falta confirmar PID directo y fotos |
+| Evidencia | `evidence/firmware/COM11_boot_after_reconnect_2026-11-07.log` |
 
-**Acción recomendada (física, sin flashear):**
-1. Desconectar la alimentación.
-2. Reseatar la cinta FFC en el conector de la placa y en el módulo (levantar la pestaña, insertar hasta el fondo, cerrar).
-3. Verificar orientación de los contactos.
-4. Volver a alimentar y capturar el arranque.
-
-Si persiste, se compilará un firmware de diagnóstico que lea el PID del sensor por SCCB (requiere autorización para flashear; antes se respalda la flash).
+**Hallazgo clave:** el sensor **sí responde** a la lectura de identificación (el driver lo reconoce como OV3660). El fallo está en la **escritura de registros** para aplicar la resolución, lo que apunta a contacto o alimentación, no a un sensor ausente.
 
 ## 5. Hardware esperado según el enunciado
 
@@ -128,7 +123,7 @@ Si persiste, se compilará un firmware de diagnóstico que lea el PID del sensor
 | Chip | ESP32 | ✅ ESP32-D0WD-V3 rev 3.1 |
 | Flash | 4 MB | ✅ 4 MB |
 | PSRAM | 4–8 MB | ✅ Presente (`PSRAM OK`), tamaño por determinar |
-| Cámara | OV2640 (posible OV3660/OV5640) | ❌ No inicializa; sensor por identificar |
+| Cámara | OV3660 (detectado por el driver; pendiente confirmación por PID directo) | ⚠️ Responde a identificación, falla al configurar 1600×1200 |
 | Cinta FFC | Presente y bien conectada | ❌ Por verificar físicamente |
 | Adaptador USB | CH340/CP2102/FTDI | ✅ FTDI FT232R con auto-reset |
 | Alimentación | 5 V ≥ 1 A | ❌ No medida |
@@ -153,7 +148,7 @@ En `references/` se preservaron:
 | `digital_twins_Tao_2019.pdf` | Tao et al., *Digital Twin in Industry: State-of-the-Art*, IEEE TII 2019 |
 | `Entregable_Lecciones_Aprendidas_Reto_ICT.docx` | Entregable de otra asignatura |
 
-**No se localizaron fotografías de los dispositivos** ni la guía docente del proyecto. Las fotos son necesarias para confirmar el modelo de placa y el sensor.
+**No se localizaron fotografías de los dispositivos** en el repositorio, en Descargas, en OneDrive ni en los adjuntos de la sesión de DSH. El estudiante indica que las proporcionó, pero **no llegaron al agente**. Se necesitan para confirmar el modelo de placa y el sensor; ver §11.
 
 ## 7. Procedimiento de identificación: estado
 
@@ -198,7 +193,76 @@ En `references/` se preservaron:
 | Adaptador FTDI + auto-reset | `PASS` |
 | ESP32 (chip, flash, MAC) | `PASS` |
 | Modelo de placa | `PARTIAL` — pendiente de fotos |
-| Cámara | `FAIL` (firmware actual) — causa por diagnosticar |
+| Cámara | `FAIL` — OV3660 detectado, `0x20002` al configurar 1600×1200 |
 | PSRAM | `PASS` (presente) |
 | Servo / LEDs externos | `NOT TESTED` |
 | ESP32 DevKit | `NOT DETECTED` |
+| Respaldo de flash | `INCOMPLETO` (13/64 bloques) |
+| Prueba de 3 arranques | `NOT EXECUTED` (`spawn UNKNOWN`) |
+
+## 11. Eventos recientes y bloqueos (2026-11-07 21:20–21:45)
+
+### 11.1 Desconexión del adaptador USB
+
+| Hora | Evento |
+|---|---|
+| 21:24:09 | Inicia respaldo en bloques de 64 KB |
+| 21:24:09–21:25:07 | Bloques 1–7 leídos correctamente (0x00000–0x6FFFF, 448 KB) |
+| 21:25:08 | Bloque 8: `PermissionError(13, 'Acceso denegado')` al configurar el puerto |
+| 21:25:10 | `Could not open COM11 ... FileNotFoundError` (el puerto ya no existe) |
+| 21:25:12 | Tercer intento: el puerto sigue ausente |
+| 21:26+ | `Get-PnpDevice` no muestra el FTDI `VID_0403`; no hay ningún puerto COM; no aparecen eventos en el log de Sistema |
+| 21:32 | El usuario reconecta el adaptador; COM11 vuelve con el mismo VID/PID |
+| 21:33:24 | Reanudación con `-Resume`; se reutilizan los 7 bloques |
+| 21:34:04 | Bloque 12: el puerto desaparece de nuevo; reaparece a las 21:34:09 (5 s) |
+| 21:34:19 | Bloque 13 completado; se detiene por instrucción del usuario (13/64) |
+
+**Interpretación:** no es un bloqueo de software (otro proceso); el dispositivo USB **desapareció del sistema**. Causas probables:
+- **manipulación física del montaje**: la primera desaparición (21:25) coincide con la reconexión del usuario a las 21:32; si se desenchufó para revisar la cinta, no es un fallo del adaptador. La segunda (21:34, 5 s) pudo ser movimiento del cable,
+- cable USB o conector flojo,
+- adaptador FTDI sobrecalentado o defectuoso,
+- caída de alimentación durante la operación sostenida,
+- puerto/hub USB inestable.
+
+**Estado:** el respaldo queda pausado en **13/64 bloques**. Los bloques se conservan en
+`evidence/environment/flash_backup/_chunks_original_flash_2026-11-07/`.
+
+**Reanudación (cuando el puerto vuelva):**
+
+```powershell
+.\scripts\detect_ports.ps1
+.\scripts\backup_flash.ps1 -Port COMx -Output evidence\environment\flash_backup\original_flash_2026-11-07.bin -Resume
+```
+
+### 11.2 Fotografías
+
+No se encontraron imágenes de la placa ni del montaje en:
+`references/`, `evidence/`, Descargas, OneDrive, ni en los adjuntos de la sesión.
+El estudiante afirma haberlas proporcionado, pero no están accesibles para el agente.
+**Acción:** subirlas de nuevo (frontal y trasera, nítidas, con el silkscreen legible).
+
+### 11.3 Cámara
+
+El error cambió tras reconectar: de `0x20004` (sensor no detectado) a `0x20002` (OV3660 detectado, fallo al configurar 1600×1200). Diagnóstico detallado y procedimiento seguro en `docs/CAMERA_ERROR_0x20004.md` y `docs/CAMERA_RIBBON_CHECK.md`.
+
+### 11.4 Estado del respaldo
+
+| Elemento | Valor |
+|---|---|
+| Bloques completos | **13 de 64** |
+| Cobertura | 0x000000–0x0CFFFF (832 KB de 4 MB) |
+| Archivo concatenado | No generado (el script no llegó a esa fase) |
+| SHA-256 del respaldo | Pendiente |
+| Integridad parcial | Bloque 0: cabecera `0xE9` y particiones `0xAA 0x50` verificadas; hashes por bloque en `partial_chunks_manifest_2026-11-07.sha256` |
+| Integridad global | No verificable hasta completar los 64 bloques |
+
+**Decisión:** no se insiste tras la segunda desconexión. Se reanuda cuando el enlace USB sea estable (otro cable/puerto, sin hub, alimentación estable). Ver `evidence/environment/USB_DROPOUT_2026-11-07.md`.
+
+### 11.5 Prueba de tres arranques — NO EJECUTADA
+
+La prueba se intentó a las ~21:36, pero el arnés devolvió `Error: spawn UNKNOWN` y DeepSeek Harness se cerró. **No se creó ningún archivo** `COM11_boot_test_*.log` y no hay evidencia de reinicio de la placa por esa prueba. El último arranque válido es el de las 21:32.
+
+### 11.6 Auditoría de recuperación
+
+Informe completo: `evidence/environment/RECOVERY_REPORT_2026-11-07.md`.
+Resumen: 13/64 bloques verificados (13/13 hashes OK), COM11 presente y estable, sin procesos bloqueando el puerto, sketch de diagnóstico compilado y **nada escrito en la flash**.

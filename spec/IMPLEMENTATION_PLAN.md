@@ -44,9 +44,9 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
 ### Fase 2 — Requisitos 🟡
 
-**Objetivo:** convertir el enunciado en requisitos verificables.
-**Hecho:** RF-01…RF-18, NFR-01…NFR-10, restricciones y pendientes de contraste.
-**Pendiente:** validar contra la guía docente; priorizar con el estudiante.
+**Objetivo:** convertir el enunciado en requisitos verificables y alinearlos con el material del docente.
+**Hecho:** RF-01…RF-21, NFR-01…NFR-12; clasificación por fuente (`DOCENTE`/`ENCARGO`/`DERIVADO`); código de referencia transcrito.
+**Pendiente:** obtener la rúbrica formal (e-Aulas requiere login) y validar prioridades con el estudiante.
 
 ### Fase 3 — Especificación funcional y técnica 🟡
 
@@ -84,7 +84,7 @@ Orden propuesto (cada paso con prueba):
 
 ### Fase 7 — Carga controlada ⛔
 
-**Bloqueada hasta:** confirmar el modelo físico de la placa (fotos), resolver el fallo de cámara (`0x20004`) y completar el respaldo de la flash.
+**Bloqueada hasta:** completar el respaldo verificado de 4 MB (13/64 bloques; dos desconexiones USB), confirmar el modelo físico de la placa y resolver el fallo de cámara (`0x20002` con OV3660 detectado).
 **Pasos:** preflight → `detect_ports -RequireSingle` → verificar firmware → flash → monitor serial.
 
 ### Fase 8 — Pruebas físicas ⛔
@@ -122,11 +122,13 @@ Orden propuesto (cada paso con prueba):
 
 | Dependencia | Necesaria para | Estado |
 |---|---|---|
-| ESP32-CAM conectada e identificada | Fases 6–8 | ✅ ESP32-D0WD-V3, COM11 |
+| ESP32-CAM conectada e identificada | Fases 6–8 | ⚠️ Identificada, pero **desconectada desde 21:25** |
 | Cámara funcional | CA-05/06, demo | ⛔ fallo `0x20004` |
-| Fotografías de las placas | Identificación del modelo | ⛔ |
-| Guía docente | Requisitos definitivos | ⛔ |
-| `arduino-cli` portable | Compilación/carga | ⬜ (instalable) |
+| Respaldo de flash verificado | Fase 7 | ⛔ 13/64 bloques (dos desconexiones USB) |
+| Fotografías de las placas | Identificación del modelo | ⛔ no accesibles |
+| Rúbrica del docente | Requisitos definitivos | ⛔ e-Aulas requiere login |
+| `arduino-cli` portable | Compilación/carga | ✅ 1.5.1 en `tools/arduino-cli/` |
+| Dependencias Python | Pipeline/UI | ✅ instaladas en `.venv` |
 | Red Wi-Fi operativa | Streaming | ⚠️ Wi-Fi del PC sin conexión; Ethernet OK |
 
 ---

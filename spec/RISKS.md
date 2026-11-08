@@ -29,28 +29,25 @@
 | R-14 | Pérdida de tiempo por ausencia de hardware | 4 | 3 | 12 | Modo simulación (webcam/video) para avanzar en visión y UI | Mitigado parcialmente |
 | R-15 | El servo consume demasiado y reinicia la placa | 3 | 3 | 9 | Fuente externa 5 V, GND común, no alimentar desde 3.3 V | Abierto |
 | R-16 | Evidencias insuficientes para la sustentación | 2 | 4 | 8 | Evidencia por fase; índice en `evidence/`; matriz de trazabilidad | Abierto |
-| R-17 | **La cámara no inicializa** (`0x20004`): cinta FFC, sensor no soportado o módulo defectuoso | 5 | 4 | 20 | Reseatar la cinta; identificar el sensor; compilar firmware con la config correcta; si el módulo está dañado, reemplazarlo | **Abierto (bloqueante)** |
-| R-18 | Lectura/escritura de flash inestable en bloques grandes (error SLIP / “Read more than expected”) | 4 | 3 | 12 | Leer en bloques de 64 KB (estable); revisar cable/alimentación; probar otro adaptador; no flashear hasta completar el respaldo | **Abierto** |
+| R-17 | **La cámara no inicializa**: OV3660 detectado, falla al configurar 1600×1200 (`0x20002`) por escrituras SCCB fallidas | 5 | 4 | 20 | Reseatar la cinta; repetir arranques; medir 3.3 V/2.8 V; compilar con esp32-camera 2.x y VGA/SVGA; si el módulo está dañado, reemplazarlo | **Abierto (bloqueante)** |
+| R-18 | **Respaldo de flash incompleto**: lecturas largas fallan y el adaptador USB se desconectó; 13/64 bloques | 5 | 4 | 20 | Bloques de 64 KB, `-Resume`, otro cable/puerto, fuente estable, pausas; no flashear sin respaldo verificado | **Abierto (bloqueante)** |
+| R-19 | GPIO de LED en conflicto con SD/strapping (12, 13, 14, 15) | 3 | 3 | 9 | No fijar GPIO hasta confirmar placa; evitar 12/15; documentar en `docs/LED_WIRING.md` | Abierto |
+| R-20 | La rúbrica podría exigir servo o webcam y no estar cubiertos | 3 | 3 | 9 | Mantener compatibilidad `/mjpeg` y `/control`; reevaluar servo solo si la rúbrica lo pide | Abierto |
+| R-21 | Cierre inesperado de DSH durante comandos (`spawn UNKNOWN`) | 3 | 3 | 9 | Comandos cortos, salida a archivo, auditoría de recuperación; no reinstalar DSH sin diagnóstico | Abierto |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 
 ### R-17 — La cámara no inicializa (20) · **bloqueante**
 
-- **Señal:** `camera_probe(): Detected camera not supported` y `Camera init failed with error 0x20004` en dos arranques.
-- **Acción inmediata:** reseatar la cinta FFC; probar con otra cinta/módulo si hay repuesto; leer el PID del sensor con un sketch de diagnóstico.
-- **Contingencia:** si el sensor o la cinta están dañados, conseguir un módulo OV2640 de repuesto (bajo costo) o documentar la limitación y demostrar el pipeline con la webcam del PC en modo simulación.
+- **Señal:** primero `0x20004` (sensor no detectado); tras reconectar, el driver detecta **OV3660** e intenta 1600×1200, pero falla con `0x20002` por escrituras SCCB (`0x5825`, `0x3802`).
+- **Acción inmediata:** reseatar la cinta FFC (`docs/CAMERA_RIBBON_CHECK.md`); repetir 3 arranques para ver si la detección es intermitente; medir 3.3 V/2.8 V; probar VGA/SVGA en firmware nuevo.
+- **Contingencia:** si el sensor o la cinta están dañados, conseguir un módulo de repuesto o documentar la limitación y demostrar el pipeline con la webcam en modo simulación.
 
-### R-01 — Guía docente ausente (16)
+### R-18 — Respaldo de flash incompleto (20) · **bloqueante**
 
-- **Señal:** solo hay bibliografía (Tao et al.) y un entregable de otra asignatura.
-- **Acción:** solicitarla; mientras tanto, mantener requisitos marcados.
-- **Contingencia:** si no aparece, entregar con base en el enunciado y declararlo.
-
-### R-05 — Alimentación (12)
-
-- **Señal:** reinicios al iniciar Wi-Fi, imagen corrupta, `Brownout detector was triggered`.
-- **Acción:** fuente 5 V/1 A, cable corto, capacitor 470 µF cerca de 5 V/GND.
-- **Contingencia:** usar el adaptador MB con alimentación estable; reducir resolución.
+- **Señal:** lecturas > ~192 KB fallan con `Read more than expected`; en el respaldo del 2026-11-07 el FTDI desapareció en el bloque 8/64 y volvió a desaparecer en el bloque 12 (5 s). Se detuvo con **13/64** bloques verificados.
+- **Acción:** reconectar en otro puerto/cable (sin hub), usar bloques de 64 KB y `-Resume`, pausas entre bloques, fuente estable.
+- **Regla:** no se solicita autorización de flasheo hasta que el respaldo esté completo y verificado (tamaño, SHA-256, cabecera, particiones y relectura).
 
 ### R-08 — Precisión LBPH (12)
 
