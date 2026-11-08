@@ -53,6 +53,11 @@
 | P-17 | Configuración de compilación en la IDE | `PASS` (4 MB, DIO, 40 MHz, PSRAM, Huge APP, 115200, COM11) | `arduino_ide_compile_success_2026-11-07.png` |
 | P-18 | Compilación del sketch de diagnóstico en la IDE | `PASS` (“Compilado”, 372 749 bytes, 11 %) | `evidence/compilation/arduino_ide_build_2026-11-07/` |
 | P-19 | Upload / Monitor / Erase / Burn | `NOT EXECUTED` (correcto) | Sin procesos esptool/avrdude |
+| P-20 | SelfTest del script v2 (64 bloques ficticios) | `PASS` (7/7: cobertura, ensamblado, faltante, hash, truncado, sin hash, protección) | `BACKUP_SCRIPT_AUDIT_2026-11-08.md` |
+| P-21 | DryRun v2 contra 13 bloques reales | `PASS` (13/64, 51 faltantes, no ensambla) | `OFFLINE_AUDIT_2026-11-08.md` |
+| P-22 | Compilación del sketch seguro de cámara | `PASS` (373 121 bytes, 11 %) | `COMPILE_DIAG_SAFE_2026-11-08.md` |
+| P-23 | Respaldo completo 64/64 | `PENDING` | `flash_backup/` |
+| P-24 | Captura de un frame de cámara | `PENDING` (requiere autorización) | `CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md` |
 
 ## 2. Procedimientos detallados
 
@@ -182,3 +187,8 @@
 | 2026-11-07 22:13 | Configuración IDE | `PASS` | `arduino_ide_compile_success_2026-11-07.png` | 4 MB, DIO, 40 MHz, PSRAM, Huge APP, 115200, COM11 |
 | 2026-11-07 22:13 | Compilación IDE | `PASS` | `arduino_ide_build_2026-11-07/` | “Compilado”, 372 749 bytes (11 %) |
 | 2026-11-07 22:13 | Upload/Monitor/Erase/Burn | `NOT EXECUTED` | Sin procesos esptool/avrdude | La placa no se tocó |
+| 2026-11-08 | SelfTest script v2 | `PASS` (7/7) | `logs/backup_safe_v2_selftest_*.log` | 64 bloques ficticios |
+| 2026-11-08 | DryRun v2 | `PASS` (13/64) | `logs/backup_safe_v2_dryrun_*.log` | 51 faltantes; no ensambla |
+| 2026-11-08 | Compilación sketch seguro | `PASS` | `COMPILE_DIAG_SAFE_2026-11-08.md` | 373 121 bytes (11 %) |
+| 2026-11-08 | Respaldo 64/64 | `PENDING` | — | No ejecutado |
+| 2026-11-08 | Frame de cámara | `PENDING` | — | No ejecutado |

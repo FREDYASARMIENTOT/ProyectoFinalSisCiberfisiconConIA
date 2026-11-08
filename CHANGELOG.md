@@ -2,6 +2,30 @@
 
 Todas las fechas en America/Bogota (UTC−05:00). Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y versionado semántico.
 
+## [0.2.0] — 2026-11-08
+
+### Añadido
+
+- `scripts/backup_flash_safe_v2.ps1` con `-DryRun`, `-Resume`, `-SelfTest`, `-DoubleRead`, SHA-256 por bloque, comprobación de MAC, protección de archivos y ensamblado condicionado a 64/64.
+- SelfTest con 64 bloques ficticios: **7/7 PASS**.
+- DryRun real: **13/64** bloques, 51 faltantes, sin ensamblar (exit 2).
+- `firmware/esp32cam_diag_safe/esp32cam_diag_safe.ino` (sin Wi-Fi/SD/LEDs/servo; VGA → SVGA → UXGA; PID si init OK).
+- Compilación del sketch seguro: **373 121 bytes (11 %)**, no flasheado.
+- Evidencias: `OFFLINE_AUDIT_2026-11-08.md`, `BACKUP_SCRIPT_AUDIT_2026-11-08.md`, `CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md`.
+
+### Cambiado
+
+- Documentación de respaldo/cámara/IDE actualizada.
+- Configuración de Arduino IDE registrada: ESP32 Dev Module, 4 MB, DIO, 40 MHz, PSRAM, Huge APP, 115200, COM11.
+
+### Pendiente
+
+- Respaldo 64/64 y SHA-256 final.
+- Un frame válido de cámara (VGA/SVGA/UXGA).
+- Autorización para ejecutar el respaldo real y/o flashear el sketch de diagnóstico.
+
+---
+
 ## [0.1.0] — 2026-11-07
 
 ### Añadido

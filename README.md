@@ -6,10 +6,10 @@ Prototipo académico de sistema ciberfísico: **ESP32-CAM → Wi-Fi → Python/O
 |---|---|
 | Asignatura | Sistemas Ciberfísicos — Maestría en Ingeniería, Ciencia y Tecnología, Universidad del Rosario |
 | Autor | Fredy Alejandro Sarmiento Torres |
-| Estado | **Fase 0–1 completada** (diagnóstico) · Fase 2–4 en curso |
+| Estado | **Fase 0–1 (diagnóstico)** · recuperación **NO validada** · Fase 2–4 en curso |
 | Documento de auditoría | [`evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md`](evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md) |
 
-> ⚠️ **Estado del hardware (2026-11-07 21:35):** la ESP32-CAM está en `COM11` (FTDI FT232R), identificada como **ESP32-D0WD-V3 rev 3.1**, 4 MB flash, PSRAM OK, MAC `20:50:0d:8d:0e:14`. El arranque tras reconectar **detecta un OV3660** y falla al configurar 1600×1200 (`0x20002`) por escrituras SCCB. El **respaldo de flash está en 13/64 bloques** por dos desconexiones USB; se reanuda con `-Resume`. **No se ha escrito nada en la flash.** Ver [`spec/HARDWARE_INVENTORY.md`](spec/HARDWARE_INVENTORY.md) y [`evidence/environment/USB_DROPOUT_2026-11-07.md`](evidence/environment/USB_DROPOUT_2026-11-07.md).
+> ⚠️ **Estado del hardware (2026-11-08):** la ESP32-CAM está en `COM11` (FTDI FT232R), identificada como **ESP32-D0WD-V3 rev 3.1**, 4 MB flash, PSRAM OK, MAC `20:50:0d:8d:0e:14`. El arranque tras reconectar **detecta un OV3660** y falla al configurar 1600×1200 (`0x20002`) por escrituras SCCB. El **respaldo de flash está en 13/64 bloques**; el script seguro v2 está probado offline (SelfTest 7/7) pero **no se ejecutó**. El sketch `esp32cam_diag_safe` está **compilado, no flasheado**. **No se ha escrito nada en la flash.** Ver [`spec/HARDWARE_INVENTORY.md`](spec/HARDWARE_INVENTORY.md), [`evidence/environment/OFFLINE_AUDIT_2026-11-08.md`](evidence/environment/OFFLINE_AUDIT_2026-11-08.md) y [`evidence/firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md`](evidence/firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md).
 
 ---
 
@@ -23,10 +23,10 @@ ESP32-CAM ──MJPEG/HTTP──▶ Python (Haar + LBPH) ──decisión──�
                               Gemelo digital + UI web
 ```
 
-- **Captura**: ESP32-CAM con cámara OV2640 (u otro sensor identificado).
+- **Captura**: ESP32-CAM con sensor detectado **OV3660** (pendiente de confirmar PID/modelo).
 - **Detección**: Haar Cascade en el PC.
 - **Reconocimiento**: LBPH con umbral explícito (`AUTHORIZED` / `UNKNOWN`).
-- **Actuación**: LED (y servo si el hardware se confirma), con **ACK físico**.
+- **Actuación**: **LEDs** con ACK físico; **servo descartado en v1**.
 - **Gemelo digital**: estado esperado vs. confirmado, latencia, eventos.
 - **Tolerancia a fallos**: watchdog, reconexión y registro.
 

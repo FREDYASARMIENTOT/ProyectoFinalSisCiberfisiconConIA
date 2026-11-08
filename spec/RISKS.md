@@ -34,9 +34,11 @@
 | R-19 | GPIO de LED en conflicto con SD/strapping (12, 13, 14, 15) | 3 | 3 | 9 | No fijar GPIO hasta confirmar placa; evitar 12/15; documentar en `docs/LED_WIRING.md` | Abierto |
 | R-20 | La rúbrica podría exigir servo o webcam y no estar cubiertos | 3 | 3 | 9 | Mantener compatibilidad `/mjpeg` y `/control`; reevaluar servo solo si la rúbrica lo pide | Abierto |
 | R-21 | Cierre inesperado de DSH durante comandos (`spawn UNKNOWN`) | 3 | 3 | 9 | Comandos cortos, salida a archivo, auditoría de recuperación; no reinstalar DSH sin diagnóstico | Abierto |
-| R-22 | El script de respaldo reanuda por tamaño, no por hash; puede reutilizar un bloque corrupto y “bendecirlo” en un nuevo manifiesto | 3 | 4 | 12 | Comparar SHA-256 contra manifiesto inmutable; rechazar y releer bloques corruptos; añadir `-VerifyOnly` | Abierto |
-| R-23 | El script borra el archivo final si existe y puede sobrescribir bloques sin `-Resume` | 2 | 4 | 8 | Abortar si existe el final o los bloques; conservar copia `.bak`; exigir `-Force` explícito | Abierto |
-| R-24 | La IDE guarda `board=nano` y `serial.port=COM9`; un Upload accidental podría apuntar al dispositivo equivocado | 3 | 3 | 9 | Verificar `Herramientas > Placa/Puerto` antes de compilar; usar solo **Verify**, no Upload; no abrir el Monitor Serie | Abierto |
+| R-22 | El script de respaldo reanuda por tamaño, no por hash; puede reutilizar un bloque corrupto y “bendecirlo” en un nuevo manifiesto | 3 | 4 | 12 | **Mitigado por `backup_flash_safe_v2.ps1`** (SHA-256 por bloque, sin sobrescritura, SelfTest 7/7); no ejecutado contra hardware | Mitigado |
+| R-23 | El script borra el archivo final si existe y puede sobrescribir bloques sin `-Resume` | 2 | 4 | 8 | **Mitigado por v2**: aborta si el final existe sin `-Force` y si hay bloques sin `-Resume` | Mitigado |
+| R-24 | La IDE guarda `board=nano` y `serial.port=COM9`; un Upload accidental podría apuntar al dispositivo equivocado | 3 | 3 | 9 | Preferencias corregidas a ESP32/COM11; verificar `Herramientas > Placa/Puerto` antes de cualquier Upload | Mitigado |
+| R-25 | La lectura real con v2 reinicia la placa al entrar al bootloader y `-DoubleRead` duplica el tiempo | 3 | 3 | 9 | Ejecutar solo con autorización y cable estable; detenerse si COM11 desaparece | Abierto |
+| R-26 | El sketch seguro no puede leer el PID si `esp_camera_init` falla antes | 3 | 2 | 6 | Documentar el error; revisar cinta/alimentación/pines antes de concluir | Abierto |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 

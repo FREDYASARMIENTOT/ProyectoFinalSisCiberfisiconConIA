@@ -35,6 +35,8 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `environment/RECOVERY_REPORT_2026-11-07.md` | Auditoría de recuperación tras el cierre de DSH |
 | `environment/PRE_RESUME_AUDIT_2026-11-07.md` | Auditoría pasiva de bloques, script, COM11 y herramientas (22:00) |
 | `environment/ARDUINO_IDE_AUDIT_2026-11-07.md` | Auditoría de Arduino IDE 1.8.19 y sesión de compilación supervisada |
+| `environment/OFFLINE_AUDIT_2026-11-08.md` | Auditoría offline, estado del respaldo y trazabilidad |
+| `environment/BACKUP_SCRIPT_AUDIT_2026-11-08.md` | Defectos D1–D7 y correcciones del script v2 + SelfTest |
 | `environment/flash_backup/` | Bloques de 64 KB, manifiesto, sesión y (cuando complete) el binario de 4 MB |
 | `environment/pdf_pages/` | Render del PDF de Tao et al. para inspección |
 
@@ -50,6 +52,7 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `firmware/esptool_readflash_*.log` | Intentos de respaldo (fallidos por límite de lectura) |
 | `firmware/chunk_5A000.bin` | Prueba de lectura estable de 64 KB |
 | `firmware/COM11_camera_error.txt` | (por crear) análisis del error `0x20004` |
+| `firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md` | Plan de pruebas PID/VGA/SVGA/UXGA e hipótesis |
 
 ### Compilación en Arduino IDE (2026-11-07 22:13)
 
@@ -61,6 +64,8 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `compilation/arduino_ide_tools_menu_2026-11-07.png` | Menú Herramientas de la IDE |
 | `compilation/arduino_ide_port_com11b_2026-11-07.png` | Puerto COM11 seleccionado |
 | `compilation/COMPILE_DIAG_2026-11-07.md` | Compilación previa con Arduino CLI |
+| `compilation/COMPILE_DIAG_SAFE_2026-11-08.md` | Compilación del sketch seguro de cámara |
+| `compilation/esp32cam_diag_safe_2026-11-08.bin` | Binario del sketch seguro (no flasheado) |
 
 ## Convención de nombres
 

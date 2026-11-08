@@ -307,3 +307,17 @@ Informe: `evidence/environment/ARDUINO_IDE_AUDIT_2026-11-07.md`.
 | Evidencia | `evidence/compilation/arduino_ide_compile_success_2026-11-07.png` |
 
 > El primer `Ctrl+R` compiló por error `sketch_nov07a` (ventana vacía). Se cerró esa ventana y el segundo intento compiló el sketch correcto. Solo `arduino_build_134500` es válido.
+
+### 11.10 Auditoría offline y preparación del respaldo seguro (2026-11-08)
+
+| Elemento | Resultado |
+|---|---|
+| Respaldo | **13/64**; 51 faltantes (0x0D0000–0x3F0000); sin archivo final |
+| `backup_flash_safe_v2.ps1` | Creado; `-DryRun`, `-Resume`, `-SelfTest`, `-DoubleRead`, SHA-256, MAC, protección de archivos |
+| SelfTest | **7/7 PASS** con 64 bloques ficticios |
+| DryRun real | 13/64 OK, 51 faltantes, **no ensambla** (exit 2) |
+| `esp32cam_diag_safe.ino` | Creado y **compilado** (373 121 bytes, 11 %); no flasheado |
+| COM11 / placa | **No se abrió, no se reinició** |
+| Fase 1 | **NO validada** (falta 64/64 y un frame de cámara) |
+
+Evidencias: `evidence/environment/OFFLINE_AUDIT_2026-11-08.md`, `BACKUP_SCRIPT_AUDIT_2026-11-08.md`, `evidence/firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md`.

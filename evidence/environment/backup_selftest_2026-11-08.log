@@ -1,0 +1,20 @@
+[22:24:15] [INFO] backup_flash_safe_v2 | modo=selftest | root=D:\Proyectos\ProyectoFinalSisCiberfisiconConIA
+[22:24:15] [INFO] SELFTEST PASS: Cobertura completa 64/64 (OK=64/64)
+[22:24:16] [INFO] Archivo final: C:\Users\FREDYA~1.SAR\AppData\Local\Temp\backup_safe_selftest_6b0894a1\full.bin (4194304 bytes)
+[22:24:16] [INFO] SHA-256 final: 7524EFB78DB7EBF54934888C697AC18104CBABD690B8497C02FD673828B6A081
+[22:24:16] [INFO] SELFTEST PASS: Ensamblado 4 MB y SHA-256 (bytes=4194304)
+[22:24:16] [INFO] Cobertura: 63/64 OK | faltantes=1 | tamano_malo=0 | sin_hash=0 | hash_malo=0
+[22:24:16] [INFO] Faltantes (indices): 20
+[22:24:16] [INFO] SELFTEST PASS: Rechaza bloque faltante (faltantes=1)
+[22:24:16] [INFO] Cobertura: 63/64 OK | faltantes=0 | tamano_malo=0 | sin_hash=0 | hash_malo=1
+[22:24:16] [ERROR] Hash incorrecto: 30
+[22:24:16] [INFO] SELFTEST PASS: Rechaza hash corrupto (hash_malo=1)
+[22:24:17] [INFO] Cobertura: 63/64 OK | faltantes=0 | tamano_malo=1 | sin_hash=0 | hash_malo=0
+[22:24:17] [WARN] Tamano incorrecto: 40
+[22:24:17] [INFO] SELFTEST PASS: Rechaza bloque truncado (tamano_malo=1)
+[22:24:17] [INFO] Cobertura: 63/64 OK | faltantes=0 | tamano_malo=0 | sin_hash=1 | hash_malo=0
+[22:24:17] [WARN] Sin hash en manifiesto: 50
+[22:24:17] [INFO] SELFTEST PASS: Rechaza bloque sin hash (sin_hash=1)
+[22:24:17] [INFO] SELFTEST PASS: Protege archivo final existente (sin -Force no sobrescribe)
+[22:24:17] [INFO] SelfTest: 7/7 PASS
+[22:24:17] [INFO] SelfTest temp: C:\Users\FREDYA~1.SAR\AppData\Local\Temp\backup_safe_selftest_6b0894a1

@@ -373,3 +373,49 @@
 **Decisión.** No abrir, compilar ni subir el sketch de Nano en esta fase. El único sketch de trabajo es `firmware/esp32cam_diag/esp32cam_diag.ino`.
 
 **Consecuencias.** Se evita confundir placas y puertos. El sketch de Nano queda intacto. El primer `Ctrl+R` compiló por error una ventana vacía `sketch_nov07a`; se detectó y se repitió sobre el sketch correcto.
+
+---
+
+## D-030 — Usar `backup_flash_safe_v2.ps1` para el respaldo definitivo
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA (no ejecutado aún)
+
+**Contexto.** El script original tiene defectos D1–D7 (reanudación por tamaño, sin hash/MAC, borra el final, regenera manifiesto).
+
+**Decisión.** Conservar `backup_flash.ps1` sin modificar y usar la versión nueva `backup_flash_safe_v2.ps1`, que añade `-DryRun`, `-Resume`, `-SelfTest`, `-DoubleRead`, SHA-256 por bloque, comprobación de MAC, protección contra sobrescritura y ensamblado condicionado a 64/64.
+
+**Consecuencias.** El SelfTest pasó 7/7 y el DryRun real reporta 13/64 con 51 faltantes. **No se ejecutó contra la placa.** El respaldo sigue pendiente y la Fase 1 no se declara validada.
+
+---
+
+## D-031 — Sketch seguro de cámara con mapa candidato
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA
+
+**Contexto.** El sensor se detecta como OV3660, pero falla al configurar 1600×1200 (`0x20002`) con escrituras SCCB fallidas. El modelo de placa no está confirmado.
+
+**Decisión.** Crear `firmware/esp32cam_diag_safe/esp32cam_diag_safe.ino` que:
+- no use Wi-Fi, SD, LEDs ni servo;
+- no desactive brownout;
+- use un mapa AI-Thinker **candidato** y lo declare como hipótesis;
+- pruebe VGA → SVGA → UXGA, deteniéndose en el primer fallo;
+- imprima PID/VER/MIDH/MIDL si `esp_camera_init` funciona.
+
+**Consecuencias.** Compiló (373 121 bytes, 11 %) y **no se flasheó**. La prueba física queda pendiente de autorización y de respaldo 64/64.
+
+---
+
+## D-032 — Criterio de cierre de la Fase 1
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA
+
+**Contexto.** El proyecto necesita una copia verificable del firmware original y una captura válida antes de intervenir.
+
+**Decisión.** La Fase 1 solo se declara validada cuando existan:
+1. 64/64 bloques verificados;
+2. archivo final de exactamente 4 194 304 bytes;
+3. SHA-256 final calculado y registrado;
+4. al menos un frame válido de cámara;
+5. evidencia reproducible de las pruebas.
+
+**Consecuencias.** No se flashea, no se borra y no se declara “completado” hasta cumplir los cinco puntos.

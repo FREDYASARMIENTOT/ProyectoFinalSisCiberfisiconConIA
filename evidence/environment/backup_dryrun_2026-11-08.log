@@ -1,0 +1,6 @@
+[22:24:21] [INFO] backup_flash_safe_v2 | modo=dryrun | root=D:\Proyectos\ProyectoFinalSisCiberfisiconConIA
+[22:24:21] [INFO] DryRun: chunkDir=D:\Proyectos\ProyectoFinalSisCiberfisiconConIA\evidence\environment\flash_backup\_chunks_original_flash_2026-11-07
+[22:24:21] [INFO] DryRun: manifest=D:\Proyectos\ProyectoFinalSisCiberfisiconConIA\evidence\environment\flash_backup\partial_chunks_manifest_2026-11-07.sha256
+[22:24:21] [INFO] Cobertura: 13/64 OK | faltantes=51 | tamano_malo=0 | sin_hash=0 | hash_malo=0
+[22:24:21] [INFO] Faltantes (indices): 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32
+[22:24:21] [WARN] DryRun: NO LISTO; faltan bloques o hay invalidos. No se ensambla.
