@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟡 **Infraestructura lista; dataset completo pendiente** |
+| Estado | 🟡 **Infraestructura lista; captura bloqueada por inicialización intermitente de cámara** |
 | Cámara | OV3660 VGA 640×480, COM11 |
 | Detector | YuNet ONNX (232 589 bytes) |
 | Piloto | 1 foto F01 aceptada |
@@ -35,6 +35,9 @@
 | Split train/validation/test | ✅ implementado por sesión+pose |
 | Guard LBPH sin `--confirm` | ✅ bloqueado |
 | Compilación Arduino IDE | ✅ 373 269 bytes; binario 373 424; SHA `B707…9433` |
+| Escritura app-only | ✅ 373 424 bytes en `0x10000`, hash verificado |
+| Verificación `READY`/PID/frame | ✅ `READY`, PID `0x3660`, frame 18 979 bytes |
+| Inicialización posterior | ❌ `I2C hardware timeout`, `SCCB W [568e] fail`, `0xffffffff` |
 | Upload estándar IDE | ❌ No ejecutado: escribiría bootloader/particiones |
 
 ## 3. Estado de criterios P2
@@ -42,8 +45,8 @@
 | ID | Criterio | Estado |
 |---|---|---|
 | P2-01 | Firmware compilado desde Arduino IDE | ✅ PASS |
-| P2-02 | Firmware cargado y verificado | ⛔ BLOCKED (requiere escritura app-only) |
-| P2-03 | Previsualización de cámara | ⏳ NOT TESTED |
+| P2-02 | Firmware cargado y verificado | ✅ PASS (`READY`, PID, frame) |
+| P2-03 | Previsualización de cámara | ⚠️ PARTIAL (ventana funcionó; init luego intermitente) |
 | P2-04 | 13 poses capturadas | ⏳ NOT TESTED (solo F01 piloto) |
 | P2-05 | 5 imágenes válidas por pose | ⏳ NOT TESTED (solo 1) |
 | P2-06 | Originales preservados | ✅ PASS |
@@ -60,6 +63,7 @@
 
 - El firmware actual solo envía un frame al arrancar; no permite previsualización/captura sucesiva.
 - El Upload estándar de Arduino IDE escribiría bootloader/particiones; la app-only requiere operación auxiliar.
+- **La cámara falla de forma intermitente** con `I2C hardware timeout`/SCCB; el mismo firmware ya funcionó. Revisar cinta/alimentación/cable antes de continuar.
 - La foto del piloto es oscura/amarillenta; conviene mejorar la luz frontal para el dataset.
 - Solo hay 1 muestra; **no se entrena LBPH**.
 - El modelo YuNet se descargó localmente; no se envía nada a Internet.
@@ -81,8 +85,9 @@
 
 ## 6. Próximo paso
 
-1. Autorizar la escritura app-only de `esp32cam_capture_ctrl`.
-2. Ejecutar la sesión guiada de 13 poses, **5 fotos aceptadas por pose** (65).
-3. Revisar `metadata.csv`, rechazadas y distribución.
-4. Preparar train/validation/test definitivo.
-5. Solo entonces, entrenar LBPH y evaluar.
+1. **Estabilizar el hardware**: desconectar USB, reseatar la cinta FFC, usar cable corto/puerto directo o hub alimentado.
+2. Hacer **una sola** verificación de inicialización (`READY`, PID, frame).
+3. Ejecutar la sesión guiada de 13 poses, **5 fotos aceptadas por pose** (65).
+4. Revisar `metadata.csv`, rechazadas y distribución.
+5. Preparar train/validation/test definitivo.
+6. Solo entonces, entrenar LBPH y evaluar.

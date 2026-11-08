@@ -66,7 +66,22 @@ Solo agrega un `loop()` que espera `P`/`C` y reutiliza la captura ya validada. N
 - Sketch abierto y **compilado** desde la IDE: 373 269 bytes (11 %), globales 34 100 (10 %).
 - Configuración verificada: ESP32 Dev Module, 4 MB, DIO, 40 MHz, Huge APP, **PSRAM Enabled**, Erase Disabled, **COM11**.
 - Binario exportado: 373 424 bytes, SHA-256 `B70703E7835A6242B5C6C7E701E2C74690F14C222A23BED43B45DC3514489433`.
-- **No se pulsó Subir**: el Upload estándar escribiría bootloader y tabla de particiones. La escritura app-only se hará con una operación auxiliar sobre `0x10000`, pendiente de autorización.
+- **No se pulsó Subir**: el Upload estándar escribiría bootloader y tabla de particiones. Se usó una operación auxiliar **app-only** sobre `0x10000` con el binario exportado por la IDE.
+
+### Carga app-only y verificación
+
+- Escritura de 373 424 bytes en `0x10000`; hash verificado.
+- `READY`, PID `0x3660` y frame de 18 979 bytes por comando `P`.
+- La interfaz de captura abrió y mostró imagen/detección.
+- **Fallo intermitente posterior:** `I2C hardware timeout`, `SCCB W [568e] fail`, `esp_camera_init 0xffffffff`. El mismo firmware ya había funcionado; no es un fallo de compilación.
+
+### Estabilización física requerida
+
+1. Desconectar USB y esperar 10 s.
+2. Reseatar la cinta FFC (sin forzar, con la placa sin energía).
+3. Usar cable USB corto en puerto directo; si hay hub alimentado o fuente 5 V ≥ 1 A, probarlo con GND común.
+4. No hacer reinicios repetidos; avisar para **una sola** verificación.
+5. No borrar flash ni tocar bootloader/particiones.
 
 ## 3. Poses guiadas
 

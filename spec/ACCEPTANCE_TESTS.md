@@ -92,8 +92,8 @@
 | ID | Criterio | Estado |
 |---|---|---|
 | P2-01 | Firmware compilado desde Arduino IDE | ✅ PASS (373 269 bytes) |
-| P2-02 | Firmware cargado y verificado | ⛔ BLOCKED (requiere escritura app-only) |
-| P2-03 | Previsualización de cámara | ⏳ NOT TESTED |
+| P2-02 | Firmware cargado y verificado | ✅ PASS (app-only; READY/PID/frame) |
+| P2-03 | Previsualización de cámara | ⚠️ PARTIAL (UI abrió; init intermitente) |
 | P2-04 | 13 poses capturadas | ⏳ NOT TESTED (solo F01 piloto) |
 | P2-05 | 5 imágenes válidas por pose | ⏳ NOT TESTED (solo 1) |
 | P2-06 | Fotografías originales preservadas | ✅ PASS (piloto) |

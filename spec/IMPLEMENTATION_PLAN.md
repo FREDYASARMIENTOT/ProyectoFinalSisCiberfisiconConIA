@@ -81,8 +81,8 @@ Evidencias: `evidence/environment/PHASE1_FINAL_REPORT.md`, `FLASH_BACKUP_VERIFIC
 | ID | Criterio | Estado |
 |---|---|---|
 | P2-01 | Compilado desde Arduino IDE | ✅ PASS (373 269 bytes) |
-| P2-02 | Cargado/verificado | ⛔ BLOCKED (escritura app-only) |
-| P2-03 | Previsualización | ⏳ NOT TESTED |
+| P2-02 | Cargado/verificado | ✅ PASS (app-only; READY/PID/frame) |
+| P2-03 | Previsualización | ⚠️ PARTIAL (UI abrió; init intermitente) |
 | P2-04 | 13 poses | ⏳ NOT TESTED |
 | P2-05 | 5 por pose | ⏳ NOT TESTED (1 piloto) |
 | P2-06 | Originales preservados | ✅ PASS |

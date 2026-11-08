@@ -189,6 +189,26 @@ class SerialCamera:
             self._send(command)
         return self.read_frame()
 
+    def wait_ready(self, timeout: float = 10.0) -> None:
+        """Espera READY tras un reset; falla claro si la cámara no inicializa."""
+        assert self.ser is not None
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            line = self.ser.readline()
+            if not line:
+                continue
+            text = line.decode("utf-8", "replace").strip()
+            if self.verbose and text:
+                print(f"[ESP32] {text}")
+            if "READY" in text:
+                return
+            if "CAMARA NO INICIALIZADA" in text:
+                raise CameraError(
+                    "La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; "
+                    "si persiste, desconecta y reconecta el USB (sin tocar la cinta)."
+                )
+        raise CameraError("Timeout esperando READY de la ESP32")
+
 
 @dataclass
 class Captured:
@@ -355,6 +375,9 @@ def draw_overlay(
     paused: bool = False,
 ) -> np.ndarray:
     out = frame.copy()
+    band = out.copy()
+    cv2.rectangle(band, (0, 0), (out.shape[1], 174), (0, 0, 0), -1)
+    cv2.addWeighted(band, 0.55, out, 0.45, 0, out)
     if quality.face_detected and quality.box:
         b = quality.box
         color = (0, 200, 0) if quality.accepted else (0, 140, 255)
@@ -374,14 +397,14 @@ def draw_overlay(
         lines.append(quality_message(quality))
     else:
         lines.append(quality_message(quality))
-    y = 22
+    y = 24
     for i, text in enumerate(lines):
         text = _ascii(text)
-        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55 if i < 2 else 0.46,
-                    (0, 0, 0), 3, cv2.LINE_AA)
-        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55 if i < 2 else 0.46,
+        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.52 if i < 2 else 0.44,
+                    (0, 0, 0), 2, cv2.LINE_AA)
+        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.52 if i < 2 else 0.44,
                     (255, 255, 255), 1, cv2.LINE_AA)
-        y += 25
+        y += 26
     return out
 
 
@@ -436,6 +459,15 @@ def run_session(args: argparse.Namespace) -> int:
         raise SystemExit("--no-window requiere --capture-now (no hay ventana para pulsar c).")
 
     cam.open()
+    if not args.legacy_reset:
+        cam.reset()
+        cam.wait_ready()
+    window_name = "Fase 2 - Captura facial (ESP32-CAM)"
+    try:
+        cv2.namedWindow(window_name, cv2.WINDOW_AUTOSIZE)
+        cv2.moveWindow(window_name, 100, 100)
+    except cv2.error:
+        pass
     accepted_total = 0
     rejected_total = 0
     per_pose: dict[str, dict[str, int]] = {}
@@ -486,7 +518,7 @@ def run_session(args: argparse.Namespace) -> int:
                     recent_hashes=tuple(session.recent_hashes),
                 )
                 view = draw_overlay(image, pose, quality, accepted, target, paused)
-                cv2.imshow("Fase 2 - Captura facial (ESP32-CAM)", view)
+                cv2.imshow(window_name, view)
                 key = cv2.waitKey(30) & 0xFF
                 if key == ord("q"):
                     quit_requested = True

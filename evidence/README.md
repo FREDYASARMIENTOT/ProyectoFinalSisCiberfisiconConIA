@@ -72,8 +72,10 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `camera/face_capture_2026-11-08_074743.jpg` | Fotografía real del usuario 640×480 (13 463 bytes) |
 | `camera/camera_vga_init_2026-11-08.log` | Log limpio de init/PID/frame |
 | `camera/camera_vga_boot_2026-11-08.log` | Log crudo del arranque VGA |
-| `facial_dataset/PHASE2_READINESS_2026-11-08.md` | Infraestructura Fase 2, piloto y firmware pendiente |
+| `facial_dataset/PHASE2_READINESS_2026-11-08.md` | Infraestructura Fase 2, piloto y firmware |
 | `facial_dataset/pilot_distribution.json` | Distribución del piloto (1 imagen) |
+| `firmware/CAMERA_INIT_INTERMITTENT_2026-11-08.md` | Fallo I2C/SCCB intermitente y pasos físicos |
+| `firmware/COM11_capture_ctrl_boot_success_2026-11-08.log` | Arranque con READY/PID/frame |
 | `compilation/COMPILE_CAPTURE_CTRL_IDE_2026-11-08.md` | Compilación IDE y limitación de Upload |
 | `compilation/arduino_ide_tools_capture_ctrl_2026-11-08.png` | Configuración IDE (PSRAM/COM11/Erase) |
 | `compilation/arduino_ide_compile_capture_ctrl_2026-11-08.png` | Resultado “Compilado” |

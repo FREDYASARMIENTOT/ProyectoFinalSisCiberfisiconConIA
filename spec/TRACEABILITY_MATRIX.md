@@ -124,8 +124,8 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | ID | Evidencia | Estado |
 |---|---|---|
 | P2-01 | `COMPILE_CAPTURE_CTRL_IDE_2026-11-08.md` | ✅ PASS (373 269 bytes) |
-| P2-02 | Escritura app-only | ⛔ BLOCKED (pendiente autorización) |
-| P2-03 | Previsualización | ⏳ NOT TESTED |
+| P2-02 | `READY`, PID, frame | ✅ PASS (app-only) |
+| P2-03 | UI abrió; init intermitente | ⚠️ PARTIAL |
 | P2-04 | 13 poses | ⏳ NOT TESTED |
 | P2-05 | 5 por pose | ⏳ NOT TESTED (1 piloto) |
 | P2-06 | `originales/` + `rechazadas/` | ✅ PASS (piloto) |

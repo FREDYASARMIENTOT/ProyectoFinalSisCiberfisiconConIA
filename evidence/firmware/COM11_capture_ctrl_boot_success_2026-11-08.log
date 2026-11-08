@@ -1,0 +1,95 @@
+nsor: PID=0x3660 VER=0x00
+READY
+00009000 00005000
+I (79) boot:  1 otadata          OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) b OTA data         01 00 0000e000 00002000
+I (86) boot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 app0             OTA app          00 10 00010000 00300oot:  2 ap[0;32mI (94) boot:  3 spiffs           Unknown data     01 82 00310000 000f0000
+I (101) boot: End of partition table
+I (106) boot_comm: chip revision: 3, min. application chip revision: 0
+I (113) esp_image: segment 0: paddr=0x00010020 vaddr=0x3f400020 size=0x130fc ( 78076) map
+I (151) esp_image: segment 1: paddr=0x00023124 vaddr=0x3ffbdb60 size=0x0677c ( 26492) load
+I (163) esp_image: segment 2: paddr=0x000298a8 vaddr=0x40080000 size=0x06770 ( 26480) load
+I (174) esp_image: segment 3: paddr=0x00030020 vaddr=0x400d0020 size=0x302e8 (197352) map
+I (250) esp_image: segment 4: paddr=0x00060310 vaddr=0x40086770 size=0x0af48 ( 44872) load
+I (270) esp_image: segment 5: paddr=0x0006b260 vaddr=0x50000200 size=0x00020 (    32) load
+I (280) boot: Loaded app from partition at offset 0x10000
+I (280) boot: Disabling RNG early entropy source...
+E (753) esp_core_dump�fX+͡: No core dump partition found!
+E (753) esp_core_dump_flash: No core dump partition found!
+
+=== ESP32-CAM CAPTURE CTRL (VGA) ===
+Chip: ESP32-D0WD-V3 rev 301
+Flash: 4194304 | PSRAM: 1 (4194304)
+esp_camera_init(VGA) -> 0x0 (ESP_OK)
+Sensor: PID=0x3660 VER=0x00
+READY

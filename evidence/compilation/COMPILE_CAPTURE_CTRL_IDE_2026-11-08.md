@@ -55,5 +55,7 @@ Por eso **no se pulsó Subir**. Para cumplir “solo app en 0x10000” hay dos c
 ## 5. Estado
 
 - P2-01 (compilado desde IDE): ✅ PASS.
-- P2-02 (cargado/verificado): ⛔ **BLOQUEADO** hasta autorizar la escritura app-only.
-- No se abrió Monitor Serie ni se envió ningún byte a la placa.
+- P2-02 (cargado/verificado): ✅ PASS (app-only en `0x10000`; `READY`, PID `0x3660`, frame 18 979 bytes).
+- P2-03 (previsualización): ⚠️ PARTIAL; la UI abrió, pero un arranque posterior falló por `I2C hardware timeout`/SCCB (contacto/alimentación).
+- No se abrió el Monitor Serie de la IDE; la verificación serial se hizo con el capturador local.
+- No se borró flash ni se tocaron bootloader/particiones.
