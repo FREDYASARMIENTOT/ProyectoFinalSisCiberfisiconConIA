@@ -2,6 +2,32 @@
 
 Todas las fechas en America/Bogota (UTC−05:00). Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y versionado semántico.
 
+## [0.4.0] — 2026-11-08
+
+### Añadido
+
+- `src/captura_facial.py`: captura guiada, 13 poses, previsualización y metadatos.
+- `src/detector_rostros.py`: YuNet + calidad (luz, nitidez, tamaño, duplicados).
+- `src/preparar_dataset.py`: recorte, gris, 200×200 y split por sesión+pose.
+- `src/entrenar_lbph.py`: LBPH protegido por `--confirm` (no ejecutado).
+- `firmware/esp32cam_capture_ctrl/`: comandos `P`/`C`/`S`, compilado y **no flasheado**.
+- Estructura `Fotografias/`, `modelos/lbph/` y reglas de privacidad en `.gitignore`.
+
+### Verificado
+
+- Piloto F01: 1 foto real aceptada, 14 816 bytes, 640×480; recorte 200×200 y fila CSV.
+- Detector YuNet sobre la foto real: 1 rostro.
+- Preparación piloto: 1 imagen 200×200.
+- LBPH bloqueado sin `--confirm`.
+
+### Pendiente
+
+- Autorizar flasheo de `esp32cam_capture_ctrl` (SHA `A949…1F9A`).
+- Sesión completa de 13 poses y 40–60 fotos.
+- Dataset definitivo y, solo después, entrenamiento LBPH.
+
+---
+
 ## [0.3.0] — 2026-11-08
 
 ### Logrado

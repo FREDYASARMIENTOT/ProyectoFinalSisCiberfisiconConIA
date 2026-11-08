@@ -43,6 +43,10 @@
 | R-28 | Documentos históricos muestran `0x20004` y 13/64 y pueden confundir | 3 | 2 | 6 | `PHASE1_AUDIT_2026-11-08.md` distingue histórico vs. actual; no se borra historia | Mitigado |
 | R-29 | Bloques 30/63/64 sin hash durante la recuperación | 4 | 3 | 12 | **Resuelto:** se preservaron y se releyeron; 64/64 final | **Resuelto** |
 | R-30 | **Pinout no confirmado**: el mapa AI-Thinker era una hipótesis | 5 | 4 | 20 | **Validado empíricamente:** VGA 640×480 funciona; modelo comercial no confirmado | Mitigado |
+| R-31 | Fotos faciales o modelo LBPH terminan en Git/nube | 3 | 5 | 15 | `.gitignore` para `Fotografias/**` y `modelos/lbph/*.yml`; captura local; sin servicios externos | Mitigado |
+| R-32 | YuNet no detecta poses de 45° o luz lateral | 3 | 3 | 9 | Ajustar pose/luz; saltar y documentar; no relajar la detección sin revisar | Abierto |
+| R-33 | Timeout/desconexión durante captura serial | 3 | 3 | 9 | `--check`, timeout, `--legacy-reset` como respaldo, detener y conservar | Abierto |
+| R-34 | Dataset desbalanceado o con casi-duplicados | 2 | 3 | 6 | Split por sesión+pose; aHash; 3–5 por pose; revisar distribución | Mitigado |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 

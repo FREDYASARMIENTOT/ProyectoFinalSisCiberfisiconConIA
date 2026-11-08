@@ -205,4 +205,23 @@ El gemelo digital debe distinguir `commanded_action` (esperado) de `physical_ack
 | P1-C06 | Sin borrado ni escritura no autorizada | MUST | I |
 | P1-C07 | Logs, configuración, código y hashes documentados | MUST | I |
 
-> El respaldo completo de 4 MB queda **diferido** (ADR D-035) y no es condición para P1-C02…P1-C05. El pinout confirmado sí es obligatorio antes de cualquier escritura.
+> El respaldo completo de 4 MB está **completado** (64/64). El pinout confirmado sigue siendo obligatorio antes de cualquier escritura.
+
+---
+
+## 6. Fase 2 — captura facial y dataset LBPH
+
+| ID | Criterio | Prioridad | Verificación |
+|---|---|---|---|
+| P2-01 | Conexión ESP32/COM11 verificada | MUST | T |
+| P2-02 | Captura JPEG 640×480 | MUST | T |
+| P2-03 | Rostro frontal detectable | MUST | T |
+| P2-04 | Capturas de las 13 posiciones | MUST | T |
+| P2-05 | Fotos almacenadas en `Fotografias/Fredy/` | MUST | I |
+| P2-06 | `metadata.csv` completo | MUST | T/I |
+| P2-07 | Control de calidad (rostro, luz, nitidez, duplicados) | MUST | T |
+| P2-08 | Originales conservados sin alteración | MUST | I |
+| P2-09 | Dataset preparado para LBPH | MUST | T |
+| P2-10 | Informe, evidencias y trazabilidad | MUST | I |
+
+> No se entrena LBPH hasta verificar 40–60 imágenes aceptadas y la distribución del dataset. Las fotos y el modelo no se versionan.

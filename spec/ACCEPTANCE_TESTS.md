@@ -87,6 +87,21 @@
 | P1-C06 | Seguridad | Sin borrado ni escritura no autorizada | ✅ PASS |
 | P1-C07 | Trazabilidad | Logs, configuración, código y resultados | ✅ PASS |
 
+### 1.4 Fase 2 — captura facial
+
+| ID | Criterio | Estado |
+|---|---|---|
+| P2-01 | Conexión ESP32/COM11 | ✅ PASS |
+| P2-02 | Captura JPEG 640×480 | ✅ PASS (piloto) |
+| P2-03 | Rostro frontal detectable | ✅ PASS (F01) |
+| P2-04 | 13 posiciones | ⏳ NOT TESTED |
+| P2-05 | Almacenamiento | ⚠️ PARTIAL (1 foto piloto) |
+| P2-06 | Metadatos | ⚠️ PARTIAL (cabecera + 1 fila) |
+| P2-07 | Control de calidad | ✅ PASS |
+| P2-08 | Originales conservados | ✅ PASS |
+| P2-09 | Dataset LBPH | ⚠️ PARTIAL (pipeline con 1) |
+| P2-10 | Trazabilidad | ⚠️ PARTIAL |
+
 ## 2. Procedimientos detallados
 
 ### CA-01 / CA-02 — Reconocimiento USB y puerto COM

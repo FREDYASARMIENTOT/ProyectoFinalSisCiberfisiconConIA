@@ -72,6 +72,25 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
 Evidencias: `evidence/environment/PHASE1_FINAL_REPORT.md`, `FLASH_BACKUP_VERIFICATION.md`, `evidence/camera/CAMERA_CAPTURE_REPORT.md`, `evidence/firmware/CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md`.
 
+### Fase 2 — Captura facial y dataset 🟡
+
+**Objetivo:** capturar 40–60 fotos reales de Fredy en 13 poses y preparar el dataset LBPH.
+**Hecho:** `src/captura_facial.py`, `detector_rostros.py` (YuNet), `preparar_dataset.py`, `entrenar_lbph.py` protegido; estructura `Fotografias/`; piloto F01 aceptado; firmware `esp32cam_capture_ctrl` compilado.
+**Pendiente:** autorizar el flasheo del firmware P/C, ejecutar la sesión completa, verificar 40–60 aceptadas y preparar el dataset definitivo. **No entrenar aún.**
+
+| ID | Criterio | Estado |
+|---|---|---|
+| P2-01 | COM11 | ✅ PASS |
+| P2-02 | JPEG 640×480 | ✅ PASS (piloto) |
+| P2-03 | Rostro frontal | ✅ PASS |
+| P2-04 | 13 poses | ⏳ NOT TESTED |
+| P2-05 | Almacenamiento | ⚠️ PARTIAL (1) |
+| P2-06 | Metadatos | ⚠️ PARTIAL (1) |
+| P2-07 | Calidad | ✅ PASS |
+| P2-08 | Originales | ✅ PASS |
+| P2-09 | Dataset LBPH | ⚠️ PARTIAL (pipeline con 1) |
+| P2-10 | Trazabilidad | ⚠️ PARTIAL |
+
 ### Fase 2 — Requisitos 🟡
 
 **Objetivo:** convertir el enunciado en requisitos verificables y alinearlos con el material del docente.

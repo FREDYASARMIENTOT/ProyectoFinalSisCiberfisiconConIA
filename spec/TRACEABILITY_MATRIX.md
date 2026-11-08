@@ -118,3 +118,18 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | P1-C05 | Imagen guardada y mostrada | `face_capture_2026-11-08_074743.jpg` | ✅ PASS |
 | P1-C06 | Sin escritura no autorizada | Historial | ✅ PASS |
 | P1-C07 | Logs/config documentados | `CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md` | ✅ PASS |
+
+## 8. Fase 2 — captura facial y dataset
+
+| ID | Evidencia | Estado |
+|---|---|---|
+| P2-01 | `--check` COM11 | ✅ PASS |
+| P2-02 | `F2_20261108_080331_F01_01.jpg` | ✅ PASS |
+| P2-03 | YuNet + F01 | ✅ PASS |
+| P2-04 | 13 poses | ⏳ NOT TESTED |
+| P2-05 | `Fotografias/Fredy/originales/` | ⚠️ PARTIAL (1) |
+| P2-06 | `Fotografias/Fredy/metadata.csv` | ⚠️ PARTIAL (1 fila) |
+| P2-07 | `src/detector_rostros.py` | ✅ PASS |
+| P2-08 | Original + recorte separados | ✅ PASS |
+| P2-09 | `Fotografias/capturas_sesion/pilot_dataset/` | ⚠️ PARTIAL (1) |
+| P2-10 | `PHASE2_READINESS_2026-11-08.md` | ⚠️ PARTIAL |

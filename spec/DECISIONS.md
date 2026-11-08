@@ -486,3 +486,23 @@ El pinout sigue siendo una condición obligatoria: no se flashea sin confirmarlo
 - P1-01…P1-09 y P1-C01…P1-C07 pasan a PASS con las limitaciones indicadas.
 - El siguiente trabajo es integrar Wi-Fi/HTTP/MJPEG en el firmware del proyecto.
 - Cualquier escritura adicional requiere autorización; la restauración está documentada pero no ejecutada.
+
+---
+
+## D-037 — Fase 2: captura facial guiada, YuNet y dataset LBPH
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA
+
+**Contexto.** La cámara entrega VGA, pero el firmware one-shot solo envía un frame al arrancar. Se necesita una sesión guiada de 13 poses y 40–60 fotos, con control de calidad y metadatos.
+
+**Decisión.**
+- Usar **YuNet** (`models/face_detection_yunet_2023mar.onnx`) para detectar rostros y calcular calidad; no se usan Haar cascades porque OpenCV 5 no las incluye.
+- Captura interactiva con `src/captura_facial.py`: previsualización, tecla `c`, 13 poses, metadatos CSV y originales intactos.
+- Firmware mínimo `esp32cam_capture_ctrl` con comandos `P`/`C`/`S`; se compila pero **no se flashea sin autorización**.
+- Las fotos y el modelo LBPH **no se versionan** (privacidad).
+- **No se entrena LBPH** hasta tener 40–60 imágenes aceptadas y revisar la distribución.
+
+**Consecuencias.**
+- El piloto F01 se capturó y aceptó; el pipeline queda validado.
+- La sesión completa y el dataset definitivo quedan pendientes de autorizar el flasheo de la app P/C.
+- Cualquier cambio de firmware o entrenamiento requiere una autorización separada.
