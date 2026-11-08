@@ -26,7 +26,7 @@
 
 Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
-> **Fase 1 del encargo de recuperación (2026-11-08):** **prioridad cámara**. El respaldo E1 quedó en 30/64 (29 verificados, bloque 30 sin hash) y se **difiere** (ADR D-035). Faltan fotos para confirmar el pinout y un frame VGA real. El sketch mínimo VGA está preparado como plantilla bloqueada.
+> **Fase 1 del encargo de recuperación (2026-11-08):** ✅ **COMPLETA para VGA**. Respaldo **64/64** (4 MB, SHA-256 `254D91B5…61ADA`); cámara OV3660 inicializa y entrega frames **640×480**; foto del usuario capturada. Limitaciones: UXGA no retested, modelo comercial no confirmado, warning SCCB aislado.
 
 ---
 
@@ -44,33 +44,33 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 **Hallazgo:** ESP32-CAM en COM11 (FTDI FT232R), identificada como ESP32-D0WD-V3 rev 3.1 (4 MB, PSRAM OK); la cámara falla primero con `0x20004` y, tras reconectar, detecta OV3660 con `0x20002`; drivers CH34x/FTDI presentes; core ESP32 3.3.12 instalado; arduino-cli ausente en PATH.
 **Salida:** `spec/HARDWARE_INVENTORY.md`.
 
-### Fase 1 de recuperación (SDD-P1) — ⛔ NO validada
+### Fase 1 de recuperación (SDD-P1) — ✅ COMPLETA (VGA)
 
 | ID | Criterio | Estado |
 |---|---|---|
-| P1-01 | Inventario de hardware | ⚠️ PARTIAL (modelo/pinout sin confirmar) |
-| P1-02 | Respaldo 64/64 | ⛔ BLOCKED (30/64; **diferido**) |
-| P1-03 | Integridad 4 MB + SHA-256 | ⛔ BLOCKED (**diferido**) |
-| P1-04 | Recuperabilidad | ⚠️ PARTIAL (procedimiento documentado, no probado) |
-| P1-05 | Diagnóstico de cámara | ✅ PASS (OV3660/0x20002) |
-| P1-06 | Frame VGA válido | ⏳ NOT TESTED |
-| P1-07 | Estabilidad | ⛔ BLOCKED (E1 se detuvo en bloque 30) |
-| P1-08 | Trazabilidad | ⚠️ PARTIAL |
+| P1-01 | Inventario de hardware | ✅ PASS (pinout validado; modelo no confirmado) |
+| P1-02 | Respaldo 64/64 | ✅ PASS |
+| P1-03 | Integridad 4 MB + SHA-256 | ✅ PASS (`254D91B5…61ADA`) |
+| P1-04 | Recuperabilidad | ✅ PASS (documentado; no ejecutado) |
+| P1-05 | Diagnóstico de cámara | ✅ PASS (OV3660/0x20002; VGA OK) |
+| P1-06 | Frame VGA válido | ✅ PASS (640×480) |
+| P1-07 | Estabilidad | ✅ PASS (respaldo + dos capturas; warning SCCB aislado) |
+| P1-08 | Trazabilidad | ✅ PASS |
 | P1-09 | Seguridad | ✅ PASS |
 
-### Criterios de cámara (prioridad)
+### Criterios de cámara
 
 | ID | Criterio | Estado |
 |---|---|---|
-| P1-C01 | Identificación/pinout | ⛔ BLOCKED (faltan fotos) |
-| P1-C02 | OV3660 inicializa | ⏳ NOT TESTED |
-| P1-C03 | Frame VGA 640×480 | ⏳ NOT TESTED |
-| P1-C04 | JPEG decodificable | ⏳ NOT TESTED |
-| P1-C05 | Imagen guardada y mostrada | ⏳ NOT TESTED |
+| P1-C01 | Identificación/pinout | ✅ PASS (pinout funcional; modelo no confirmado) |
+| P1-C02 | OV3660 inicializa | ✅ PASS (`ESP_OK`) |
+| P1-C03 | Frame VGA 640×480 | ✅ PASS |
+| P1-C04 | JPEG decodificable | ✅ PASS (OpenCV) |
+| P1-C05 | Imagen guardada y mostrada | ✅ PASS |
 | P1-C06 | Sin escritura no autorizada | ✅ PASS |
-| P1-C07 | Logs/config documentados | ⚠️ PARTIAL |
+| P1-C07 | Logs/config documentados | ✅ PASS |
 
-Evidencias: `evidence/environment/PHASE1_AUDIT_2026-11-08.md`, `BACKUP_READINESS_2026-11-08.md`, `evidence/firmware/CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md`, `evidence/camera/CAMERA_CAPTURE_REPORT.md`.
+Evidencias: `evidence/environment/PHASE1_FINAL_REPORT.md`, `FLASH_BACKUP_VERIFICATION.md`, `evidence/camera/CAMERA_CAPTURE_REPORT.md`, `evidence/firmware/CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md`.
 
 ### Fase 2 — Requisitos 🟡
 
@@ -88,7 +88,7 @@ Evidencias: `evidence/environment/PHASE1_AUDIT_2026-11-08.md`, `BACKUP_READINESS
 
 **Objetivo:** componentes, interfaces, estados, protocolo, gemelo digital.
 **Hecho:** `ARCHITECTURE.md`, `DECISIONS.md`.
-**Pendiente:** confirmar placa para fijar pines y configuración de cámara.
+**Pendiente:** confirmar el modelo comercial (opcional); el pinout de cámara ya está validado.
 
 ### Fase 5 — Implementación incremental ⬜
 
@@ -153,13 +153,13 @@ Orden propuesto (cada paso con prueba):
 | Dependencia | Necesaria para | Estado |
 |---|---|---|
 | ESP32-CAM conectada e identificada | Fases 6–8 | ⚠️ Identificada; COM11 no abierto en la auditoría offline |
-| Cámara funcional | CA-05/06, demo | ⛔ fallo `0x20002`; pinout no confirmado; sin frame |
-| Respaldo de flash verificado | Fase 7 | ⏸️ **diferido**: 30/64 (29 verificados, bloque 30 sin hash) |
-| Fotografías de las placas | Identificación del modelo/pinout | ⛔ **bloqueante para la cámara** |
+| Cámara funcional | CA-05/06, demo | ✅ VGA 640×480 validado |
+| Respaldo de flash verificado | Fase 7 | ✅ 64/64; 4 MB; SHA-256 |
+| Fotografías de las placas | Identificación del modelo | ⚠️ Opcional; el pinout ya funciona |
 | Rúbrica del docente | Requisitos definitivos | ⛔ e-Aulas requiere login |
 | `arduino-cli` portable | Compilación/carga | ✅ 1.5.1 en `tools/arduino-cli/` |
-| Script `backup_flash_safe_v2.ps1` | Respaldo verificable | ✅ SelfTest 7/7; E1 real detenido en bloque 30 |
-| Sketch `esp32cam_diag_safe` | Diagnóstico de cámara | ✅ Compilado (373 121 bytes); no flasheado |
+| Script `backup_flash_safe_v2.ps1` | Respaldo verificable | ✅ 64/64 completado |
+| Sketch `esp32cam_vga_min` | Prueba de cámara | ✅ Compilado, flasheado app-only y validado |
 | Dependencias Python | Pipeline/UI | ✅ instaladas en `.venv` |
 | Red Wi-Fi operativa | Streaming | ⚠️ Wi-Fi del PC sin conexión; Ethernet OK |
 

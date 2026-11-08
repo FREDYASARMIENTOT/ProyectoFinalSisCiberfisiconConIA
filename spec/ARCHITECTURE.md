@@ -237,10 +237,10 @@ ESP32-CAM ──Serial 115200──▶ PC
   protocolo: JPEG_BEGIN <bytes>\n + bytes + \nJPEG_END\n
 ```
 
-- Firmware: `firmware/esp32cam_vga_min/esp32cam_vga_min.ino` (plantilla bloqueada por `PIN_MAP_CONFIRMED=0`).
-- Capturador: `scripts/capture_serial_jpeg.py` (guarda y valida el JPEG con OpenCV).
+- Firmware base: `firmware/esp32cam_vga_min/esp32cam_vga_min.ino` (plantilla con `PIN_MAP_CONFIRMED=0`; el build de prueba se generó en `build/`).
+- Capturador: `scripts/capture_serial_jpeg.py` (guarda y valida el JPEG con OpenCV; `--reset`).
 - No usa Wi-Fi, SD, servo, LEDs ni reconocimiento facial.
 - No desactiva brownout.
-- **No se compila ni se carga hasta confirmar el pinout con fotos.**
+- **Validado en VGA:** `ESP_OK`, PID `0x3660`, frame 640×480; build de prueba cargado **solo en app0**.
 
-Este camino es deliberadamente independiente del respaldo de flash: el respaldo queda diferido (ADR D-035) y no bloquea la validación de la cámara.
+Este camino es independiente del respaldo de flash, que ya está **completo** (64/64). El firmware de prueba se cargó solo en `0x10000`; la app original está respaldada.

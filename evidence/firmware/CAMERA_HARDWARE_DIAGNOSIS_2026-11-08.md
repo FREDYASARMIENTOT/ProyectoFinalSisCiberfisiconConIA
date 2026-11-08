@@ -3,9 +3,23 @@
 | Campo | Valor |
 |---|---|
 | Objetivo | Entender por qué el OV3660 se detecta pero falla al configurar 1600×1200 |
-| Prioridad | **Cámara**; respaldo parcial diferido (ADR D-035) |
-| Estado | Diagnóstico offline; **sin frame válido** |
-| Pinout | **No confirmado** (faltan fotos) |
+| Prioridad | **Cámara**; respaldo completo |
+| Estado | ✅ **Cámara validada en VGA** (2026-11-08 07:47) |
+| Pinout | **AI-Thinker validado empíricamente** (modelo comercial no confirmado) |
+
+---
+
+## 0. Resultado final
+
+| Prueba | Resultado |
+|---|---|
+| `esp_camera_init(VGA)` | ✅ `ESP_OK` |
+| PID | ✅ `0x3660` (OV3660) |
+| Frame | ✅ 640×480 JPEG, 13 093 bytes |
+| Imagen | ✅ `camera_vga_test_2026-11-08_074719.jpg` |
+| Foto del usuario | ✅ `face_capture_2026-11-08_074743.jpg` |
+
+El firmware mínimo con mapa AI-Thinker inicializó el sensor y capturó un frame. El fallo original `0x20002` ocurría al configurar **UXGA 1600×1200**; en **VGA** el hardware funciona. **No era un sensor muerto.**
 
 ---
 
@@ -61,12 +75,17 @@
 
 **Prueba decisiva:** firmware mínimo, pinout confirmado, VGA 640×480, un solo frame. Si VGA funciona, el sensor y el bus están operativos y el problema está en UXGA/driver. Si VGA falla, revisar cinta/alimentación/SCCB antes de cambiar de resolución.
 
-## 6. Qué falta para ejecutar la prueba
+**Resultado:** VGA funcionó. El sensor, la cinta y el bus SCCB están operativos. El problema original estaba en la configuración UXGA/driver, no en el hardware. Queda un warning SCCB aislado (`0x503d`) que no impide VGA.
 
-1. **Fotos de la placa** para confirmar modelo/pinout.
-2. Firmware mínimo VGA compilado para ese pinout.
-3. Autorización de escritura (separada de la lectura).
-4. Monitor Serie y captura.
+## 6. Prueba ejecutada
+
+1. Se compiló `esp32cam_vga_min_test` con mapa AI-Thinker candidato.
+2. Se cargó **solo la app** en `0x10000` (sin erase ni cambio de bootloader/particiones).
+3. Se reinició y se capturó el arranque: `ESP_OK`, PID `0x3660`.
+4. Se capturó un frame VGA y una foto del usuario.
+5. OpenCV validó ambas imágenes como 640×480 JPEG.
+
+> La prueba usó el mapa AI-Thinker como **hipótesis empírica**. Al funcionar, el pinout de cámara quedó validado para esta placa; el modelo comercial sigue sin confirmarse por fotos.
 
 ### 6.1 Capturador Serial (prueba offline)
 
@@ -82,11 +101,12 @@ Esto valida el parser del protocolo `JPEG_BEGIN`/`JPEG_END` y la decodificación
 
 ## 7. Limitaciones
 
-- El sketch mínimo no puede leer el PID si `esp_camera_init` falla antes.
-- El mapa AI-Thinker no se usará como confirmado.
-- No se ha medido alimentación ni inspeccionado la cinta.
-- No se ha capturado ningún frame.
+- **UXGA 1600×1200 no se volvió a probar**; el criterio era VGA.
+- El **modelo comercial** de la placa sigue sin confirmarse por fotos; el pinout de cámara sí quedó validado funcionalmente.
+- Queda un warning SCCB (`0x503d`) aislado que no afecta VGA.
+- No se midió alimentación ni se inspeccionó la cinta con instrumentos.
+- La imagen es oscura/verdosa por la iluminación.
 
 ## 8. Decisión
 
-La validación funcional de la cámara es la prioridad. El respaldo parcial queda preservado y diferido; no bloquea este diagnóstico. No se flashea hasta confirmar el pinout y obtener autorización de escritura.
+La cámara **está validada en VGA** y el respaldo está completo. El siguiente paso es integrar la cámara en el firmware del proyecto (Wi-Fi + HTTP/MJPEG) usando el pinout ya validado. UXGA queda como mejora opcional, no como bloqueo.

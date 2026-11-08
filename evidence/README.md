@@ -39,9 +39,13 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `environment/BACKUP_SCRIPT_AUDIT_2026-11-08.md` | Defectos D1–D7 y correcciones del script v2 + SelfTest |
 | `environment/PHASE1_AUDIT_2026-11-08.md` | Auditoría SDD de cierre de Fase 1 y contradicciones corregidas |
 | `environment/BACKUP_READINESS_2026-11-08.md` | Checklist del script v2 y procedimiento E1 |
-| `environment/FLASH_BACKUP_VERIFICATION.md` | Estado de E1: 30/64, 29 verificados, bloque 30 sin hash |
-| `environment/PHASE1_FINAL_REPORT.md` | Informe de estado: Fase 1 NO cerrada |
+| `environment/FLASH_BACKUP_VERIFICATION.md` | Respaldo completo: 64/64, 4 MB, SHA-256 y salvedad NVS |
+| `environment/PHASE1_FINAL_REPORT.md` | Informe final: Fase 1 COMPLETA (VGA) |
+| `environment/backup_real_2026-11-08_complete.log` | Log de la sesión que completó 64/64 |
 | `environment/backup_real_2026-11-07_partial.log` | Log real de E1 detenido en bloque 30 |
+| `environment/backup_real_2026-11-08_partial2.log` | Log del intento detenido en bloque 63 |
+| `environment/backup_real_2026-11-08_partial3.log` | Log del intento detenido en bloque 64 |
+| `environment/hermes/HERMES_GATEWAY_DISABLE_2026-11-08.md` | Desactivación del gateway Hermes |
 | `environment/backup_selftest_2026-11-08_run2.log` | SelfTest 7/7 más reciente |
 | `environment/backup_dryrun_2026-11-08_run2.log` | DryRun 13/64 más reciente |
 | `environment/flash_backup/` | Bloques de 64 KB, manifiesto, sesión y (cuando complete) el binario de 4 MB |
@@ -62,8 +66,12 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md` | Plan de pruebas PID/VGA/SVGA/UXGA e hipótesis |
 | `firmware/CAMERA_DIAG_READINESS_2026-11-08.md` | Checklist del sketch seguro y procedimiento E2 |
 | `firmware/CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md` | Diagnóstico de `0x20002`/SCCB e hipótesis |
-| `firmware/esp32cam_vga_min/` | Firmware mínimo VGA (plantilla bloqueada por pinout) |
-| `camera/CAMERA_CAPTURE_REPORT.md` | Captura NO ejecutada: sin frame ni foto |
+| `firmware/esp32cam_vga_min/` | Firmware mínimo VGA (plantilla base; build de prueba en `build/`) |
+| `camera/CAMERA_CAPTURE_REPORT.md` | Captura VGA y foto del usuario: PASS |
+| `camera/camera_vga_test_2026-11-08_074719.jpg` | Frame VGA real 640×480 (13 060 bytes) |
+| `camera/face_capture_2026-11-08_074743.jpg` | Fotografía real del usuario 640×480 (13 463 bytes) |
+| `camera/camera_vga_init_2026-11-08.log` | Log limpio de init/PID/frame |
+| `camera/camera_vga_boot_2026-11-08.log` | Log crudo del arranque VGA |
 
 ### Compilación en Arduino IDE (2026-11-07 22:13)
 

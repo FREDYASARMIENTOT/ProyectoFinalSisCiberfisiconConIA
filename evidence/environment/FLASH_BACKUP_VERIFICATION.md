@@ -2,84 +2,96 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⏸️ **DEFERIDO — respaldo parcial preservado; prioridad cámara** |
-| MAC confirmada | `20:50:0D:8D:0E:14` |
-| Bloques en disco | **30** (1 966 080 bytes) |
-| Bloques verificados | **29** (1 900 544 bytes) |
-| Bloque 30 (`0x001D0000`) | **Sin hash** (primera lectura hecha; segunda falló) |
-| Bloques faltantes | **34** (índices 30–63; `0x1E0000`–`0x3FFFFF`) |
-| Archivo final 4 MB | **No existe** |
-| SHA-256 final | **No calculado** |
-| Escritura en flash | **Ninguna** |
-
-> **Decisión 2026-11-08 (D-035):** el respaldo parcial se conserva y se **difiere**. La prioridad de la Fase 1 pasa a ser la validación funcional de la cámara. No se borra ni se sobrescribe ningún bloque; el bloque 30 queda preservado como no verificado. No se continúa E1 en esta misión.
+| Estado | ✅ **COMPLETO** (64/64; salvedad documentada en NVS) |
+| Archivo final | `original_flash_2026-11-07.bin` |
+| Tamaño | **4 194 304 bytes** |
+| SHA-256 final | `254D91B54D4777A8147B4E1D94DD83B6A319C954AC34587B7998CC711EB61ADA` |
+| Cabecera ESP | `0xE9` en `0x1000` |
+| Tabla de particiones | `0xAA 0x50` en `0x8000` |
+| Bloques | **64/64** |
+| Manifiesto | **64/64 hashes OK** |
+| Escritura en flash | **Ninguna** (solo lectura) |
+| App0 original extraída | `original_app0_2026-11-07.bin` (3 145 728 bytes) |
+| SHA-256 app0 | `BFBD54281B7F6ADD07CE15AA4A106A27B90BC8BA95583A1B90271E1C4E5C1055` |
 
 ---
 
-## 1. Qué ocurrió
+## 1. Historial de la recuperación
 
-- 22:38:46: inicio de E1 con `-Resume -DoubleRead`.
-- 22:38:49: MAC correcta; 13 bloques originales reutilizados.
-- 22:39–22:43: lectura de bloques 14 a 29 con doble lectura correcta.
-- 22:43:39: bloque 30 (`0x001D0000`) primera lectura.
-- 22:43:57: **falló la segunda lectura**; el script se detuvo.
-- No se reintentó automáticamente.
+| Momento | Estado |
+|---|---|
+| 2026-11-07 21:xx | 13/64; dos desconexiones USB |
+| 2026-11-07 22:43 | E1 detenido en bloque 30 por doble lectura |
+| 2026-11-08 07:31 | Reanudado desde bloque 30; llegó a 62/64 |
+| 2026-11-08 07:41 | Fallo en bloque 63; 62 verificados |
+| 2026-11-08 07:42 | Fallo en bloque 64; 63 verificados |
+| 2026-11-08 07:43 | **64/64**, archivo final y SHA-256 |
 
-Log: `evidence/environment/backup_real_2026-11-07_partial.log`.
+Los bloques no verificados se preservaron como `.unverified_2026-11-08` (bloques 30, 63 y 64). No se borró ninguno.
 
-## 2. Estado de los bloques
+## 2. Verificación final
 
-| Rango | Bloques | Estado |
-|---|---|---|
-| `0x000000`–`0x0CFFFF` | 1–13 | ✅ Verificados (originales) |
-| `0x0D0000`–`0x1CFFFF` | 14–29 | ✅ Verificados con doble lectura |
-| `0x1D0000` | 30 | ⚠️ Archivo de 65 536 bytes, **sin hash** |
-| `0x1E0000`–`0x3FFFFF` | 31–64 | ⛔ Faltantes |
+| Criterio | Resultado |
+|---|---|
+| 64 bloques de 65 536 bytes | ✅ 64/64 |
+| Hashes vs manifiesto | ✅ 64/64 |
+| Archivo final de 4 194 304 bytes | ✅ |
+| SHA-256 final | ✅ `254D91B5…61ADA` |
+| Cabecera `0xE9` | ✅ |
+| Particiones `0xAA 0x50` | ✅ |
+| Relectura de app/datos | ✅ 0 diferencias en `0x10000`, `0x30000`, `0x60000`, `0x3F0000` |
+| Relectura de bootloader/particiones | ✅ 0 diferencias en `0x0000–0x8FFF` |
+| Relectura de NVS | ⚠️ 2 482 bytes distintos en `0xB000–0xC13D` |
+| Sin escritura en flash | ✅ |
 
-- Manifiesto: **29 entradas**, todas coinciden con sus bloques.
-- `chunk_029_001D0000.bin` existe, mide 65 536 bytes, pero no está en el manifiesto.
-- Hash del bloque 30: `9F9F3F1FC80D80EFC60086CFA2377CC2A5BD2F677D7E1C8DF68D303DF2C6B1F4` (no verificado contra una segunda lectura).
+## 3. Salvedad NVS
 
-## 3. Criterios E1
+La relectura de `0x00000000` difiere del respaldo en **2 482 bytes**, todos dentro de la partición **NVS** (`0xB000–0xC13D`). El bootloader, la tabla de particiones y la app coinciden exactamente.
+
+**Causa:** el ESP32 arranca y escribe NVS/otadata entre la lectura y la relectura. No es corrupción del respaldo; es un snapshot de una flash viva. Para restaurar, se restaura el snapshot completo (incluida la NVS de ese momento).
+
+## 4. Criterios E1
 
 | Criterio | Estado |
 |---|---|
-| 64/64 bloques | ⛔ **NO** (30/64 en disco; 29 verificados) |
-| Cada bloque 65 536 bytes | ✅ para los 30 existentes |
-| Hashes vs manifiesto | ✅ 29/29 |
-| Archivo final 4 194 304 bytes | ⛔ No existe |
-| SHA-256 final | ⛔ No calculado |
-| Cabecera/particiones | ⛔ No evaluadas (sin archivo final) |
-| Relectura de control | ⛔ No ejecutada (el script se detuvo antes) |
-| Manifiesto/logs preservados | ✅ |
-| Sin escritura en flash | ✅ |
+| 64/64 bloques | ✅ PASS |
+| Cada bloque 65 536 bytes | ✅ PASS |
+| Hashes vs manifiesto | ✅ PASS |
+| Archivo final 4 194 304 bytes | ✅ PASS |
+| SHA-256 final | ✅ PASS |
+| Cabecera y particiones | ✅ PASS |
+| Relectura de control | ✅ PASS (app/boot/part); ⚠️ NVS volátil documentada |
+| Manifiesto y logs preservados | ✅ PASS |
+| Sin escritura | ✅ PASS |
 
-## 4. Recuperación propuesta (NO ejecutada; diferida)
+## 5. Archivos
 
-El bloque 30 no puede reutilizarse sin verificación. La opción segura, cuando se retome E1, es **cuarentenar** el archivo no verificado (sin borrarlo) y dejar que el script lo lea de nuevo con doble lectura:
+| Archivo | Contenido |
+|---|---|
+| `original_flash_2026-11-07.bin` | Respaldo completo 4 MB |
+| `original_app0_2026-11-07.bin` | App original (3 MB desde `0x10000`) |
+| `_chunks_original_flash_2026-11-07/` | 64 bloques + 3 no verificados preservados |
+| `partial_chunks_manifest_2026-11-07.sha256` | 64 hashes |
+| `backup_real_2026-11-08_complete.log` | Log de la sesión final |
+| `backup_real_2026-11-07_partial.log` | Log del primer intento |
+| `backup_real_2026-11-08_partial2.log` | Log del segundo intento |
+| `backup_real_2026-11-08_partial3.log` | Log del tercer intento |
+| `verify_00000000_2026-11-08.bin` | Relectura de 0x0 usada para comparar NVS |
+
+## 6. Restauración (NO ejecutada)
 
 ```powershell
-# Requiere autorización; no ejecutar aún
-Move-Item `
-  evidence\environment\flash_backup\_chunks_original_flash_2026-11-07\chunk_029_001D0000.bin `
-  evidence\environment\flash_backup\_chunks_original_flash_2026-11-07\chunk_029_001D0000.bin.unverified_2026-11-08
+# Restauración completa (4 MB)
+.\.venv\Scripts\python.exe -m esptool --chip esp32 --port COM11 `
+  write-flash 0x0 evidence\environment\flash_backup\original_flash_2026-11-07.bin
+
+# Restauración rápida solo de la app original (3 MB)
+.\.venv\Scripts\python.exe -m esptool --chip esp32 --port COM11 `
+  write-flash 0x10000 evidence\environment\flash_backup\original_app0_2026-11-07.bin
 ```
 
-Después:
+Ambas escriben en flash; requieren autorización expresa. No se ejecutaron.
 
-```powershell
-.\scripts\backup_flash_safe_v2.ps1 `
-  -Port COM11 `
-  -Resume `
-  -DoubleRead `
-  -WaitPortSeconds 15 `
-  -PauseMs 300
-```
+## 7. Conclusión
 
-- El script verá el bloque 30 como faltante y lo leerá de nuevo.
-- Los 29 bloques verificados no se tocan.
-- Si vuelve a fallar, se detiene y se conserva todo.
-
-## 5. Conclusión
-
-**No se puede declarar respaldo verificado.** Faltan 35 bloques por verificar (30 sin hash + 34 faltantes), el archivo de 4 MB y el SHA-256 final. No se ha escrito en la flash.
+**El respaldo está completo y verificado.** P1-02, P1-03 y P1-07 pasan a **PASS**, con la salvedad de NVS documentada. El firmware original está preservado y hay una vía de restauración rápida de la app.

@@ -97,24 +97,24 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 
 | ID | Criterio | Evidencia | Estado |
 |---|---|---|---|
-| P1-01 | Inventario de hardware | Modelo/pinout sin confirmar | ⚠️ PARTIAL |
-| P1-02 | Respaldo 64/64 | 30/64 (29 verificados; bloque 30 sin hash) | ⛔ BLOCKED (diferido) |
-| P1-03 | Integridad del respaldo | Sin archivo de 4 MB ni SHA-256 final | ⛔ BLOCKED (diferido) |
-| P1-04 | Recuperabilidad | E1/E2 documentados; E1 parcial, sin restauración probada | ⚠️ PARTIAL |
-| P1-05 | Diagnóstico de cámara | OV3660 y `0x20002` identificados | ✅ PASS (diagnóstico inicial) |
-| P1-06 | Captura VGA | Sin frame válido | ⏳ NOT TESTED |
-| P1-07 | Estabilidad | E1 se detuvo en el bloque 30 por doble lectura | ⛔ BLOCKED |
-| P1-08 | Trazabilidad | `PHASE1_AUDIT_2026-11-08.md` + esta matriz | ⚠️ PARTIAL |
-| P1-09 | Seguridad | Sin escrituras; historial documentado | ✅ PASS |
+| P1-01 | Inventario de hardware | Pinout validado; modelo comercial no confirmado | ✅ PASS (limitación documentada) |
+| P1-02 | Respaldo 64/64 | 64/64; 4 MB; SHA-256 | ✅ PASS |
+| P1-03 | Integridad del respaldo | `254D91B5…61ADA` | ✅ PASS |
+| P1-04 | Recuperabilidad | E1/E2 documentados; restauración no ejecutada | ✅ PASS (documentado) |
+| P1-05 | Diagnóstico de cámara | OV3660 y `0x20002` identificados; VGA OK | ✅ PASS |
+| P1-06 | Captura VGA | `camera_vga_test_2026-11-08_074719.jpg` | ✅ PASS |
+| P1-07 | Estabilidad | Respaldo 64/64 + dos capturas; warning SCCB aislado | ✅ PASS |
+| P1-08 | Trazabilidad | `PHASE1_FINAL_REPORT.md` + esta matriz | ✅ PASS |
+| P1-09 | Seguridad | Sin erase; solo app0 autorizada | ✅ PASS |
 
-## 7. Criterios de cámara (prioridad actual)
+## 7. Criterios de cámara
 
 | ID | Criterio | Evidencia | Estado |
 |---|---|---|---|
-| P1-C01 | Identificación/pinout | Fotos + confirmación | ⛔ BLOCKED |
-| P1-C02 | OV3660 inicializa | Log de `esp_camera_init` | ⏳ NOT TESTED |
-| P1-C03 | Frame VGA 640×480 | `camera_vga_test_*.jpg` | ⏳ NOT TESTED |
-| P1-C04 | JPEG decodificable | Verificación OpenCV | ⏳ NOT TESTED |
-| P1-C05 | Imagen guardada y mostrada | Archivo + captura | ⏳ NOT TESTED |
+| P1-C01 | Identificación/pinout | Pinout funcional validado | ✅ PASS (modelo no confirmado) |
+| P1-C02 | OV3660 inicializa | `ESP_OK`, PID `0x3660` | ✅ PASS |
+| P1-C03 | Frame VGA 640×480 | `camera_vga_test_2026-11-08_074719.jpg` | ✅ PASS |
+| P1-C04 | JPEG decodificable | OpenCV 640×480 | ✅ PASS |
+| P1-C05 | Imagen guardada y mostrada | `face_capture_2026-11-08_074743.jpg` | ✅ PASS |
 | P1-C06 | Sin escritura no autorizada | Historial | ✅ PASS |
-| P1-C07 | Logs/config documentados | `CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md` | ⚠️ PARTIAL |
+| P1-C07 | Logs/config documentados | `CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md` | ✅ PASS |

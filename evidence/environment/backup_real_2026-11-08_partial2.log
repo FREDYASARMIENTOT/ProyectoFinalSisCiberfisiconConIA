@@ -1,0 +1,101 @@
+[07:31:34] [INFO] backup_flash_safe_v2 | modo=real | root=D:\Proyectos\ProyectoFinalSisCiberfisiconConIA
+[07:31:36] [INFO] MAC detectada: 20:50:0D:8D:0E:14 (esperada: 20:50:0D:8D:0E:14)
+[07:31:36] [INFO] Bloque 1/64 @0x00000000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 2/64 @0x00010000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 3/64 @0x00020000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 4/64 @0x00030000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 5/64 @0x00040000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 6/64 @0x00050000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 7/64 @0x00060000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 8/64 @0x00070000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 9/64 @0x00080000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 10/64 @0x00090000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 11/64 @0x000A0000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 12/64 @0x000B0000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 13/64 @0x000C0000 ya verificado; se omite.
+[07:31:36] [INFO] Bloque 14/64 @0x000D0000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 15/64 @0x000E0000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 16/64 @0x000F0000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 17/64 @0x00100000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 18/64 @0x00110000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 19/64 @0x00120000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 20/64 @0x00130000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 21/64 @0x00140000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 22/64 @0x00150000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 23/64 @0x00160000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 24/64 @0x00170000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 25/64 @0x00180000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 26/64 @0x00190000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 27/64 @0x001A0000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 28/64 @0x001B0000 ya verificado; se omite.
+[07:31:37] [INFO] Bloque 29/64 @0x001C0000 ya verificado; se omite.
+[07:31:37] [INFO] Leyendo bloque 30/64 @0x001D0000 intento 1
+[07:31:53] [INFO]   doble lectura coincide.
+[07:31:54] [INFO] Leyendo bloque 31/64 @0x001E0000 intento 1
+[07:32:10] [INFO]   doble lectura coincide.
+[07:32:11] [INFO] Leyendo bloque 32/64 @0x001F0000 intento 1
+[07:32:28] [INFO]   doble lectura coincide.
+[07:32:29] [INFO] Leyendo bloque 33/64 @0x00200000 intento 1
+[07:32:46] [INFO]   doble lectura coincide.
+[07:32:46] [INFO] Leyendo bloque 34/64 @0x00210000 intento 1
+[07:33:03] [INFO]   doble lectura coincide.
+[07:33:04] [INFO] Leyendo bloque 35/64 @0x00220000 intento 1
+[07:33:21] [INFO]   doble lectura coincide.
+[07:33:21] [INFO] Leyendo bloque 36/64 @0x00230000 intento 1
+[07:33:38] [INFO]   doble lectura coincide.
+[07:33:39] [INFO] Leyendo bloque 37/64 @0x00240000 intento 1
+[07:33:55] [INFO]   doble lectura coincide.
+[07:33:56] [INFO] Leyendo bloque 38/64 @0x00250000 intento 1
+[07:34:12] [INFO]   doble lectura coincide.
+[07:34:13] [INFO] Leyendo bloque 39/64 @0x00260000 intento 1
+[07:34:30] [INFO]   doble lectura coincide.
+[07:34:31] [INFO] Leyendo bloque 40/64 @0x00270000 intento 1
+[07:34:47] [INFO]   doble lectura coincide.
+[07:34:48] [INFO] Leyendo bloque 41/64 @0x00280000 intento 1
+[07:35:05] [INFO]   doble lectura coincide.
+[07:35:06] [INFO] Leyendo bloque 42/64 @0x00290000 intento 1
+[07:35:23] [INFO]   doble lectura coincide.
+[07:35:24] [INFO] Leyendo bloque 43/64 @0x002A0000 intento 1
+[07:35:40] [INFO]   doble lectura coincide.
+[07:35:41] [INFO] Leyendo bloque 44/64 @0x002B0000 intento 1
+[07:35:57] [INFO]   doble lectura coincide.
+[07:35:58] [INFO] Leyendo bloque 45/64 @0x002C0000 intento 1
+[07:36:14] [INFO]   doble lectura coincide.
+[07:36:15] [INFO] Leyendo bloque 46/64 @0x002D0000 intento 1
+[07:36:31] [INFO]   doble lectura coincide.
+[07:36:32] [INFO] Leyendo bloque 47/64 @0x002E0000 intento 1
+[07:36:48] [INFO]   doble lectura coincide.
+[07:36:49] [INFO] Leyendo bloque 48/64 @0x002F0000 intento 1
+[07:37:06] [INFO]   doble lectura coincide.
+[07:37:06] [INFO] Leyendo bloque 49/64 @0x00300000 intento 1
+[07:37:23] [INFO]   doble lectura coincide.
+[07:37:24] [INFO] Leyendo bloque 50/64 @0x00310000 intento 1
+[07:37:40] [INFO]   doble lectura coincide.
+[07:37:41] [INFO] Leyendo bloque 51/64 @0x00320000 intento 1
+[07:37:59] [INFO]   doble lectura coincide.
+[07:38:00] [INFO] Leyendo bloque 52/64 @0x00330000 intento 1
+[07:38:17] [INFO]   doble lectura coincide.
+[07:38:17] [INFO] Leyendo bloque 53/64 @0x00340000 intento 1
+[07:38:34] [INFO]   doble lectura coincide.
+[07:38:35] [INFO] Leyendo bloque 54/64 @0x00350000 intento 1
+[07:38:51] [INFO]   doble lectura coincide.
+[07:38:52] [INFO] Leyendo bloque 55/64 @0x00360000 intento 1
+[07:39:08] [INFO]   doble lectura coincide.
+[07:39:09] [INFO] Leyendo bloque 56/64 @0x00370000 intento 1
+[07:39:27] [INFO]   doble lectura coincide.
+[07:39:28] [INFO] Leyendo bloque 57/64 @0x00380000 intento 1
+[07:39:44] [INFO]   doble lectura coincide.
+[07:39:45] [INFO] Leyendo bloque 58/64 @0x00390000 intento 1
+[07:40:01] [INFO]   doble lectura coincide.
+[07:40:02] [INFO] Leyendo bloque 59/64 @0x003A0000 intento 1
+[07:40:05] [WARN]   fallo de lectura (exit=2)
+[07:40:08] [INFO] Leyendo bloque 59/64 @0x003A0000 intento 2
+[07:40:26] [INFO]   doble lectura coincide.
+[07:40:27] [INFO] Leyendo bloque 60/64 @0x003B0000 intento 1
+[07:40:44] [INFO]   doble lectura coincide.
+[07:40:44] [INFO] Leyendo bloque 61/64 @0x003C0000 intento 1
+[07:41:01] [INFO]   doble lectura coincide.
+[07:41:02] [INFO] Leyendo bloque 62/64 @0x003D0000 intento 1
+[07:41:18] [INFO]   doble lectura coincide.
+[07:41:19] [INFO] Leyendo bloque 63/64 @0x003E0000 intento 1
+[07:41:35] [ERROR] ERROR: Doble lectura fallida en chunk_062_003E0000.bin.

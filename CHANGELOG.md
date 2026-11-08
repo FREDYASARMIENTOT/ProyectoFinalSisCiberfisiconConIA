@@ -2,6 +2,27 @@
 
 Todas las fechas en America/Bogota (UTC−05:00). Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y versionado semántico.
 
+## [0.3.0] — 2026-11-08
+
+### Logrado
+
+- **Respaldo completo:** 64/64 bloques, 4 194 304 bytes, SHA-256 `254D91B54D4777A8147B4E1D94DD83B6A319C954AC34587B7998CC711EB61ADA`.
+- **Cámara VGA validada:** OV3660 inicializa (`ESP_OK`, PID `0x3660`) y entrega frames **640×480**.
+- **Evidencia real:** `camera_vga_test_2026-11-08_074719.jpg` y `face_capture_2026-11-08_074743.jpg`, ambas verificadas con OpenCV.
+- **Fase 1 COMPLETA (VGA)** con limitaciones documentadas (UXGA no retested; modelo comercial no confirmado).
+
+### Cambiado
+
+- Se cargó **solo la app de prueba** en `0x10000`; bootloader/particiones sin cambios.
+- App original preservada en `original_app0_2026-11-07.bin`.
+- `capture_serial_jpeg.py` admite `--reset`.
+
+### Sistema
+
+- Gateway Hermes detenido; lanzador de inicio neutralizado. La tarea `Hermes_Gateway` sigue registrada por falta de permisos de administrador, pero ya no arranca el gateway.
+
+---
+
 ## [0.2.2] — 2026-11-08
 
 ### Cambiado

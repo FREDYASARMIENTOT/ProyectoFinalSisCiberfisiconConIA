@@ -1,0 +1,17 @@
+ESP32-CAM VGA MIN — LOG LIMPIO DE INICIALIZACIÓN
+Fecha: 2026-11-08 07:47 (America/Bogota)
+Firmware: esp32cam_vga_min_test (app-only en 0x10000)
+FQBN: esp32:esp32:esp32:PSRAM=enabled,PartitionScheme=huge_app
+
+=== ESP32-CAM VGA MIN (sin Wi-Fi) ===
+Chip: ESP32-D0WD-V3 rev 301
+Flash: 4194304 bytes | PSRAM: 1 (4194304 bytes)
+E (1892) sccb-ng: W [503d]=01 fail.
+esp_camera_init(VGA) -> 0x0 (ESP_OK)
+Sensor: PID=0x3660 VER=0x00 MIDH=0x00 MIDL=0x00 (OV3660)
+FRAME VGA: 13093 bytes, 640x480, formato 4
+JPEG_BEGIN 13093
+RESULTADO: FRAME VGA ENVIADO.
+
+Nota: el fallo SCCB 0x503d es aislado y no impidió init ni frame.
+El log crudo completo está en camera_vga_boot_2026-11-08.log.

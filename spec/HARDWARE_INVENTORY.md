@@ -20,14 +20,14 @@
 | PSRAM | **Presente** (el firmware imprime `PSRAM OK`); tamaño no determinado |
 | Puente USB-UART | **FTDI FT232R** (`0403:6001`, serial `A5069RR4`), COM11 |
 | Auto-reset | **Sí** — esptool entra al bootloader y reinicia por DTR/RTS |
-| Cámara | **OV3660 detectado** por el driver del firmware; falla al configurar 1600×1200 (`0x20002`) por escrituras SCCB fallidas |
+| Cámara | **OV3660 validado en VGA 640×480** (`ESP_OK`, PID `0x3660`); el firmware original fallaba en UXGA `0x20002` |
 | Tarjeta SD | `Card Mount Failed` (no hay tarjeta insertada; esperado) |
 | ESP32 DevKit auxiliar | **No detectada** |
-| Modelo de placa | **Pendiente de confirmar con fotografías** (compatible con AI-Thinker ESP32-CAM) |
-| Estado para flasheo | Chip y puerto identificados; **falta confirmar modelo físico, resolver la cámara y completar el respaldo** |
-| Respaldo de flash | **Incompleto**: 30/64 archivos (1 966 080 bytes); 29 verificados y bloque 30 sin hash; faltan 34 bloques; E1 detenido por doble lectura |
+| Modelo de placa | **No confirmado por fotos**; pinout de cámara AI-Thinker validado empíricamente |
+| Estado para flasheo | Pinout validado; app de prueba VGA flasheada en `0x10000`; app original respaldada |
+| Respaldo de flash | ✅ **Completo: 64/64**, 4 194 304 bytes, SHA-256 `254D91B5…61ADA` |
 
-> El dispositivo ya contiene un firmware (ESP-IDF v4.1-dirty) que arranca, detecta PSRAM y falla al inicializar la cámara. **No se ha escrito nada en la flash.** El respaldo completo de 4 MB está pendiente: las lecturas de más de ~192 KB fallan con el adaptador actual; las de 64 KB son estables.
+> El firmware original (ESP-IDF v4.1-dirty) fallaba en UXGA. Se cargó una app de prueba VGA en `0x10000`; el bootloader y la tabla de particiones no se tocaron. La app original y la flash completa están respaldadas.
 
 ---
 
@@ -250,17 +250,15 @@ El error cambió tras reconectar: de `0x20004` (sensor no detectado) a `0x20002`
 
 | Elemento | Valor |
 |---|---|
-| Bloques en disco | **30 de 64** (1 966 080 bytes) |
-| Bloques verificados | **29** (1 900 544 bytes) |
-| Bloque 30 | `0x1D0000`: archivo de 65 536 bytes, **sin hash** |
-| Cobertura | 0x000000–0x1DFFFF (1.875 MB de 4 MB) |
-| Faltantes | 34 (0x1E0000–0x3FFFFF) |
-| Archivo concatenado | No generado |
-| SHA-256 del respaldo | Pendiente |
-| Integridad parcial | 29/29 hashes vs manifiesto; bloque 30 sin verificar |
-| Integridad global | No verificable hasta completar los 64 bloques |
+| Bloques | **64/64** |
+| Archivo final | `original_flash_2026-11-07.bin` (4 194 304 bytes) |
+| SHA-256 | `254D91B54D4777A8147B4E1D94DD83B6A319C954AC34587B7998CC711EB61ADA` |
+| Cabecera/particiones | `0xE9` / `0xAA 0x50` |
+| App0 original | `original_app0_2026-11-07.bin` (3 MB) |
+| Integridad | 64/64 hashes; NVS volátil (2 482 bytes) documentada |
+| Relectura | App/boot/particiones sin diferencias |
 
-**Decisión:** E1 se detuvo en el bloque 30 por fallo de la segunda lectura. No se reintenta automáticamente. Se propone cuarentenar el bloque 30 (preservándolo) y reanudar con autorización. Ver `evidence/environment/FLASH_BACKUP_VERIFICATION.md`.
+**Resultado:** respaldo completo. Ver `evidence/environment/FLASH_BACKUP_VERIFICATION.md`.
 
 ### 11.5 Prueba de tres arranques — NO EJECUTADA
 
@@ -335,13 +333,25 @@ Evidencias: `evidence/environment/OFFLINE_AUDIT_2026-11-08.md`, `BACKUP_SCRIPT_A
 | Bloques 14–29 | Leídos con doble lectura OK |
 | Bloque 30 (`0x1D0000`) | Primera lectura OK; **segunda lectura falló** a las 22:43:57 |
 | Acción | Script detenido; sin reintento automático |
-| Archivos en disco | **30** (1 966 080 bytes) |
-| Verificados en manifiesto | **29** |
-| Bloque 30 | `chunk_029_001D0000.bin` (65 536 bytes) **sin hash** |
-| Faltantes | **34** (0x1E0000–0x3FFFFF) |
-| Archivo final 4 MB | **No existe** |
-| Escritura en flash | **Ninguna** |
+| Archivos en disco | **64** (4 194 304 bytes) |
+| Verificados en manifiesto | **64** |
+| Bloques 30/63/64 | Preservados como `.unverified` y releídos |
+| Archivo final 4 MB | **Sí** |
+| Escritura en flash | **Ninguna** durante E1 |
 
-**Recuperación propuesta (no ejecutada):** cuarentenar `chunk_029_001D0000.bin` (sin borrarlo), reanudar con `-Resume -DoubleRead`; el script relee el bloque 30 y continúa. Requiere autorización.
+**Resultado:** respaldo completo con SHA-256 `254D91B5…61ADA`. Ver `evidence/environment/FLASH_BACKUP_VERIFICATION.md`.
 
-**E2/cámara:** no ejecutado. Sin respaldo 64/64 y sin fotos que confirmen el pinout, no se flashea ni se captura. Ver `evidence/camera/CAMERA_CAPTURE_REPORT.md`.
+### 11.12 Validación VGA y captura (2026-11-08 07:47)
+
+| Evento | Resultado |
+|---|---|
+| Firmware | `esp32cam_vga_min_test` (app-only en `0x10000`) |
+| Init | `esp_camera_init(VGA) -> 0x0 (ESP_OK)` |
+| PID | `0x3660` (OV3660) |
+| Frame | 640×480, 13 093 bytes, JPEG |
+| Imagen | `camera_vga_test_2026-11-08_074719.jpg` |
+| Foto del usuario | `face_capture_2026-11-08_074743.jpg` |
+| Warning | SCCB `0x503d` aislado; no impide VGA |
+| Escritura | Solo app0; sin erase/bootloader/particiones |
+
+**Conclusión:** el hardware de cámara funciona en VGA. El fallo `0x20002` era de UXGA, no un sensor muerto. Ver `evidence/camera/CAMERA_CAPTURE_REPORT.md`.

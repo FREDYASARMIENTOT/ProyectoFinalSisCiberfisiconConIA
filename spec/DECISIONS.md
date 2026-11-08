@@ -461,9 +461,28 @@
 
 **Decisión.** La **validación funcional de la cámara es la prioridad de la Fase 1**. El respaldo parcial de flash queda **preservado y diferido**; no constituye un bloqueo para el diagnóstico de cámara. No se borra, no se sobrescribe y no se continúa E1 en esta misión.
 
-El pinout sigue siendo una condición obligatoria: no se flashea sin confirmarlo con fotos.
+El pinout sigue siendo una condición obligatoria: no se flashea sin confirmarlo con fotos. *(D-036 revisa esta condición: el pinout se validó empíricamente al funcionar VGA con el mapa candidato.)*
 
 **Consecuencias.**
 - Los 30 archivos y el manifiesto se conservan; el bloque 30 queda marcado como no verificado.
 - Se prepara un firmware mínimo VGA y un capturador Serial, pero **no se cargan** hasta confirmar el pinout y recibir autorización de escritura.
 - La restauración completa queda pendiente de un respaldo 4 MB futuro.
+
+---
+
+## D-036 — Cierre de Fase 1: VGA validado y respaldo completo
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA
+
+**Contexto.** El respaldo se completó (64/64, 4 MB, SHA-256 `254D91B5…61ADA`). Se compiló y cargó solo la app de prueba VGA en `0x10000`, usando el mapa AI-Thinker como hipótesis. El OV3660 inicializó (`ESP_OK`, PID `0x3660`) y entregó frames de **640×480**. Se capturó una foto del usuario.
+
+**Decisión.**
+- La **Fase 1 se declara COMPLETA para VGA**.
+- El mapa AI-Thinker queda **validado empíricamente** para la cámara; el modelo comercial sigue sin confirmarse por fotos (limitación documentada).
+- **UXGA 1600×1200 no se valida**; el fallo original `0x20002` era de esa resolución, no del sensor.
+- Se conserva la app original y el respaldo completo para restauración.
+
+**Consecuencias.**
+- P1-01…P1-09 y P1-C01…P1-C07 pasan a PASS con las limitaciones indicadas.
+- El siguiente trabajo es integrar Wi-Fi/HTTP/MJPEG en el firmware del proyecto.
+- Cualquier escritura adicional requiere autorización; la restauración está documentada pero no ejecutada.

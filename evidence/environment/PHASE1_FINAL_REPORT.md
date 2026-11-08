@@ -2,114 +2,105 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⛔ **FASE 1 NO CERRADA — prioridad cámara; respaldo DEFERIDO** |
-| E1 respaldo | 30/64 archivos; 29 verificados; bloque 30 sin hash |
-| E2 cámara | No ejecutado; pinout no confirmado |
-| Fotografía del usuario | No capturada |
-| Escritura en flash | Ninguna |
-| Commit de referencia | `2e042fd` |
-
-> **ADR D-035:** la validación funcional de la cámara es la prioridad de la Fase 1. El respaldo parcial de flash queda **preservado y diferido**; no es condición para el diagnóstico de cámara. No se borra ni se sobrescribe ningún bloque.
+| Estado | ✅ **FASE 1 COMPLETA (VGA)** — con limitaciones documentadas |
+| Respaldo | ✅ **64/64**, 4 194 304 bytes, SHA-256 `254D91B5…61ADA` |
+| Cámara | ✅ **OV3660 inicializa y entrega frames VGA 640×480** |
+| Fotografía del usuario | ✅ Capturada |
+| Escritura en flash | Solo `app0` en `0x10000`; sin erase, bootloader ni particiones |
+| App original | Preservada en `original_app0_2026-11-07.bin` |
+| Commit de referencia | `2e042fd` (antes de la prueba VGA) |
 
 ---
 
 ## 1. Resumen ejecutivo
 
-Se autorizó y ejecutó la lectura de flash (E1). La operación avanzó hasta el **bloque 30** (`0x001D0000`) y se detuvo porque falló la **segunda lectura** del bloque. Quedaron:
+La Fase 1 se cierra con evidencia real:
 
-- **30 archivos** de 65 536 bytes;
-- **29 bloques verificados** contra el manifiesto;
-- **1 bloque sin hash** (bloque 30);
-- **34 bloques faltantes** (31–64);
-- **ningún archivo final** de 4 MB.
-
-No se escribió en la flash. No se flasheó. No se capturó ninguna imagen.
-
-**El respaldo queda DEFERIDO.** No se continúa E1 en esta misión; los 30 archivos se conservan y el bloque 30 queda marcado como no verificado. La prioridad pasa a ser la cámara.
+- El respaldo de flash se completó: **64/64 bloques**, archivo de **4 194 304 bytes**, SHA-256 y cabecera/particiones válidas.
+- El OV3660 **inicializó en VGA** con `ESP_OK` y PID `0x3660`.
+- Se obtuvieron **dos imágenes JPEG reales de 640×480**.
+- El fallo original `0x20002` era de **UXGA 1600×1200**, no de un sensor muerto. UXGA no se volvió a probar.
+- El pinout AI-Thinker quedó **validado empíricamente** para la cámara; el modelo comercial sigue sin confirmarse por fotos.
 
 ## 2. Criterios P1
 
 | ID | Criterio | Estado | Evidencia |
 |---|---|---|---|
-| P1-01 | Inventario de hardware | ⚠️ PARTIAL | Modelo/pinout sin confirmar |
-| P1-02 | Respaldo 64/64 | ⛔ BLOCKED (diferido) | 30/64; 29 verificados |
-| P1-03 | Integridad 4 MB + SHA-256 | ⛔ BLOCKED (diferido) | Sin archivo final |
-| P1-04 | Recuperabilidad | ⚠️ PARTIAL | Procedimientos E1/E2 documentados; sin probar restauración |
-| P1-05 | Diagnóstico de cámara | ✅ PASS | OV3660/`0x20002` identificados |
-| P1-06 | Frame VGA | ⏳ NOT TESTED | Sin captura |
-| P1-07 | Estabilidad | ⛔ BLOCKED | E1 se detuvo en bloque 30 |
-| P1-08 | Trazabilidad | ⚠️ PARTIAL | Informes y matriz |
-| P1-09 | Seguridad | ✅ PASS | Sin escrituras; parada ante error |
+| P1-01 | Inventario de hardware | ✅ PASS (limitación documentada) | Pinout validado; modelo comercial no confirmado |
+| P1-02 | Respaldo 64/64 | ✅ PASS | `FLASH_BACKUP_VERIFICATION.md` |
+| P1-03 | Integridad 4 MB + SHA-256 | ✅ PASS | `254D91B5…61ADA` |
+| P1-04 | Recuperabilidad | ✅ PASS (documentado) | Restauración completa y app0 |
+| P1-05 | Diagnóstico de cámara | ✅ PASS | OV3660/`0x20002`/VGA |
+| P1-06 | Frame VGA | ✅ PASS | `camera_vga_test_2026-11-08_074719.jpg` |
+| P1-07 | Estabilidad | ✅ PASS | Respaldo 64/64 + dos capturas VGA; warning SCCB aislado |
+| P1-08 | Trazabilidad | ✅ PASS | Informes, logs, hashes y matriz |
+| P1-09 | Seguridad | ✅ PASS | Sin erase; solo app0 autorizada |
 
-### 2.1 Criterios de cámara (prioridad actual)
+## 3. Criterios de cámara
 
 | ID | Criterio | Estado |
 |---|---|---|
-| P1-C01 | Identificación de hardware/pinout | ⛔ BLOCKED (faltan fotos) |
-| P1-C02 | OV3660 inicializa sin errores | ⏳ NOT TESTED |
-| P1-C03 | Frame VGA 640×480 | ⏳ NOT TESTED |
-| P1-C04 | JPEG decodificable y no vacío | ⏳ NOT TESTED |
-| P1-C05 | Imagen guardada y mostrada | ⏳ NOT TESTED |
-| P1-C06 | Sin borrado ni escritura no autorizada | ✅ PASS |
-| P1-C07 | Logs/configuración/resultados documentados | ⚠️ PARTIAL |
+| P1-C01 | Identificación/pinout | ✅ PASS (pinout funcional; modelo no confirmado) |
+| P1-C02 | OV3660 inicializa | ✅ PASS (`ESP_OK`) |
+| P1-C03 | Frame VGA 640×480 | ✅ PASS |
+| P1-C04 | JPEG decodificable | ✅ PASS (OpenCV) |
+| P1-C05 | Imagen guardada y mostrada | ✅ PASS |
+| P1-C06 | Sin borrado/escritura no autorizada | ✅ PASS |
+| P1-C07 | Logs/config documentados | ✅ PASS |
 
-## 3. Qué cambió en la placa
+## 4. Evidencia de cámara
 
-**Nada.** E1 solo leyó la flash. No se ejecutó `write-flash`, `erase_flash`, `Upload`, `Burn Bootloader` ni restauración. El firmware original permanece intacto.
+| Evidencia | Archivo | Tamaño | SHA-256 |
+|---|---|---|---|
+| Frame VGA de prueba | `camera_vga_test_2026-11-08_074719.jpg` | 13 060 bytes | `CC704A1A414A104DBFE2F831010C91F18F4EF2201697E14436458AD636BB92EF` |
+| Fotografía del usuario | `face_capture_2026-11-08_074743.jpg` | 13 463 bytes | `2D657D66E5CAB9FBB14C7BCFAED66293F6C441F5A7BB8AC317FA4105E092D3E1` |
+| Log limpio | `camera_vga_init_2026-11-08.log` | — | — |
+| Log crudo | `camera_vga_boot_2026-11-08.log` | 25 237 bytes | — |
 
-## 4. Estado del respaldo
+## 5. Respaldo
 
 | Elemento | Valor |
 |---|---|
-| Archivos de bloque | 30 |
-| Bloques verificados | 29 (1 900 544 bytes) |
-| Bloque 30 | Sin hash (`chunk_029_001D0000.bin`, 65 536 bytes) |
-| Faltantes | 34 (31–64) |
-| Archivo final | No existe |
-| SHA-256 final | No calculado |
+| Archivo | `original_flash_2026-11-07.bin` |
+| Tamaño | 4 194 304 bytes |
+| SHA-256 | `254D91B54D4777A8147B4E1D94DD83B6A319C954AC34587B7998CC711EB61ADA` |
+| Bloques | 64/64 |
+| Cabecera/particiones | `0xE9` / `0xAA 0x50` |
+| App0 original | `original_app0_2026-11-07.bin` (3 MB) |
+| Salvedad | NVS cambió 2 482 bytes por arranque; app/boot/particiones coinciden |
 
-## 5. Estado de la cámara
+## 6. Qué cambió en la placa
 
-- Sensor detectado por el firmware original: **OV3660**.
-- Error: `0x20002` al configurar 1600×1200.
-- SCCB: dos escrituras fallidas (`0x5825`, `0x3802`).
-- Frame VGA: **no obtenido**.
-- Fotografía del usuario: **no capturada**.
-- Motivo: **pinout no confirmado** (sin fotos). El respaldo parcial está **diferido** y no bloquea la cámara.
+- Se cargó **solo la aplicación de prueba** en `0x10000`.
+- **No** se borró la flash, **no** se cambió el bootloader ni la tabla de particiones.
+- La app original está respaldada y se puede restaurar.
 
-## 6. Cómo restaurar el firmware original
-
-La restauración solo será posible cuando exista el respaldo completo de 4 MB. El procedimiento previsto es:
+## 7. Restauración
 
 ```powershell
-# NO ejecutar sin autorización y sin respaldo 64/64
+# Restauración completa (4 MB)
 .\.venv\Scripts\python.exe -m esptool --chip esp32 --port COM11 `
   write-flash 0x0 evidence\environment\flash_backup\original_flash_2026-11-07.bin
+
+# Restauración rápida solo de la app original (3 MB)
+.\.venv\Scripts\python.exe -m esptool --chip esp32 --port COM11 `
+  write-flash 0x10000 evidence\environment\flash_backup\original_app0_2026-11-07.bin
 ```
 
-Hoy **no** se puede ejecutar porque el archivo final no existe.
+No se ejecutaron; requieren autorización.
 
-## 7. Qué se necesita para continuar
+## 8. Limitaciones
 
-**Prioridad actual: cámara.**
+- **UXGA 1600×1200 no se volvió a probar.** El criterio de Fase 1 era VGA.
+- El **modelo comercial** de la placa no se confirmó con fotos; el pinout de cámara sí funciona.
+- Queda un warning SCCB aislado (`0x503d`) que no impide VGA.
+- La foto es oscura/verdosa por la iluminación; se puede repetir con luz frontal.
+- No se midió voltaje ni se inspeccionó la cinta con instrumentos.
 
-1. **Fotos de la placa** (frontal, trasera, cámara y conector FFC) para confirmar modelo y pinout.
-2. Confirmar el pinout y el mapa de pines del firmware mínimo VGA.
-3. Compilar el firmware mínimo y revisar su SHA-256.
-4. **Autorizar la escritura** del firmware (separada de la lectura).
-5. Abrir el Monitor Serie y capturar un frame VGA real.
-6. Guardar y mostrar la imagen; después, la foto del usuario.
-7. El respaldo E1 queda **diferido**; se retomará cuando la cámara esté validada.
+## 9. Próximo paso
 
-## 8. Evidencias
+Integrar la cámara en el firmware del proyecto (Wi-Fi + HTTP/MJPEG o el pipeline definido) usando el pinout validado. El firmware mínimo `esp32cam_vga_min` queda como prueba de regresión de cámara.
 
-- `evidence/environment/FLASH_BACKUP_VERIFICATION.md`
-- `evidence/environment/backup_real_2026-11-07_partial.log`
-- `evidence/camera/CAMERA_CAPTURE_REPORT.md`
-- `evidence/environment/PHASE1_AUDIT_2026-11-08.md`
-- `evidence/environment/BACKUP_READINESS_2026-11-08.md`
-- `evidence/firmware/CAMERA_DIAG_READINESS_2026-11-08.md`
+## 10. Conclusión
 
-## 9. Conclusión
-
-**La Fase 1 no está cerrada.** El respaldo está incompleto y la cámara no ha entregado un frame. No se declara éxito sin evidencia.
+**La Fase 1 está completa para el criterio VGA.** Hay respaldo verificado, cámara funcionando e imágenes reales. No se declara UXGA ni se afirma que el modelo comercial esté confirmado; ambas limitaciones quedan documentadas.

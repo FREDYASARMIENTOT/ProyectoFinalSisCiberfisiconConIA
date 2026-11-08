@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import time
 from pathlib import Path
 
 import serial  # pyserial
@@ -91,6 +92,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", help="Puerto serie (ej. COM11)")
     ap.add_argument("--baud", type=int, default=115200)
+    ap.add_argument("--reset", action="store_true", help="Reiniciar la placa tras abrir el puerto")
     ap.add_argument("--file", help="Archivo con el protocolo (modo prueba, sin hardware)")
     ap.add_argument("--output", required=True)
     args = ap.parse_args()
@@ -104,6 +106,12 @@ def main() -> int:
             if not args.port:
                 ap.error("Indique --port o --file")
             with serial.Serial(args.port, args.baud, timeout=30) as ser:
+                if args.reset:
+                    ser.dtr = False
+                    ser.rts = True
+                    time.sleep(0.15)
+                    ser.rts = False
+                    time.sleep(0.05)
                 parse_stream(ser, out)
         verify_jpeg(out)
         return 0
