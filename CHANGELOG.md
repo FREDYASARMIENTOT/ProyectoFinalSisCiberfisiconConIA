@@ -2,6 +2,25 @@
 
 Todas las fechas en America/Bogota (UTC−05:00). Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y versionado semántico.
 
+## [0.2.1] — 2026-11-08
+
+### Ejecutado
+
+- E1 de lectura de flash autorizada con `backup_flash_safe_v2.ps1 -Resume -DoubleRead`.
+- MAC `20:50:0D:8D:0E:14` confirmada.
+- Bloques 1–13 reutilizados; bloques 14–29 leídos con doble lectura.
+- **E1 detenido en el bloque 30 (`0x1D0000`)** por fallo de la segunda lectura.
+
+### Estado
+
+- 30/64 archivos (1 966 080 bytes); **29 verificados**; bloque 30 **sin hash**.
+- 34 bloques faltantes (0x1E0000–0x3FFFFF).
+- Sin archivo final de 4 MB ni SHA-256 final.
+- **Ninguna escritura en flash.**
+- E2/cámara **no ejecutado**: sin 64/64 ni pinout confirmado; **no se capturó fotografía**.
+
+---
+
 ## [0.2.0] — 2026-11-08
 
 ### Añadido

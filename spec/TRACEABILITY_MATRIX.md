@@ -98,11 +98,11 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | ID | Criterio | Evidencia | Estado |
 |---|---|---|---|
 | P1-01 | Inventario de hardware | Modelo/pinout sin confirmar | ⚠️ PARTIAL |
-| P1-02 | Respaldo 64/64 | 13/64 bloques | ⛔ BLOCKED |
+| P1-02 | Respaldo 64/64 | 30/64 (29 verificados; bloque 30 sin hash) | ⛔ BLOCKED |
 | P1-03 | Integridad del respaldo | Sin archivo de 4 MB ni SHA-256 final | ⛔ BLOCKED |
-| P1-04 | Recuperabilidad | Procedimiento E1 documentado, no probado | ⚠️ PARTIAL |
+| P1-04 | Recuperabilidad | E1/E2 documentados; E1 parcial, sin restauración probada | ⚠️ PARTIAL |
 | P1-05 | Diagnóstico de cámara | OV3660 y `0x20002` identificados | ✅ PASS (diagnóstico inicial) |
 | P1-06 | Captura VGA | Sin frame válido | ⏳ NOT TESTED |
-| P1-07 | Estabilidad | Sin sesión de respaldo completa | ⛔ BLOCKED |
+| P1-07 | Estabilidad | E1 se detuvo en el bloque 30 por doble lectura | ⛔ BLOCKED |
 | P1-08 | Trazabilidad | `PHASE1_AUDIT_2026-11-08.md` + esta matriz | ⚠️ PARTIAL |
 | P1-09 | Seguridad | Sin escrituras; historial documentado | ✅ PASS |

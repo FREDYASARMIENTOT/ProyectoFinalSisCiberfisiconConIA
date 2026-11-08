@@ -25,7 +25,7 @@
 | ESP32 DevKit auxiliar | **No detectada** |
 | Modelo de placa | **Pendiente de confirmar con fotografías** (compatible con AI-Thinker ESP32-CAM) |
 | Estado para flasheo | Chip y puerto identificados; **falta confirmar modelo físico, resolver la cámara y completar el respaldo** |
-| Respaldo de flash | **Incompleto**: 13/64 bloques (0x00000–0xCFFFF, 832 KB); dos desconexiones USB (21:25 y 21:34); reanudable con `-Resume` |
+| Respaldo de flash | **Incompleto**: 30/64 archivos (1 966 080 bytes); 29 verificados y bloque 30 sin hash; faltan 34 bloques; E1 detenido por doble lectura |
 
 > El dispositivo ya contiene un firmware (ESP-IDF v4.1-dirty) que arranca, detecta PSRAM y falla al inicializar la cámara. **No se ha escrito nada en la flash.** El respaldo completo de 4 MB está pendiente: las lecturas de más de ~192 KB fallan con el adaptador actual; las de 64 KB son estables.
 
@@ -197,7 +197,7 @@ En `references/` se preservaron:
 | PSRAM | `PASS` (presente) |
 | Servo / LEDs externos | `NOT TESTED` |
 | ESP32 DevKit | `NOT DETECTED` |
-| Respaldo de flash | `INCOMPLETO` (13/64 bloques) |
+| Respaldo de flash | `INCOMPLETO` (30/64; 29 verificados, bloque 30 sin hash) |
 | Prueba de 3 arranques | `NOT EXECUTED` (`spawn UNKNOWN`) |
 | Arduino IDE | **Microsoft Store 1.8.57.0 (IDE 1.8.19)**; preferencias corregidas a `board=esp32`, `serial.port=COM11` (ver §11.9) |
 
@@ -250,14 +250,17 @@ El error cambió tras reconectar: de `0x20004` (sensor no detectado) a `0x20002`
 
 | Elemento | Valor |
 |---|---|
-| Bloques completos | **13 de 64** |
-| Cobertura | 0x000000–0x0CFFFF (832 KB de 4 MB) |
-| Archivo concatenado | No generado (el script no llegó a esa fase) |
+| Bloques en disco | **30 de 64** (1 966 080 bytes) |
+| Bloques verificados | **29** (1 900 544 bytes) |
+| Bloque 30 | `0x1D0000`: archivo de 65 536 bytes, **sin hash** |
+| Cobertura | 0x000000–0x1DFFFF (1.875 MB de 4 MB) |
+| Faltantes | 34 (0x1E0000–0x3FFFFF) |
+| Archivo concatenado | No generado |
 | SHA-256 del respaldo | Pendiente |
-| Integridad parcial | Bloque 0: cabecera `0xE9` y particiones `0xAA 0x50` verificadas; hashes por bloque en `partial_chunks_manifest_2026-11-07.sha256` |
+| Integridad parcial | 29/29 hashes vs manifiesto; bloque 30 sin verificar |
 | Integridad global | No verificable hasta completar los 64 bloques |
 
-**Decisión:** no se insiste tras la segunda desconexión. Se reanuda cuando el enlace USB sea estable (otro cable/puerto, sin hub, alimentación estable). Ver `evidence/environment/USB_DROPOUT_2026-11-07.md`.
+**Decisión:** E1 se detuvo en el bloque 30 por fallo de la segunda lectura. No se reintenta automáticamente. Se propone cuarentenar el bloque 30 (preservándolo) y reanudar con autorización. Ver `evidence/environment/FLASH_BACKUP_VERIFICATION.md`.
 
 ### 11.5 Prueba de tres arranques — NO EJECUTADA
 
@@ -321,3 +324,24 @@ Informe: `evidence/environment/ARDUINO_IDE_AUDIT_2026-11-07.md`.
 | Fase 1 | **NO validada** (falta 64/64 y un frame de cámara) |
 
 Evidencias: `evidence/environment/OFFLINE_AUDIT_2026-11-08.md`, `BACKUP_SCRIPT_AUDIT_2026-11-08.md`, `PHASE1_AUDIT_2026-11-08.md`, `evidence/firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md`.
+
+### 11.11 Ejecución E1 real (2026-11-07 22:38–22:43)
+
+| Evento | Resultado |
+|---|---|
+| Inicio | `backup_flash_safe_v2.ps1 -Port COM11 -Resume -DoubleRead` |
+| MAC | `20:50:0D:8D:0E:14` correcta |
+| Bloques 1–13 | Reutilizados (13/13 hashes OK) |
+| Bloques 14–29 | Leídos con doble lectura OK |
+| Bloque 30 (`0x1D0000`) | Primera lectura OK; **segunda lectura falló** a las 22:43:57 |
+| Acción | Script detenido; sin reintento automático |
+| Archivos en disco | **30** (1 966 080 bytes) |
+| Verificados en manifiesto | **29** |
+| Bloque 30 | `chunk_029_001D0000.bin` (65 536 bytes) **sin hash** |
+| Faltantes | **34** (0x1E0000–0x3FFFFF) |
+| Archivo final 4 MB | **No existe** |
+| Escritura en flash | **Ninguna** |
+
+**Recuperación propuesta (no ejecutada):** cuarentenar `chunk_029_001D0000.bin` (sin borrarlo), reanudar con `-Resume -DoubleRead`; el script relee el bloque 30 y continúa. Requiere autorización.
+
+**E2/cámara:** no ejecutado. Sin respaldo 64/64 y sin fotos que confirmen el pinout, no se flashea ni se captura. Ver `evidence/camera/CAMERA_CAPTURE_REPORT.md`.

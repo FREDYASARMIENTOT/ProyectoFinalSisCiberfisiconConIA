@@ -30,7 +30,7 @@
 | R-15 | El servo consume demasiado y reinicia la placa | 3 | 3 | 9 | Fuente externa 5 V, GND común, no alimentar desde 3.3 V | Abierto |
 | R-16 | Evidencias insuficientes para la sustentación | 2 | 4 | 8 | Evidencia por fase; índice en `evidence/`; matriz de trazabilidad | Abierto |
 | R-17 | **La cámara no inicializa**: OV3660 detectado, falla al configurar 1600×1200 (`0x20002`) por escrituras SCCB fallidas | 5 | 4 | 20 | Reseatar la cinta; repetir arranques; medir 3.3 V/2.8 V; compilar con esp32-camera 2.x y VGA/SVGA; si el módulo está dañado, reemplazarlo | **Abierto (bloqueante)** |
-| R-18 | **Respaldo de flash incompleto**: lecturas largas fallan y el adaptador USB se desconectó; 13/64 bloques | 5 | 4 | 20 | Bloques de 64 KB, `-Resume`, otro cable/puerto, fuente estable, pausas; no flashear sin respaldo verificado | **Abierto (bloqueante)** |
+| R-18 | **Respaldo de flash incompleto**: E1 se detuvo en el bloque 30; 30/64 archivos, 29 verificados y 1 sin hash | 5 | 4 | 20 | Cuarentenar bloque 30 y reanudar con `-Resume -DoubleRead`; no flashear sin 64/64 | **Abierto (bloqueante)** |
 | R-19 | GPIO de LED en conflicto con SD/strapping (12, 13, 14, 15) | 3 | 3 | 9 | No fijar GPIO hasta confirmar placa; evitar 12/15; documentar en `docs/LED_WIRING.md` | Abierto |
 | R-20 | La rúbrica podría exigir servo o webcam y no estar cubiertos | 3 | 3 | 9 | Mantener compatibilidad `/mjpeg` y `/control`; reevaluar servo solo si la rúbrica lo pide | Abierto |
 | R-21 | Cierre inesperado de DSH durante comandos (`spawn UNKNOWN`) | 3 | 3 | 9 | Comandos cortos, salida a archivo, auditoría de recuperación; no reinstalar DSH sin diagnóstico | Abierto |
@@ -41,6 +41,7 @@
 | R-26 | El sketch seguro no puede leer el PID si `esp_camera_init` falla antes | 3 | 2 | 6 | Documentar el error; revisar cinta/alimentación/pines antes de concluir | Abierto |
 | R-27 | Declarar la Fase 1 completa sin 64/64 ni frame válido | 2 | 4 | 8 | Aplicar P1-01…P1-09; no rebajar criterios; estados BLOQUEADO/PENDIENTE | Mitigado por criterios |
 | R-28 | Documentos históricos muestran `0x20004` y 13/64 y pueden confundir | 3 | 2 | 6 | `PHASE1_AUDIT_2026-11-08.md` distingue histórico vs. actual; no se borra historia | Mitigado |
+| R-29 | Bloque 30 (`0x1D0000`) sin hash por fallo de doble lectura; no puede reutilizarse | 4 | 3 | 12 | Cuarentenar el archivo no verificado y releer; no adoptar sin verificación | **Abierto** |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 
@@ -52,9 +53,15 @@
 
 ### R-18 — Respaldo de flash incompleto (20) · **bloqueante**
 
-- **Señal:** lecturas > ~192 KB fallan con `Read more than expected`; en el respaldo del 2026-11-07 el FTDI desapareció en el bloque 8/64 y volvió a desaparecer en el bloque 12 (5 s). Se detuvo con **13/64** bloques verificados.
-- **Acción:** reconectar en otro puerto/cable (sin hub), usar bloques de 64 KB y `-Resume`, pausas entre bloques, fuente estable.
+- **Señal:** en E1 del 2026-11-07 se leyeron los bloques 14–29; en el bloque 30 (`0x1D0000`) falló la **segunda lectura**. Quedaron 30/64 archivos: 29 verificados y el bloque 30 sin hash.
+- **Acción:** cuarentenar `chunk_029_001D0000.bin` (preservarlo), reanudar con `-Resume -DoubleRead` y no adoptar el bloque sin una lectura que coincida.
 - **Regla:** no se solicita autorización de flasheo hasta que el respaldo esté completo y verificado (tamaño, SHA-256, cabecera, particiones y relectura).
+
+### R-29 — Bloque 30 sin hash (12)
+
+- **Señal:** `chunk_029_001D0000.bin` mide 65 536 bytes, pero no está en el manifiesto; la doble lectura falló a las 22:43:57.
+- **Acción:** no reutilizarlo; preservarlo como `.unverified_2026-11-08` y releerlo con doble lectura.
+- **Regla:** un bloque sin hash no cuenta para 64/64.
 
 ### R-22 — Script de respaldo sin verificación por hash (12)
 

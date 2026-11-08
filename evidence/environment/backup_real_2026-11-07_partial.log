@@ -1,0 +1,51 @@
+[22:38:46] [INFO] backup_flash_safe_v2 | modo=real | root=D:\Proyectos\ProyectoFinalSisCiberfisiconConIA
+[22:38:49] [INFO] MAC detectada: 20:50:0D:8D:0E:14 (esperada: 20:50:0D:8D:0E:14)
+[22:38:49] [INFO] Bloque 1/64 @0x00000000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 2/64 @0x00010000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 3/64 @0x00020000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 4/64 @0x00030000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 5/64 @0x00040000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 6/64 @0x00050000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 7/64 @0x00060000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 8/64 @0x00070000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 9/64 @0x00080000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 10/64 @0x00090000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 11/64 @0x000A0000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 12/64 @0x000B0000 ya verificado; se omite.
+[22:38:49] [INFO] Bloque 13/64 @0x000C0000 ya verificado; se omite.
+[22:38:49] [INFO] Leyendo bloque 14/64 @0x000D0000 intento 1
+[22:38:56] [WARN]   fallo de lectura (exit=2)
+[22:38:59] [INFO] Leyendo bloque 14/64 @0x000D0000 intento 2
+[22:39:15] [INFO]   doble lectura coincide.
+[22:39:16] [INFO] Leyendo bloque 15/64 @0x000E0000 intento 1
+[22:39:33] [INFO]   doble lectura coincide.
+[22:39:33] [INFO] Leyendo bloque 16/64 @0x000F0000 intento 1
+[22:39:51] [INFO]   doble lectura coincide.
+[22:39:52] [INFO] Leyendo bloque 17/64 @0x00100000 intento 1
+[22:40:08] [INFO]   doble lectura coincide.
+[22:40:09] [INFO] Leyendo bloque 18/64 @0x00110000 intento 1
+[22:40:26] [INFO]   doble lectura coincide.
+[22:40:26] [INFO] Leyendo bloque 19/64 @0x00120000 intento 1
+[22:40:43] [INFO]   doble lectura coincide.
+[22:40:44] [INFO] Leyendo bloque 20/64 @0x00130000 intento 1
+[22:41:00] [INFO]   doble lectura coincide.
+[22:41:01] [INFO] Leyendo bloque 21/64 @0x00140000 intento 1
+[22:41:17] [INFO]   doble lectura coincide.
+[22:41:18] [INFO] Leyendo bloque 22/64 @0x00150000 intento 1
+[22:41:34] [INFO]   doble lectura coincide.
+[22:41:35] [INFO] Leyendo bloque 23/64 @0x00160000 intento 1
+[22:41:52] [INFO]   doble lectura coincide.
+[22:41:52] [INFO] Leyendo bloque 24/64 @0x00170000 intento 1
+[22:42:10] [INFO]   doble lectura coincide.
+[22:42:11] [INFO] Leyendo bloque 25/64 @0x00180000 intento 1
+[22:42:27] [INFO]   doble lectura coincide.
+[22:42:28] [INFO] Leyendo bloque 26/64 @0x00190000 intento 1
+[22:42:45] [INFO]   doble lectura coincide.
+[22:42:46] [INFO] Leyendo bloque 27/64 @0x001A0000 intento 1
+[22:43:02] [INFO]   doble lectura coincide.
+[22:43:03] [INFO] Leyendo bloque 28/64 @0x001B0000 intento 1
+[22:43:21] [INFO]   doble lectura coincide.
+[22:43:22] [INFO] Leyendo bloque 29/64 @0x001C0000 intento 1
+[22:43:38] [INFO]   doble lectura coincide.
+[22:43:39] [INFO] Leyendo bloque 30/64 @0x001D0000 intento 1
+[22:43:57] [ERROR] ERROR: Doble lectura fallida en chunk_029_001D0000.bin.

@@ -56,20 +56,21 @@
 | P-20 | SelfTest del script v2 (64 bloques ficticios) | `PASS` (7/7: cobertura, ensamblado, faltante, hash, truncado, sin hash, protección) | `BACKUP_SCRIPT_AUDIT_2026-11-08.md` |
 | P-21 | DryRun v2 contra 13 bloques reales | `PASS` (13/64, 51 faltantes, no ensambla) | `OFFLINE_AUDIT_2026-11-08.md` |
 | P-22 | Compilación del sketch seguro de cámara | `PASS` (373 121 bytes, 11 %) | `COMPILE_DIAG_SAFE_2026-11-08.md` |
-| P-23 | Respaldo completo 64/64 | `PENDING` | `flash_backup/` |
+| P-23 | Respaldo completo 64/64 | `PARTIAL` (30/64 archivos; 29 verificados; bloque 30 sin hash) | `FLASH_BACKUP_VERIFICATION.md` |
 | P-24 | Captura de un frame de cámara | `PENDING` (requiere autorización) | `CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md` |
+| P-25 | E1 lectura real de flash | `PARTIAL` (detenido en bloque 30 por doble lectura) | `FLASH_BACKUP_VERIFICATION.md` |
 
 ## 1.2 Criterios de cierre de Fase 1
 
 | ID | Criterio | Evidencia exigida | Estado |
 |---|---|---|---|
 | P1-01 | Inventario de hardware | Modelo/pinout identificados o limitación documentada | ⚠️ PARTIAL |
-| P1-02 | Respaldo completo | 64/64 bloques | ⛔ BLOCKED (13/64) |
+| P1-02 | Respaldo completo | 64/64 bloques | ⛔ BLOCKED (30/64; 29 verificados) |
 | P1-03 | Integridad del respaldo | Archivo 4 MB + SHA-256 final | ⛔ BLOCKED |
 | P1-04 | Recuperabilidad | Procedimiento de restauración documentado | ⚠️ PARTIAL |
 | P1-05 | Diagnóstico de cámara | Sensor/errores identificados | ✅ PASS (OV3660/0x20002) |
 | P1-06 | Captura de imagen | Al menos un frame VGA válido | ⏳ NOT TESTED |
-| P1-07 | Estabilidad | Logs y prueba reproducible | ⛔ BLOCKED |
+| P1-07 | Estabilidad | Logs y prueba reproducible | ⛔ BLOCKED (E1 se detuvo en bloque 30) |
 | P1-08 | Trazabilidad | Requisitos → pruebas → evidencias | ⚠️ PARTIAL |
 | P1-09 | Seguridad | Historial de operaciones y autorizaciones | ✅ PASS |
 
@@ -201,6 +202,7 @@
 | 2026-11-07 22:13 | Configuración IDE | `PASS` | `arduino_ide_compile_success_2026-11-07.png` | 4 MB, DIO, 40 MHz, PSRAM, Huge APP, 115200, COM11 |
 | 2026-11-07 22:13 | Compilación IDE | `PASS` | `arduino_ide_build_2026-11-07/` | “Compilado”, 372 749 bytes (11 %) |
 | 2026-11-07 22:13 | Upload/Monitor/Erase/Burn | `NOT EXECUTED` | Sin procesos esptool/avrdude | La placa no se tocó |
+| 2026-11-07 22:43 | E1 lectura real | `PARTIAL` (30/64) | `FLASH_BACKUP_VERIFICATION.md` | 29 verificados; bloque 30 sin hash; sin final |
 | 2026-11-08 | SelfTest script v2 | `PASS` (7/7) | `logs/backup_safe_v2_selftest_*.log` | 64 bloques ficticios |
 | 2026-11-08 | DryRun v2 | `PASS` (13/64) | `logs/backup_safe_v2_dryrun_*.log` | 51 faltantes; no ensambla |
 | 2026-11-08 | Compilación sketch seguro | `PASS` | `COMPILE_DIAG_SAFE_2026-11-08.md` | 373 121 bytes (11 %) |

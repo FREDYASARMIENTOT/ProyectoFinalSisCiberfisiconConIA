@@ -433,4 +433,20 @@
 - **E2:** flashear el diagnóstico (escribe app0, requiere E1 completo).
 - **Restauración:** escribir la flash completa (solo si es necesario y autorizado).
 
-**Consecuencias.** La Fase 1 permanece **NO validada** (13/64, sin frame). No se rebajan criterios para declarar éxito. La autorización de E1 no autoriza E2 ni el borrado.
+**Consecuencias.** La Fase 1 permanece **NO validada** (13/64 en ese momento; E1 luego avanzó a 30/64 y se detuvo en el bloque 30, ver D-034). No se rebajan criterios para declarar éxito. La autorización de E1 no autoriza E2 ni el borrado.
+
+---
+
+## D-034 — E1 detenido en el bloque 30; cuarentena antes de reanudar
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA
+
+**Contexto.** E1 leyó correctamente los bloques 14–29. En el bloque 30 (`0x1D0000`) la primera lectura se completó, pero la **segunda lectura falló**. El script se detuvo; quedaron 30 archivos, 29 verificados y el bloque 30 sin hash.
+
+**Decisión.**
+- No reintentar automáticamente ni adoptar el bloque 30 sin verificación.
+- Preservar `chunk_029_001D0000.bin` como `.unverified_2026-11-08` y releerlo con doble lectura.
+- Reanudar E1 solo con autorización expresa.
+- Mantener E2 bloqueado hasta 64/64 y confirmación del pinout con fotos.
+
+**Consecuencias.** La Fase 1 sigue **NO validada**. No se flashea, no se captura imagen y no se declara respaldo completo. El firmware original permanece intacto.

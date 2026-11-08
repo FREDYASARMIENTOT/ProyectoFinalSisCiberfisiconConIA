@@ -26,7 +26,7 @@
 
 Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
-> **Fase 1 del encargo de recuperación (2026-11-08):** preparación offline completada (script v2 con SelfTest 7/7, DryRun 13/64, sketch seguro compilado). **NO validada:** faltan 64/64 bloques y al menos un frame de cámara.
+> **Fase 1 del encargo de recuperación (2026-11-08):** preparación offline completada (script v2 SelfTest 7/7, DryRun 13/64, sketch seguro compilado). **E1 real detenido en el bloque 30:** 30/64 archivos, 29 verificados, bloque 30 sin hash. **NO validada:** faltan 64/64 bloques y un frame de cámara.
 
 ---
 
@@ -49,12 +49,12 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 | ID | Criterio | Estado |
 |---|---|---|
 | P1-01 | Inventario de hardware | ⚠️ PARTIAL (modelo/pinout sin confirmar) |
-| P1-02 | Respaldo 64/64 | ⛔ BLOCKED (13/64) |
+| P1-02 | Respaldo 64/64 | ⛔ BLOCKED (30/64; 29 verificados) |
 | P1-03 | Integridad 4 MB + SHA-256 | ⛔ BLOCKED |
 | P1-04 | Recuperabilidad | ⚠️ PARTIAL (procedimiento documentado, no probado) |
 | P1-05 | Diagnóstico de cámara | ✅ PASS (OV3660/0x20002) |
 | P1-06 | Frame VGA válido | ⏳ NOT TESTED |
-| P1-07 | Estabilidad | ⛔ BLOCKED |
+| P1-07 | Estabilidad | ⛔ BLOCKED (E1 se detuvo en bloque 30) |
 | P1-08 | Trazabilidad | ⚠️ PARTIAL |
 | P1-09 | Seguridad | ✅ PASS |
 
@@ -102,7 +102,7 @@ Orden propuesto (cada paso con prueba):
 
 ### Fase 7 — Carga controlada ⛔
 
-**Bloqueada hasta:** completar el respaldo verificado de 4 MB (64/64 bloques; hoy 13/64), confirmar el modelo físico de la placa y resolver el fallo de cámara (`0x20002` con OV3660 detectado) con al menos un frame válido.
+**Bloqueada hasta:** completar el respaldo verificado de 4 MB (64/64 bloques; hoy 30/64, 29 verificados y bloque 30 sin hash), confirmar el modelo físico de la placa y resolver el fallo de cámara (`0x20002` con OV3660 detectado) con al menos un frame válido.
 **Pasos:** preflight → `detect_ports -RequireSingle` → verificar firmware → flash → monitor serial.
 
 ### Fase 8 — Pruebas físicas ⛔
@@ -142,11 +142,11 @@ Orden propuesto (cada paso con prueba):
 |---|---|---|
 | ESP32-CAM conectada e identificada | Fases 6–8 | ⚠️ Identificada; COM11 no abierto en la auditoría offline |
 | Cámara funcional | CA-05/06, demo | ⛔ fallo `0x20002` (OV3660); sin frame válido |
-| Respaldo de flash verificado | Fase 7 | ⛔ 13/64 bloques; script v2 listo, no ejecutado |
+| Respaldo de flash verificado | Fase 7 | ⛔ 30/64 (29 verificados; bloque 30 sin hash) |
 | Fotografías de las placas | Identificación del modelo | ⛔ no accesibles |
 | Rúbrica del docente | Requisitos definitivos | ⛔ e-Aulas requiere login |
 | `arduino-cli` portable | Compilación/carga | ✅ 1.5.1 en `tools/arduino-cli/` |
-| Script `backup_flash_safe_v2.ps1` | Respaldo verificable | ✅ SelfTest 7/7; DryRun 13/64 |
+| Script `backup_flash_safe_v2.ps1` | Respaldo verificable | ✅ SelfTest 7/7; E1 real detenido en bloque 30 |
 | Sketch `esp32cam_diag_safe` | Diagnóstico de cámara | ✅ Compilado (373 121 bytes); no flasheado |
 | Dependencias Python | Pipeline/UI | ✅ instaladas en `.venv` |
 | Red Wi-Fi operativa | Streaming | ⚠️ Wi-Fi del PC sin conexión; Ethernet OK |

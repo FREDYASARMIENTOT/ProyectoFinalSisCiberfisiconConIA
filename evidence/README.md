@@ -39,6 +39,9 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `environment/BACKUP_SCRIPT_AUDIT_2026-11-08.md` | Defectos D1–D7 y correcciones del script v2 + SelfTest |
 | `environment/PHASE1_AUDIT_2026-11-08.md` | Auditoría SDD de cierre de Fase 1 y contradicciones corregidas |
 | `environment/BACKUP_READINESS_2026-11-08.md` | Checklist del script v2 y procedimiento E1 |
+| `environment/FLASH_BACKUP_VERIFICATION.md` | Estado de E1: 30/64, 29 verificados, bloque 30 sin hash |
+| `environment/PHASE1_FINAL_REPORT.md` | Informe de estado: Fase 1 NO cerrada |
+| `environment/backup_real_2026-11-07_partial.log` | Log real de E1 detenido en bloque 30 |
 | `environment/backup_selftest_2026-11-08_run2.log` | SelfTest 7/7 más reciente |
 | `environment/backup_dryrun_2026-11-08_run2.log` | DryRun 13/64 más reciente |
 | `environment/flash_backup/` | Bloques de 64 KB, manifiesto, sesión y (cuando complete) el binario de 4 MB |
@@ -58,6 +61,7 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `firmware/COM11_camera_error.txt` | (por crear) análisis del error `0x20004` |
 | `firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md` | Plan de pruebas PID/VGA/SVGA/UXGA e hipótesis |
 | `firmware/CAMERA_DIAG_READINESS_2026-11-08.md` | Checklist del sketch seguro y procedimiento E2 |
+| `camera/CAMERA_CAPTURE_REPORT.md` | Captura NO ejecutada: sin frame ni foto |
 
 ### Compilación en Arduino IDE (2026-11-07 22:13)
 
