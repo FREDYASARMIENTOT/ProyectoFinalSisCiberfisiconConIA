@@ -30,7 +30,7 @@
 | R-15 | El servo consume demasiado y reinicia la placa | 3 | 3 | 9 | Fuente externa 5 V, GND común, no alimentar desde 3.3 V | Abierto |
 | R-16 | Evidencias insuficientes para la sustentación | 2 | 4 | 8 | Evidencia por fase; índice en `evidence/`; matriz de trazabilidad | Abierto |
 | R-17 | **La cámara no inicializa**: OV3660 detectado, falla al configurar 1600×1200 (`0x20002`) por escrituras SCCB fallidas | 5 | 4 | 20 | Reseatar la cinta; repetir arranques; medir 3.3 V/2.8 V; compilar con esp32-camera 2.x y VGA/SVGA; si el módulo está dañado, reemplazarlo | **Abierto (bloqueante)** |
-| R-18 | **Respaldo de flash incompleto**: E1 se detuvo en el bloque 30; 30/64 archivos, 29 verificados y 1 sin hash | 5 | 4 | 20 | Cuarentenar bloque 30 y reanudar con `-Resume -DoubleRead`; no flashear sin 64/64 | **Abierto (bloqueante)** |
+| R-18 | **Respaldo de flash incompleto**: E1 se detuvo en el bloque 30; 30/64 archivos, 29 verificados y 1 sin hash | 5 | 4 | 20 | **Diferido (ADR D-035)**; se retomará después de la cámara; no se borra ni sobrescribe | **Diferido** |
 | R-19 | GPIO de LED en conflicto con SD/strapping (12, 13, 14, 15) | 3 | 3 | 9 | No fijar GPIO hasta confirmar placa; evitar 12/15; documentar en `docs/LED_WIRING.md` | Abierto |
 | R-20 | La rúbrica podría exigir servo o webcam y no estar cubiertos | 3 | 3 | 9 | Mantener compatibilidad `/mjpeg` y `/control`; reevaluar servo solo si la rúbrica lo pide | Abierto |
 | R-21 | Cierre inesperado de DSH durante comandos (`spawn UNKNOWN`) | 3 | 3 | 9 | Comandos cortos, salida a archivo, auditoría de recuperación; no reinstalar DSH sin diagnóstico | Abierto |
@@ -42,6 +42,7 @@
 | R-27 | Declarar la Fase 1 completa sin 64/64 ni frame válido | 2 | 4 | 8 | Aplicar P1-01…P1-09; no rebajar criterios; estados BLOQUEADO/PENDIENTE | Mitigado por criterios |
 | R-28 | Documentos históricos muestran `0x20004` y 13/64 y pueden confundir | 3 | 2 | 6 | `PHASE1_AUDIT_2026-11-08.md` distingue histórico vs. actual; no se borra historia | Mitigado |
 | R-29 | Bloque 30 (`0x1D0000`) sin hash por fallo de doble lectura; no puede reutilizarse | 4 | 3 | 12 | Cuarentenar el archivo no verificado y releer; no adoptar sin verificación | **Abierto** |
+| R-30 | **Pinout no confirmado**: el mapa AI-Thinker es una hipótesis; flashear podría no inicializar la cámara | 5 | 4 | 20 | Fotos de la placa + confirmación; no flashear hasta entonces | **Abierto (bloqueante para cámara)** |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 
@@ -51,11 +52,17 @@
 - **Acción inmediata:** reseatar la cinta FFC (`docs/CAMERA_RIBBON_CHECK.md`); repetir 3 arranques para ver si la detección es intermitente; medir 3.3 V/2.8 V; probar VGA/SVGA en firmware nuevo.
 - **Contingencia:** si el sensor o la cinta están dañados, conseguir un módulo de repuesto o documentar la limitación y demostrar el pipeline con la webcam en modo simulación.
 
-### R-18 — Respaldo de flash incompleto (20) · **bloqueante**
+### R-18 — Respaldo de flash incompleto (20) · **diferido**
 
 - **Señal:** en E1 del 2026-11-07 se leyeron los bloques 14–29; en el bloque 30 (`0x1D0000`) falló la **segunda lectura**. Quedaron 30/64 archivos: 29 verificados y el bloque 30 sin hash.
-- **Acción:** cuarentenar `chunk_029_001D0000.bin` (preservarlo), reanudar con `-Resume -DoubleRead` y no adoptar el bloque sin una lectura que coincida.
-- **Regla:** no se solicita autorización de flasheo hasta que el respaldo esté completo y verificado (tamaño, SHA-256, cabecera, particiones y relectura).
+- **Acción:** **no se continúa E1 en esta misión** (ADR D-035). Los bloques se preservan; se retomará después de la cámara.
+- **Regla:** el respaldo no bloquea la cámara; el pinout confirmado sí es obligatorio antes de flashear.
+
+### R-30 — Pinout no confirmado (20) · **bloqueante para cámara**
+
+- **Señal:** no hay fotos de la placa; el mapa AI-Thinker es una hipótesis. El sensor se detectó, pero los pines de datos no están confirmados.
+- **Acción:** obtener fotos frontal/trasera, del módulo de cámara y del conector FFC; confirmar el pinout antes de compilar/cargar.
+- **Regla:** no se flashea ni se captura hasta confirmar el pinout y recibir autorización de escritura.
 
 ### R-29 — Bloque 30 sin hash (12)
 

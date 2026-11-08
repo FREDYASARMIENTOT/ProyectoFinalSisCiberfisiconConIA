@@ -61,6 +61,8 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `firmware/COM11_camera_error.txt` | (por crear) análisis del error `0x20004` |
 | `firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md` | Plan de pruebas PID/VGA/SVGA/UXGA e hipótesis |
 | `firmware/CAMERA_DIAG_READINESS_2026-11-08.md` | Checklist del sketch seguro y procedimiento E2 |
+| `firmware/CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md` | Diagnóstico de `0x20002`/SCCB e hipótesis |
+| `firmware/esp32cam_vga_min/` | Firmware mínimo VGA (plantilla bloqueada por pinout) |
 | `camera/CAMERA_CAPTURE_REPORT.md` | Captura NO ejecutada: sin frame ni foto |
 
 ### Compilación en Arduino IDE (2026-11-07 22:13)

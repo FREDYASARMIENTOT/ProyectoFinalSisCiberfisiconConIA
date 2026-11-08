@@ -65,14 +65,26 @@
 | ID | Criterio | Evidencia exigida | Estado |
 |---|---|---|---|
 | P1-01 | Inventario de hardware | Modelo/pinout identificados o limitación documentada | ⚠️ PARTIAL |
-| P1-02 | Respaldo completo | 64/64 bloques | ⛔ BLOCKED (30/64; 29 verificados) |
-| P1-03 | Integridad del respaldo | Archivo 4 MB + SHA-256 final | ⛔ BLOCKED |
+| P1-02 | Respaldo completo | 64/64 bloques | ⛔ BLOCKED (30/64; diferido) |
+| P1-03 | Integridad del respaldo | Archivo 4 MB + SHA-256 final | ⛔ BLOCKED (diferido) |
 | P1-04 | Recuperabilidad | Procedimiento de restauración documentado | ⚠️ PARTIAL |
 | P1-05 | Diagnóstico de cámara | Sensor/errores identificados | ✅ PASS (OV3660/0x20002) |
 | P1-06 | Captura de imagen | Al menos un frame VGA válido | ⏳ NOT TESTED |
 | P1-07 | Estabilidad | Logs y prueba reproducible | ⛔ BLOCKED (E1 se detuvo en bloque 30) |
 | P1-08 | Trazabilidad | Requisitos → pruebas → evidencias | ⚠️ PARTIAL |
 | P1-09 | Seguridad | Historial de operaciones y autorizaciones | ✅ PASS |
+
+### 1.3 Criterios de cámara (prioridad actual)
+
+| ID | Criterio | Evidencia exigida | Estado |
+|---|---|---|---|
+| P1-C01 | Identificación de hardware | Fotos + pinout confirmado | ⛔ BLOCKED (faltan fotos) |
+| P1-C02 | Inicialización | OV3660 inicializa sin errores | ⏳ NOT TESTED |
+| P1-C03 | Captura VGA | Frame real 640×480 | ⏳ NOT TESTED |
+| P1-C04 | Integridad de imagen | JPEG decodificable y no vacío | ⏳ NOT TESTED |
+| P1-C05 | Evidencia | Imagen guardada y mostrada | ⏳ NOT TESTED |
+| P1-C06 | Seguridad | Sin borrado ni escritura no autorizada | ✅ PASS |
+| P1-C07 | Trazabilidad | Logs, configuración, código y resultados | ⚠️ PARTIAL |
 
 ## 2. Procedimientos detallados
 

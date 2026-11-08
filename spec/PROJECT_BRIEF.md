@@ -7,7 +7,7 @@
 | Autor | Fredy Alejandro Sarmiento Torres |
 | Versión del documento | 0.1 (borrador de línea base) |
 | Fecha | 2026-11-07 |
-| Estado | Fase 0–1 (diagnóstico) completada; **recuperación Fase 1 NO validada**; Fase 2–4 en curso |
+| Estado | Fase 0–1 (diagnóstico) completada; **Fase 1 cámara en curso (prioridad)**; respaldo de flash **diferido**; **NO validada** |
 | Raíz del repositorio | `D:\Proyectos\ProyectoFinalSisCiberfisiconConIA` |
 
 > **Nota de procedencia.** Se dispone del **material de referencia del curso 2026-2E** (código Arduino/Python y enunciado de la práctica) transcrito en `references/teacher_code/` y `references/COURSE_PAGE_2026-2E.md`. La **rúbrica formal con criterios y ponderaciones no está disponible**: la página de e-Aulas requiere autenticación y el texto aportado no la incluye. Los requisitos se clasifican por fuente (`DOCENTE`, `ENCARGO`, `DERIVADO`) y lo que dependa de la rúbrica queda `PENDIENTE DE CONTRASTE`. Ver `spec/DECISIONS.md` (D-012, D-020).

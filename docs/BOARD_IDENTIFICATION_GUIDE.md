@@ -8,6 +8,26 @@
 
 ---
 
+## 0. Solicitud concreta (2026-11-08)
+
+**No se recibieron fotografías de la placa.** Para confirmar el pinout y poder cargar el firmware mínimo VGA, necesito exactamente:
+
+1. **Frontal completa** de la placa, con el módulo de cámara y el conector FFC visibles.
+2. **Trasera completa**, con la serigrafía legible (modelo, versión, marcas).
+3. **Detalle del módulo de cámara**: lente, marcas y conector.
+4. **Detalle del conector FFC**: cinta insertada, orientación y número de contactos.
+
+Opcional: foto del adaptador USB y del chip puente.
+
+- Luz difusa, sin flash directo.
+- Enfoque nítido; incluir los bordes de la placa.
+- No hace falta desconectar nada para las fotos.
+- No manipular la cinta con la placa energizada.
+
+Con esas fotos se llenará la tabla de identificación y se confirmará o corregirá el mapa de pines.
+
+---
+
 ## 1. Antes de empezar
 
 - **No desconectes nada todavía** si la placa está en uso; primero termina el respaldo pendiente.

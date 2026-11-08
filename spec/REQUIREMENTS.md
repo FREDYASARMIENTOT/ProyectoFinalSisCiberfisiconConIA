@@ -190,3 +190,19 @@ El gemelo digital debe distinguir `commanded_action` (esperado) de `physical_ack
 | ¿Se exige servo? | **Descartado por el propietario en v1** | Reevaluar solo si la rúbrica lo exige |
 | PDF “Gemelos digitales” del curso (15.3 MB) | Parcial: se tiene Tao et al. 2019 (6.8 MB), no coincide | Solicitar el PDF del curso si es distinto |
 | Fechas y formato de sustentación | PENDIENTE DE CONTRASTE | Ajustar `docs/` |
+
+---
+
+## 5. Criterios de cierre de cámara (prioridad Fase 1)
+
+| ID | Criterio | Prioridad | Verificación |
+|---|---|---|---|
+| P1-C01 | Modelo de placa y pinout confirmados con evidencia fotográfica | MUST | I |
+| P1-C02 | OV3660 inicializa sin errores | MUST | T |
+| P1-C03 | Frame VGA real de 640×480 | MUST | T |
+| P1-C04 | JPEG decodificable y no vacío | MUST | T |
+| P1-C05 | Imagen guardada en `evidence/camera/` y mostrada | MUST | I/T |
+| P1-C06 | Sin borrado ni escritura no autorizada | MUST | I |
+| P1-C07 | Logs, configuración, código y hashes documentados | MUST | I |
+
+> El respaldo completo de 4 MB queda **diferido** (ADR D-035) y no es condición para P1-C02…P1-C05. El pinout confirmado sí es obligatorio antes de cualquier escritura.

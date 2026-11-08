@@ -2,6 +2,28 @@
 
 Todas las fechas en America/Bogota (UTC−05:00). Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y versionado semántico.
 
+## [0.2.2] — 2026-11-08
+
+### Cambiado
+
+- **ADR D-035:** la validación funcional de la cámara es la prioridad de la Fase 1; el respaldo parcial de flash queda **preservado y diferido**.
+- E1 no se continúa; 30 bloques preservados, 29 verificados y el bloque 30 sin hash.
+
+### Añadido
+
+- `firmware/esp32cam_vga_min/esp32cam_vga_min.ino` — plantilla VGA (640×480), sin Wi-Fi/SD/servo/LED, con `PIN_MAP_CONFIRMED=0` y `#error` hasta confirmar pinout.
+- `scripts/capture_serial_jpeg.py` — capturador Serial del protocolo `JPEG_BEGIN`/`JPEG_END`, con verificación OpenCV.
+- `evidence/firmware/CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md`.
+- Prueba offline del capturador con JPEG sintético 640×480 (no es evidencia de cámara).
+
+### Pendiente
+
+- Fotos de la placa para confirmar pinout.
+- Compilar/cargar el firmware mínimo y obtener un frame VGA real.
+- Foto del usuario, solo después de un frame válido.
+
+---
+
 ## [0.2.1] — 2026-11-08
 
 ### Ejecutado

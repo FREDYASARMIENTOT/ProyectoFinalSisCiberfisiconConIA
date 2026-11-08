@@ -26,7 +26,7 @@
 
 Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
-> **Fase 1 del encargo de recuperación (2026-11-08):** preparación offline completada (script v2 SelfTest 7/7, DryRun 13/64, sketch seguro compilado). **E1 real detenido en el bloque 30:** 30/64 archivos, 29 verificados, bloque 30 sin hash. **NO validada:** faltan 64/64 bloques y un frame de cámara.
+> **Fase 1 del encargo de recuperación (2026-11-08):** **prioridad cámara**. El respaldo E1 quedó en 30/64 (29 verificados, bloque 30 sin hash) y se **difiere** (ADR D-035). Faltan fotos para confirmar el pinout y un frame VGA real. El sketch mínimo VGA está preparado como plantilla bloqueada.
 
 ---
 
@@ -49,8 +49,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 | ID | Criterio | Estado |
 |---|---|---|
 | P1-01 | Inventario de hardware | ⚠️ PARTIAL (modelo/pinout sin confirmar) |
-| P1-02 | Respaldo 64/64 | ⛔ BLOCKED (30/64; 29 verificados) |
-| P1-03 | Integridad 4 MB + SHA-256 | ⛔ BLOCKED |
+| P1-02 | Respaldo 64/64 | ⛔ BLOCKED (30/64; **diferido**) |
+| P1-03 | Integridad 4 MB + SHA-256 | ⛔ BLOCKED (**diferido**) |
 | P1-04 | Recuperabilidad | ⚠️ PARTIAL (procedimiento documentado, no probado) |
 | P1-05 | Diagnóstico de cámara | ✅ PASS (OV3660/0x20002) |
 | P1-06 | Frame VGA válido | ⏳ NOT TESTED |
@@ -58,7 +58,19 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 | P1-08 | Trazabilidad | ⚠️ PARTIAL |
 | P1-09 | Seguridad | ✅ PASS |
 
-Evidencias: `evidence/environment/PHASE1_AUDIT_2026-11-08.md`, `BACKUP_READINESS_2026-11-08.md`, `evidence/firmware/CAMERA_DIAG_READINESS_2026-11-08.md`.
+### Criterios de cámara (prioridad)
+
+| ID | Criterio | Estado |
+|---|---|---|
+| P1-C01 | Identificación/pinout | ⛔ BLOCKED (faltan fotos) |
+| P1-C02 | OV3660 inicializa | ⏳ NOT TESTED |
+| P1-C03 | Frame VGA 640×480 | ⏳ NOT TESTED |
+| P1-C04 | JPEG decodificable | ⏳ NOT TESTED |
+| P1-C05 | Imagen guardada y mostrada | ⏳ NOT TESTED |
+| P1-C06 | Sin escritura no autorizada | ✅ PASS |
+| P1-C07 | Logs/config documentados | ⚠️ PARTIAL |
+
+Evidencias: `evidence/environment/PHASE1_AUDIT_2026-11-08.md`, `BACKUP_READINESS_2026-11-08.md`, `evidence/firmware/CAMERA_HARDWARE_DIAGNOSIS_2026-11-08.md`, `evidence/camera/CAMERA_CAPTURE_REPORT.md`.
 
 ### Fase 2 — Requisitos 🟡
 
@@ -141,9 +153,9 @@ Orden propuesto (cada paso con prueba):
 | Dependencia | Necesaria para | Estado |
 |---|---|---|
 | ESP32-CAM conectada e identificada | Fases 6–8 | ⚠️ Identificada; COM11 no abierto en la auditoría offline |
-| Cámara funcional | CA-05/06, demo | ⛔ fallo `0x20002` (OV3660); sin frame válido |
-| Respaldo de flash verificado | Fase 7 | ⛔ 30/64 (29 verificados; bloque 30 sin hash) |
-| Fotografías de las placas | Identificación del modelo | ⛔ no accesibles |
+| Cámara funcional | CA-05/06, demo | ⛔ fallo `0x20002`; pinout no confirmado; sin frame |
+| Respaldo de flash verificado | Fase 7 | ⏸️ **diferido**: 30/64 (29 verificados, bloque 30 sin hash) |
+| Fotografías de las placas | Identificación del modelo/pinout | ⛔ **bloqueante para la cámara** |
 | Rúbrica del docente | Requisitos definitivos | ⛔ e-Aulas requiere login |
 | `arduino-cli` portable | Compilación/carga | ✅ 1.5.1 en `tools/arduino-cli/` |
 | Script `backup_flash_safe_v2.ps1` | Respaldo verificable | ✅ SelfTest 7/7; E1 real detenido en bloque 30 |

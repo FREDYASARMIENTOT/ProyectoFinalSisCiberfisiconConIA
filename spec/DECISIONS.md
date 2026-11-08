@@ -447,6 +447,23 @@
 - No reintentar automáticamente ni adoptar el bloque 30 sin verificación.
 - Preservar `chunk_029_001D0000.bin` como `.unverified_2026-11-08` y releerlo con doble lectura.
 - Reanudar E1 solo con autorización expresa.
-- Mantener E2 bloqueado hasta 64/64 y confirmación del pinout con fotos.
+- Mantener E2 bloqueado hasta confirmar el pinout con fotos. *(La condición de 64/64 se revisa en D-035: el respaldo se difiere y no bloquea la cámara.)*
 
 **Consecuencias.** La Fase 1 sigue **NO validada**. No se flashea, no se captura imagen y no se declara respaldo completo. El firmware original permanece intacto.
+
+---
+
+## D-035 — ADR: la cámara es la prioridad; el respaldo se difiere
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA
+
+**Contexto.** El respaldo E1 quedó en 30/64 (29 verificados y el bloque 30 sin hash) y no existe archivo final de 4 MB. La cámara no ha entregado ningún frame. Mantener el respaldo como bloqueo indefinitely impide diagnosticar la cámara.
+
+**Decisión.** La **validación funcional de la cámara es la prioridad de la Fase 1**. El respaldo parcial de flash queda **preservado y diferido**; no constituye un bloqueo para el diagnóstico de cámara. No se borra, no se sobrescribe y no se continúa E1 en esta misión.
+
+El pinout sigue siendo una condición obligatoria: no se flashea sin confirmarlo con fotos.
+
+**Consecuencias.**
+- Los 30 archivos y el manifiesto se conservan; el bloque 30 queda marcado como no verificado.
+- Se prepara un firmware mínimo VGA y un capturador Serial, pero **no se cargan** hasta confirmar el pinout y recibir autorización de escritura.
+- La restauración completa queda pendiente de un respaldo 4 MB futuro.

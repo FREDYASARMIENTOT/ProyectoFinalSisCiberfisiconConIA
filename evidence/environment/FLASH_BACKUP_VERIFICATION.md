@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⛔ **INCOMPLETO — detenido en el bloque 30** |
+| Estado | ⏸️ **DEFERIDO — respaldo parcial preservado; prioridad cámara** |
 | MAC confirmada | `20:50:0D:8D:0E:14` |
 | Bloques en disco | **30** (1 966 080 bytes) |
 | Bloques verificados | **29** (1 900 544 bytes) |
@@ -11,6 +11,8 @@
 | Archivo final 4 MB | **No existe** |
 | SHA-256 final | **No calculado** |
 | Escritura en flash | **Ninguna** |
+
+> **Decisión 2026-11-08 (D-035):** el respaldo parcial se conserva y se **difiere**. La prioridad de la Fase 1 pasa a ser la validación funcional de la cámara. No se borra ni se sobrescribe ningún bloque; el bloque 30 queda preservado como no verificado. No se continúa E1 en esta misión.
 
 ---
 
@@ -52,9 +54,9 @@ Log: `evidence/environment/backup_real_2026-11-07_partial.log`.
 | Manifiesto/logs preservados | ✅ |
 | Sin escritura en flash | ✅ |
 
-## 4. Recuperación propuesta (NO ejecutada)
+## 4. Recuperación propuesta (NO ejecutada; diferida)
 
-El bloque 30 no puede reutilizarse sin verificación. La opción segura es **cuarentenar** el archivo no verificado (sin borrarlo) y dejar que el script lo lea de nuevo con doble lectura:
+El bloque 30 no puede reutilizarse sin verificación. La opción segura, cuando se retome E1, es **cuarentenar** el archivo no verificado (sin borrarlo) y dejar que el script lo lea de nuevo con doble lectura:
 
 ```powershell
 # Requiere autorización; no ejecutar aún

@@ -226,3 +226,21 @@ Campos adicionales internos (no exigidos, útiles para trazabilidad):
 2. **Pérdida de frames**: el búfer de tamaño 1 descarta frames viejos; es intencional para mantener latencia baja.
 3. **LBPH sensible a iluminación/pose**: se documenta como limitación y se controla en la demo.
 4. **Modelo de placa desconocido**: la configuración de pines y de cámara no se fija hasta identificarla (ver `HARDWARE_INVENTORY.md`).
+
+## 10. Diagnóstico mínimo de cámara (prioridad Fase 1)
+
+Para aislar el fallo `0x20002` se define un camino mínimo **sin Wi-Fi**:
+
+```
+ESP32-CAM ──Serial 115200──▶ PC
+  init cámara → PID/VER → VGA 640×480 → 1 frame JPEG
+  protocolo: JPEG_BEGIN <bytes>\n + bytes + \nJPEG_END\n
+```
+
+- Firmware: `firmware/esp32cam_vga_min/esp32cam_vga_min.ino` (plantilla bloqueada por `PIN_MAP_CONFIRMED=0`).
+- Capturador: `scripts/capture_serial_jpeg.py` (guarda y valida el JPEG con OpenCV).
+- No usa Wi-Fi, SD, servo, LEDs ni reconocimiento facial.
+- No desactiva brownout.
+- **No se compila ni se carga hasta confirmar el pinout con fotos.**
+
+Este camino es deliberadamente independiente del respaldo de flash: el respaldo queda diferido (ADR D-035) y no bloquea la validación de la cámara.
