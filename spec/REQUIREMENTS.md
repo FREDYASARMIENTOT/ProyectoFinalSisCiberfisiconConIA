@@ -213,15 +213,19 @@ El gemelo digital debe distinguir `commanded_action` (esperado) de `physical_ack
 
 | ID | Criterio | Prioridad | Verificación |
 |---|---|---|---|
-| P2-01 | Conexión ESP32/COM11 verificada | MUST | T |
-| P2-02 | Captura JPEG 640×480 | MUST | T |
-| P2-03 | Rostro frontal detectable | MUST | T |
-| P2-04 | Capturas de las 13 posiciones | MUST | T |
-| P2-05 | Fotos almacenadas en `Fotografias/Fredy/` | MUST | I |
-| P2-06 | `metadata.csv` completo | MUST | T/I |
-| P2-07 | Control de calidad (rostro, luz, nitidez, duplicados) | MUST | T |
-| P2-08 | Originales conservados sin alteración | MUST | I |
-| P2-09 | Dataset preparado para LBPH | MUST | T |
-| P2-10 | Informe, evidencias y trazabilidad | MUST | I |
+| P2-01 | Firmware compilado desde Arduino IDE | MUST | I |
+| P2-02 | Firmware cargado y verificado | MUST | T |
+| P2-03 | Previsualización de cámara | MUST | T |
+| P2-04 | 13 poses capturadas | MUST | T |
+| P2-05 | 5 imágenes válidas por pose | MUST | T |
+| P2-06 | Fotografías originales preservadas | MUST | I |
+| P2-07 | Metadata completa | MUST | T/I |
+| P2-08 | Control de calidad (luz, nitidez, encuadre, landmarks, duplicados) | MUST | T |
+| P2-09 | Dataset train/validation/test sin fuga | MUST | T |
+| P2-10 | LBPH entrenado y guardado | MUST | T |
+| P2-11 | Inferencia con datos independientes | MUST | T |
+| P2-12 | Métricas de evaluación documentadas | MUST | I |
+| P2-13 | Demostración visual | MUST | T |
+| P2-14 | Trazabilidad y documentación | MUST | I |
 
-> No se entrena LBPH hasta verificar 40–60 imágenes aceptadas y la distribución del dataset. Las fotos y el modelo no se versionan.
+> No se entrena LBPH hasta verificar **65 imágenes aceptadas** y la distribución del dataset. Las fotos y el modelo no se versionan.

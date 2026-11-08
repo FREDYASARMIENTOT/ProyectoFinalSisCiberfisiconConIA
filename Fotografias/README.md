@@ -5,13 +5,16 @@ Esta carpeta contiene **datos biométricos locales**. No se versiona en Git.
 ```
 Fotografias/
 ├── Fredy/
-│   ├── originales/          # JPEG originales, sin recortes
+│   ├── originales/          # JPEG aceptados, sin recortes
+│   ├── rechazadas/          # JPEG rechazados (se conservan)
 │   ├── rostro_detectado/    # recortes de rostro (derivados)
 │   └── metadata.csv         # metadatos de cada captura
 ├── dataset/
 │   ├── train/               # rostros normalizados para entrenamiento
-│   └── validation/          # rostros normalizados para validación
-└── capturas_sesion/         # logs/CSV por sesión
+│   ├── validation/          # rostros normalizados para validación
+│   └── test/                # rostros normalizados para prueba
+├── capturas_sesion/         # CSV por sesión
+└── reportes/                # informes de calidad por sesión
 ```
 
 ## Privacidad

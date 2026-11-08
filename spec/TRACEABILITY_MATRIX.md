@@ -123,13 +123,17 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 
 | ID | Evidencia | Estado |
 |---|---|---|
-| P2-01 | `--check` COM11 | ✅ PASS |
-| P2-02 | `F2_20261108_080331_F01_01.jpg` | ✅ PASS |
-| P2-03 | YuNet + F01 | ✅ PASS |
+| P2-01 | `COMPILE_CAPTURE_CTRL_IDE_2026-11-08.md` | ✅ PASS (373 269 bytes) |
+| P2-02 | Escritura app-only | ⛔ BLOCKED (pendiente autorización) |
+| P2-03 | Previsualización | ⏳ NOT TESTED |
 | P2-04 | 13 poses | ⏳ NOT TESTED |
-| P2-05 | `Fotografias/Fredy/originales/` | ⚠️ PARTIAL (1) |
-| P2-06 | `Fotografias/Fredy/metadata.csv` | ⚠️ PARTIAL (1 fila) |
-| P2-07 | `src/detector_rostros.py` | ✅ PASS |
-| P2-08 | Original + recorte separados | ✅ PASS |
-| P2-09 | `Fotografias/capturas_sesion/pilot_dataset/` | ⚠️ PARTIAL (1) |
-| P2-10 | `PHASE2_READINESS_2026-11-08.md` | ⚠️ PARTIAL |
+| P2-05 | 5 por pose | ⏳ NOT TESTED (1 piloto) |
+| P2-06 | `originales/` + `rechazadas/` | ✅ PASS (piloto) |
+| P2-07 | `metadata.csv` (19 columnas) | ⚠️ PARTIAL (1 fila) |
+| P2-08 | `src/detector_rostros.py` | ✅ PASS |
+| P2-09 | `preparar_dataset.py` train/val/test | ⚠️ PARTIAL (pipeline) |
+| P2-10 | `entrenar_lbph.py --confirm` | ⏳ NOT TESTED (correcto) |
+| P2-11 | Inferencia independiente | ⏳ NOT TESTED |
+| P2-12 | Métricas | ⏳ NOT TESTED |
+| P2-13 | Demo visual | ⏳ NOT TESTED |
+| P2-14 | `PHASE2_READINESS_2026-11-08.md` | ⚠️ PARTIAL |

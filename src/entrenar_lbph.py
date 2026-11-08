@@ -52,6 +52,7 @@ def main() -> int:
     rows = read_manifest(manifest)
     train = [r for r in rows if r.get("split") == "train"]
     val = [r for r in rows if r.get("split") == "validation"]
+    test = [r for r in rows if r.get("split") == "test"]
     if len(train) < args.min_samples and not args.allow_small:
         print(f"ERROR: train tiene {len(train)} imágenes; mínimo {args.min_samples}. No se entrena.")
         return 2
@@ -96,6 +97,25 @@ def main() -> int:
                            "confidence": round(float(confidence), 2)})
 
     accuracy = correct / len(val) if val else 0.0
+
+    test_correct = 0
+    test_confidences: list[float] = []
+    test_errors: list[dict] = []
+    test_per_label = Counter()
+    for r in test:
+        img = cv2.imread(r["processed_path"], cv2.IMREAD_GRAYSCALE)
+        if img is None:
+            continue
+        label, confidence = model.predict(img)
+        expected = int(r["label"])
+        test_per_label[f"{expected}->{label}"] += 1
+        test_confidences.append(float(confidence))
+        if int(label) == expected:
+            test_correct += 1
+        else:
+            test_errors.append({"file": r["processed_path"], "expected": expected, "predicted": int(label),
+                                "confidence": round(float(confidence), 2)})
+    test_accuracy = test_correct / len(test) if test else None
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     model.save(str(out))
@@ -114,6 +134,11 @@ def main() -> int:
         "mean_confidence": round(sum(confidences) / len(confidences), 2) if confidences else None,
         "confusions": dict(per_label),
         "errors": errors,
+        "test_samples": len(test),
+        "accuracy_test": round(test_accuracy, 4) if test_accuracy is not None else None,
+        "mean_confidence_test": round(sum(test_confidences) / len(test_confidences), 2) if test_confidences else None,
+        "confusions_test": dict(test_per_label),
+        "errors_test": test_errors,
         "model_path": str(out),
         "manifest": str(manifest),
     }
@@ -122,6 +147,7 @@ def main() -> int:
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Modelo: {out}")
     print(f"Train: {len(images)} | Validation: {len(val)} | Accuracy: {accuracy:.2%}")
+    print(f"Test: {len(test)} | Accuracy: {test_accuracy:.2%}" if test_accuracy is not None else "Test: sin muestras")
     print(f"Reporte: {report_path}")
     return 0
 

@@ -2,6 +2,32 @@
 
 Todas las fechas en America/Bogota (UTC−05:00). Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y versionado semántico.
 
+## [0.5.0] — 2026-11-08
+
+### Arduino IDE
+
+- `esp32cam_capture_ctrl` compilado desde la IDE: 373 269 bytes (11 %), globales 34 100 (10 %).
+- Configuración verificada: PSRAM Enabled, 4 MB, DIO, 40 MHz, Huge APP, Erase Disabled, COM11.
+- Binario exportado: 373 424 bytes, SHA `B707…9433`.
+- **Upload no ejecutado**: la IDE escribiría bootloader/particiones; se requiere escritura app-only auxiliar.
+
+### Calidad de captura
+
+- 5 fotos aceptadas por pose (65 objetivo).
+- Carpeta `rechazadas/`; split `train/validation/test`.
+- Métricas nuevas: exposición (pixeles oscuros/saturados), centrado, landmarks ojos/nariz/boca.
+- Mensajes de corrección (“Acércate”, “Centra el rostro”, “Desenfocada”, etc.).
+- Teclas `p` pausa, `v` revisión, `f` finalizar; originales intactos.
+- Metadata migrada a 19 columnas (`pose_angle`, `quality_details`, `landmarks_visible`).
+
+### Pendiente
+
+- Autorizar la escritura app-only del firmware P/C.
+- Sesión completa de 13 poses × 5 y dataset definitivo.
+- LBPH **no entrenado**.
+
+---
+
 ## [0.4.0] — 2026-11-08
 
 ### Añadido

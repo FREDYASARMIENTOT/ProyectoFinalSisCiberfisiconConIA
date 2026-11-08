@@ -91,16 +91,20 @@
 
 | ID | Criterio | Estado |
 |---|---|---|
-| P2-01 | Conexión ESP32/COM11 | ✅ PASS |
-| P2-02 | Captura JPEG 640×480 | ✅ PASS (piloto) |
-| P2-03 | Rostro frontal detectable | ✅ PASS (F01) |
-| P2-04 | 13 posiciones | ⏳ NOT TESTED |
-| P2-05 | Almacenamiento | ⚠️ PARTIAL (1 foto piloto) |
-| P2-06 | Metadatos | ⚠️ PARTIAL (cabecera + 1 fila) |
-| P2-07 | Control de calidad | ✅ PASS |
-| P2-08 | Originales conservados | ✅ PASS |
-| P2-09 | Dataset LBPH | ⚠️ PARTIAL (pipeline con 1) |
-| P2-10 | Trazabilidad | ⚠️ PARTIAL |
+| P2-01 | Firmware compilado desde Arduino IDE | ✅ PASS (373 269 bytes) |
+| P2-02 | Firmware cargado y verificado | ⛔ BLOCKED (requiere escritura app-only) |
+| P2-03 | Previsualización de cámara | ⏳ NOT TESTED |
+| P2-04 | 13 poses capturadas | ⏳ NOT TESTED (solo F01 piloto) |
+| P2-05 | 5 imágenes válidas por pose | ⏳ NOT TESTED (solo 1) |
+| P2-06 | Fotografías originales preservadas | ✅ PASS (piloto) |
+| P2-07 | Metadata completa | ⚠️ PARTIAL (1 fila) |
+| P2-08 | Control de calidad | ✅ PASS (métricas implementadas) |
+| P2-09 | Dataset separado sin fuga | ⚠️ PARTIAL (split test implementado) |
+| P2-10 | LBPH entrenado y guardado | ⏳ NOT TESTED (correcto) |
+| P2-11 | Inferencia con datos independientes | ⏳ NOT TESTED |
+| P2-12 | Métricas de evaluación | ⏳ NOT TESTED |
+| P2-13 | Demostración visual | ⏳ NOT TESTED |
+| P2-14 | Trazabilidad y documentación | ⚠️ PARTIAL |
 
 ## 2. Procedimientos detallados
 

@@ -74,6 +74,9 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `camera/camera_vga_boot_2026-11-08.log` | Log crudo del arranque VGA |
 | `facial_dataset/PHASE2_READINESS_2026-11-08.md` | Infraestructura Fase 2, piloto y firmware pendiente |
 | `facial_dataset/pilot_distribution.json` | Distribución del piloto (1 imagen) |
+| `compilation/COMPILE_CAPTURE_CTRL_IDE_2026-11-08.md` | Compilación IDE y limitación de Upload |
+| `compilation/arduino_ide_tools_capture_ctrl_2026-11-08.png` | Configuración IDE (PSRAM/COM11/Erase) |
+| `compilation/arduino_ide_compile_capture_ctrl_2026-11-08.png` | Resultado “Compilado” |
 | `../models/face_detection_yunet_2023mar.onnx` | Detector YuNet local (232 589 bytes) |
 
 ### Compilación en Arduino IDE (2026-11-07 22:13)

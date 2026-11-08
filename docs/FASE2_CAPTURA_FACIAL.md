@@ -15,13 +15,16 @@
 ```
 Fotografias/
 ├── Fredy/
-│   ├── originales/          # JPEG originales
+│   ├── originales/          # JPEG aceptados, sin recortes
+│   ├── rechazadas/          # JPEG rechazados (se conservan)
 │   ├── rostro_detectado/    # recortes 200×200
 │   └── metadata.csv
 ├── dataset/
 │   ├── train/
-│   └── validation/
-└── capturas_sesion/
+│   ├── validation/
+│   └── test/
+├── capturas_sesion/
+└── reportes/
 modelos/lbph/
 src/
 ├── detector_rostros.py
@@ -37,7 +40,7 @@ Las fotos y el modelo están **ignorados por Git** (privacidad). Solo se version
 
 ### Firmware actual (one-shot)
 
-`esp32cam_vga_min_test` envía **un solo frame al arrancar**. Se puede usar con `--legacy-reset`, que reinicia la placa por cada foto. Sirve para el piloto, pero no para una sesión guiada de 40–60 fotos.
+`esp32cam_vga_min_test` envía **un solo frame al arrancar**. Se puede usar con `--legacy-reset`, que reinicia la placa por cada foto. Sirve para el piloto, pero no para una sesión guiada de **65 fotos**.
 
 ### Firmware propuesto (captura por comando)
 
@@ -58,6 +61,13 @@ ESP32 -> Host:  JPEG_BEGIN <bytes>\n + <bytes> + \nJPEG_END\n
 
 Solo agrega un `loop()` que espera `P`/`C` y reutiliza la captura ya validada. No toca Wi-Fi, particiones ni bootloader. Se cargaría **solo en `0x10000`**; la app original está en `original_app0_2026-11-07.bin`.
 
+### Arduino IDE (2026-11-08 10:18)
+
+- Sketch abierto y **compilado** desde la IDE: 373 269 bytes (11 %), globales 34 100 (10 %).
+- Configuración verificada: ESP32 Dev Module, 4 MB, DIO, 40 MHz, Huge APP, **PSRAM Enabled**, Erase Disabled, **COM11**.
+- Binario exportado: 373 424 bytes, SHA-256 `B70703E7835A6242B5C6C7E701E2C74690F14C222A23BED43B45DC3514489433`.
+- **No se pulsó Subir**: el Upload estándar escribiría bootloader y tabla de particiones. La escritura app-only se hará con una operación auxiliar sobre `0x10000`, pendiente de autorización.
+
 ## 3. Poses guiadas
 
 | Código | Posición | Expresión | Luz |
@@ -71,12 +81,12 @@ Solo agrega un `loop()` que espera `P`/`C` y reutiliza la captura ya validada. N
 | F07 | 45° derecha | neutral | normal |
 | F08 | Ligeramente arriba | neutral | normal |
 | F09 | Ligeramente abajo | neutral | normal |
-| F10 | Frontal neutra | neutral | normal |
-| F11 | Frontal sonriendo | sonriente | normal |
+| F10 | Frontal con sonrisa natural | sonriente | normal |
+| F11 | Frontal con expresión neutra | neutral | normal |
 | F12 | Frontal con luz lateral | neutral | lateral |
 | F13 | Frontal con luz normal | neutral | normal |
 
-Objetivo inicial: **3–5 fotos aceptadas por pose**, 40–60 en total. No forzar posturas.
+Objetivo inicial: **5 fotos aceptadas por pose**, 65 en total. Se pueden repetir las que no superen calidad. No forzar posturas.
 
 ## 4. Calidad
 
@@ -87,10 +97,16 @@ Objetivo inicial: **3–5 fotos aceptadas por pose**, 40–60 en total. No forza
 | Rostro detectado | — | `sin_rostro` |
 | Ancho del rostro | ≥ 100 px | `rostro_pequeno` |
 | Brillo medio | 35–225 | `muy_oscuro` / `muy_claro` |
+| Pixeles oscuros | ≤ 50 % | `muy_oscuro` |
+| Pixeles saturados | ≤ 30 % | `muy_claro` |
 | Nitidez (Laplaciano) | ≥ 20 | `borroso` |
+| Centrado | offset ≤ 0.30 | `fuera_de_encuadre` |
+| Ojos/nariz/boca | 5 landmarks visibles | `ojos_boca_no_visibles` |
 | Duplicado (aHash) | distancia > 4 | `duplicado` |
 
-El JPEG original **nunca se altera**. El recorte se guarda aparte en `rostro_detectado/`. Las rechazadas no se borran: quedan con `accepted=false` y motivo en `metadata.csv`.
+La interfaz muestra mensajes como “Acércate un poco”, “Centra el rostro”, “La imagen está desenfocada”, “Hay poca iluminación” o “Posición correcta: puedes capturar”.
+
+El JPEG original **nunca se altera**. Los aceptados van a `originales/`; los rechazados a `rechazadas/`. El recorte se guarda aparte en `rostro_detectado/`. Las rechazadas no se borran: quedan con `accepted=false`, motivo y `quality_details` en `metadata.csv`.
 
 ## 5. Uso
 
@@ -102,7 +118,7 @@ El JPEG original **nunca se altera**. El recorte se guarda aparte en `rostro_det
 .\.venv\Scripts\python.exe src\captura_facial.py --check --port COM11
 
 # Sesión interactiva con firmware por comando
-.\.venv\Scripts\python.exe src\captura_facial.py --port COM11 --shots 3
+.\.venv\Scripts\python.exe src\captura_facial.py --port COM11 --shots 5
 
 # Piloto con firmware one-shot actual (una foto)
 .\.venv\Scripts\python.exe src\captura_facial.py --port COM11 --poses F01 --shots 1 --capture-now --legacy-reset --no-window
@@ -114,7 +130,7 @@ El JPEG original **nunca se altera**. El recorte se guarda aparte en `rostro_det
 .\.venv\Scripts\python.exe src\entrenar_lbph.py --confirm
 ```
 
-Teclas en la ventana: `c` capturar, `n` siguiente pose, `r` repetir, `s` saltar, `q` salir.
+Teclas en la ventana: `c` capturar, `p` pausa/reanudar, `v` revisar, `n` siguiente pose, `r` repetir pose, `s` saltar, `f` finalizar, `q` salir.
 
 ## 6. Privacidad
 

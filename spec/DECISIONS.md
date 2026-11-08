@@ -506,3 +506,22 @@ El pinout sigue siendo una condición obligatoria: no se flashea sin confirmarlo
 - El piloto F01 se capturó y aceptó; el pipeline queda validado.
 - La sesión completa y el dataset definitivo quedan pendientes de autorizar el flasheo de la app P/C.
 - Cualquier cambio de firmware o entrenamiento requiere una autorización separada.
+
+---
+
+## D-038 — Arduino IDE compila; la escritura app-only requiere operación auxiliar
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA
+
+**Contexto.** La misión pide usar Arduino IDE como interfaz principal, pero también cargar **solo la app en `0x10000`** sin tocar bootloader ni particiones. El Upload estándar de Arduino IDE para ESP32 escribe bootloader, tabla de particiones, `boot_app0` y app.
+
+**Decisión.**
+- Compilar y exportar el binario **desde Arduino IDE** (P2-01).
+- No usar el Upload estándar, porque modifica regiones no autorizadas.
+- Para la carga app-only, usar una **operación auxiliar `esptool`** sobre el binario exportado por la IDE, escribiendo solo `0x10000`.
+- No ejecutar esa escritura sin autorización explícita.
+
+**Consecuencias.**
+- P2-01 ✅ PASS; P2-02 ⛔ BLOCKED hasta autorizar la escritura app-only.
+- El bootloader y las particiones originales se preservan.
+- Si se prefiere el Upload estándar, se requiere una autorización nueva y asumir la modificación de bootloader/particiones.

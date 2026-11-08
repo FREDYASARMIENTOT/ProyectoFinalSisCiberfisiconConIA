@@ -50,7 +50,8 @@ def main() -> int:
     ap.add_argument("--output", default="Fotografias/dataset")
     ap.add_argument("--model", default="models/face_detection_yunet_2023mar.onnx")
     ap.add_argument("--size", type=int, default=200)
-    ap.add_argument("--validation-ratio", type=float, default=0.2)
+    ap.add_argument("--validation-ratio", type=float, default=0.15)
+    ap.add_argument("--test-ratio", type=float, default=0.15)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--min-accepted", type=int, default=40)
     ap.add_argument("--report", default="evidence/facial_dataset/dataset_distribution.json")
@@ -72,25 +73,32 @@ def main() -> int:
 
     train_dir = output / "train"
     val_dir = output / "validation"
-    train_dir.mkdir(parents=True, exist_ok=True)
-    val_dir.mkdir(parents=True, exist_ok=True)
+    test_dir = output / "test"
+    for d in (train_dir, val_dir, test_dir):
+        d.mkdir(parents=True, exist_ok=True)
     detector = FaceDetector(args.model)
 
     groups = sorted({f"{r.get('session_id','')}|{r.get('pose_code','')}" for r in accepted})
     rng = random.Random(args.seed)
     rng.shuffle(groups)
+    n_test = max(1, round(len(groups) * args.test_ratio)) if len(groups) > 2 else 0
     n_val = max(1, round(len(groups) * args.validation_ratio)) if len(groups) > 1 else 0
-    val_groups = set(groups[:n_val])
+    test_groups = set(groups[:n_test])
+    val_groups = set(groups[n_test:n_test + n_val])
 
     manifest_rows: list[dict] = []
     skipped: list[dict] = []
-    by_pose = defaultdict(lambda: {"train": 0, "validation": 0})
+    by_pose = defaultdict(lambda: {"train": 0, "validation": 0, "test": 0})
     by_split = Counter()
 
     for row in accepted:
-        original = originals / row.get("filename", "")
+        person_dir = originals.parent
+        raw_name = row.get("filename", "")
+        original = Path(raw_name)
+        if not original.is_absolute():
+            original = person_dir / original if ("/" in raw_name or "\\" in raw_name) else originals / original.name
         if not original.exists():
-            skipped.append({"filename": row.get("filename"), "reason": "archivo_no_existe"})
+            skipped.append({"filename": raw_name, "reason": "archivo_no_existe"})
             continue
         image = cv2.imread(str(original), cv2.IMREAD_COLOR)
         if image is None:
@@ -109,13 +117,15 @@ def main() -> int:
             gray = cv2.equalizeHist(gray)
 
         group = f"{row.get('session_id','')}|{row.get('pose_code','')}"
-        split = "validation" if group in val_groups else "train"
-        # Asegurar que train no quede vacío si solo hay un grupo.
-        if split == "validation" and len(groups) == 1:
+        if group in test_groups and len(groups) > 2:
+            split = "test"
+        elif group in val_groups and len(groups) > 1:
+            split = "validation"
+        else:
             split = "train"
         pose = row.get("pose_code", "NA")
         out_name = f"{row.get('person_name','person')}_{pose}_{row.get('image_id','img')}.png".replace(" ", "_")
-        out_path = (train_dir if split == "train" else val_dir) / out_name
+        out_path = {"train": train_dir, "validation": val_dir, "test": test_dir}[split] / out_name
         cv2.imwrite(str(out_path), gray)
         by_pose[pose][split] += 1
         by_split[split] += 1
@@ -145,6 +155,7 @@ def main() -> int:
         "skipped": skipped,
         "groups": len(groups),
         "validation_groups": sorted(val_groups),
+        "test_groups": sorted(test_groups),
         "split_counts": dict(by_split),
         "by_pose": dict(by_pose),
         "min_accepted": args.min_accepted,
@@ -159,8 +170,8 @@ def main() -> int:
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print(f"Aceptadas en metadata: {len(accepted)} | rechazadas: {rejected}")
-    print(f"Preparadas: {len(manifest_rows)} | train={by_split['train']} validation={by_split['validation']}")
-    print(f"Grupos: {len(groups)} | validation groups: {sorted(val_groups)}")
+    print(f"Preparadas: {len(manifest_rows)} | train={by_split['train']} validation={by_split['validation']} test={by_split['test']}")
+    print(f"Grupos: {len(groups)} | validation groups: {sorted(val_groups)} | test groups: {sorted(test_groups)}")
     print(f"Manifiesto: {manifest_path}")
     print(f"Distribución: {report_path}")
     if len(manifest_rows) < args.min_accepted:

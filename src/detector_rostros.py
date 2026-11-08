@@ -22,13 +22,21 @@ class Face:
     w: int
     h: int
     score: float
+    landmarks: tuple[tuple[float, float], ...] = ()
 
     @property
     def area(self) -> int:
         return self.w * self.h
 
     def as_dict(self) -> dict:
-        return {"x": self.x, "y": self.y, "w": self.w, "h": self.h, "score": round(self.score, 3)}
+        return {
+            "x": self.x,
+            "y": self.y,
+            "w": self.w,
+            "h": self.h,
+            "score": round(self.score, 3),
+            "landmarks": [[round(x, 1), round(y, 1)] for x, y in self.landmarks],
+        }
 
 
 @dataclass
@@ -43,6 +51,10 @@ class QualityResult:
     face_ratio: float
     box: dict = field(default_factory=dict)
     reasons: list[str] = field(default_factory=list)
+    dark_ratio: float = 0.0
+    bright_ratio: float = 0.0
+    center_offset: float = 0.0
+    landmarks_visible: bool = False
 
     def as_dict(self) -> dict:
         return {
@@ -54,6 +66,10 @@ class QualityResult:
             "sharpness": round(self.sharpness, 1),
             "face_width": self.face_width,
             "face_ratio": round(self.face_ratio, 3),
+            "dark_ratio": round(self.dark_ratio, 3),
+            "bright_ratio": round(self.bright_ratio, 3),
+            "center_offset": round(self.center_offset, 3),
+            "landmarks_visible": self.landmarks_visible,
             "box": self.box,
         }
 
@@ -83,7 +99,8 @@ class FaceDetector:
             y = max(0, min(y, h - 1))
             fw = max(1, min(fw, w - x))
             fh = max(1, min(fh, h - y))
-            result.append(Face(x, y, fw, fh, float(f[-1])))
+            pts = tuple((float(f[4 + i * 2]), float(f[5 + i * 2])) for i in range(5))
+            result.append(Face(x, y, fw, fh, float(f[-1]), pts))
         return result
 
     def best(self, image_bgr: np.ndarray) -> Face | None:
@@ -146,26 +163,43 @@ class FaceDetector:
         gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY) if crop.size else np.zeros((1, 1), np.uint8)
         brightness = float(gray.mean())
         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        dark_ratio = float((gray < 30).mean())
+        bright_ratio = float((gray > 240).mean())
         h, w = image_bgr.shape[:2]
         face_ratio = face.area / float(w * h)
+        center_x = (face.x + face.w / 2.0) / w
+        center_y = (face.y + face.h / 2.0) / h
+        center_offset = max(abs(center_x - 0.5), abs(center_y - 0.5))
+        landmarks_visible = bool(face.landmarks) and all(
+            0 <= px < w and 0 <= py < h for px, py in face.landmarks
+        )
         ahash = self._ahash(gray)
 
         reasons: list[str] = []
         if face.w < min_face_width:
             reasons.append("rostro_pequeno")
-        if brightness < min_brightness:
+        if brightness < min_brightness or dark_ratio > 0.50:
             reasons.append("muy_oscuro")
-        if brightness > max_brightness:
+        if brightness > max_brightness or bright_ratio > 0.30:
             reasons.append("muy_claro")
         if sharpness < min_sharpness:
             reasons.append("borroso")
+        if center_offset > 0.30:
+            reasons.append("fuera_de_encuadre")
+        if not landmarks_visible:
+            reasons.append("ojos_boca_no_visibles")
         if any(self._hamming(ahash, prev) <= duplicate_distance for prev in recent_hashes):
             reasons.append("duplicado")
 
         brightness_score = max(0.0, 1.0 - abs(brightness - 128.0) / 128.0)
         sharpness_score = min(1.0, sharpness / 100.0)
         size_score = min(1.0, face.w / 200.0)
-        quality = round(100.0 * (0.4 * brightness_score + 0.4 * sharpness_score + 0.2 * size_score), 1)
+        center_score = max(0.0, 1.0 - center_offset / 0.5)
+        quality = round(
+            100.0
+            * (0.30 * brightness_score + 0.35 * sharpness_score + 0.20 * size_score + 0.15 * center_score),
+            1,
+        )
         accepted = not reasons
 
         return QualityResult(
@@ -179,6 +213,10 @@ class FaceDetector:
             face_ratio=face_ratio,
             box=face.as_dict(),
             reasons=reasons,
+            dark_ratio=dark_ratio,
+            bright_ratio=bright_ratio,
+            center_offset=center_offset,
+            landmarks_visible=landmarks_visible,
         )
 
     @staticmethod

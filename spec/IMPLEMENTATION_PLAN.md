@@ -74,22 +74,26 @@ Evidencias: `evidence/environment/PHASE1_FINAL_REPORT.md`, `FLASH_BACKUP_VERIFIC
 
 ### Fase 2 — Captura facial y dataset 🟡
 
-**Objetivo:** capturar 40–60 fotos reales de Fredy en 13 poses y preparar el dataset LBPH.
-**Hecho:** `src/captura_facial.py`, `detector_rostros.py` (YuNet), `preparar_dataset.py`, `entrenar_lbph.py` protegido; estructura `Fotografias/`; piloto F01 aceptado; firmware `esp32cam_capture_ctrl` compilado.
-**Pendiente:** autorizar el flasheo del firmware P/C, ejecutar la sesión completa, verificar 40–60 aceptadas y preparar el dataset definitivo. **No entrenar aún.**
+**Objetivo:** capturar 65 fotos reales de Fredy (5 por pose) y preparar el dataset LBPH.
+**Hecho:** `src/captura_facial.py`, `detector_rostros.py` (YuNet, calidad/exposición/centrado/landmarks), `preparar_dataset.py` (train/val/test), `entrenar_lbph.py` protegido; estructura `Fotografias/`; piloto F01 aceptado; firmware compilado en Arduino IDE.
+**Pendiente:** autorizar la escritura app-only del firmware P/C, ejecutar la sesión de 13 poses × 5, verificar 65 aceptadas y preparar el dataset definitivo. **No entrenar aún.**
 
 | ID | Criterio | Estado |
 |---|---|---|
-| P2-01 | COM11 | ✅ PASS |
-| P2-02 | JPEG 640×480 | ✅ PASS (piloto) |
-| P2-03 | Rostro frontal | ✅ PASS |
+| P2-01 | Compilado desde Arduino IDE | ✅ PASS (373 269 bytes) |
+| P2-02 | Cargado/verificado | ⛔ BLOCKED (escritura app-only) |
+| P2-03 | Previsualización | ⏳ NOT TESTED |
 | P2-04 | 13 poses | ⏳ NOT TESTED |
-| P2-05 | Almacenamiento | ⚠️ PARTIAL (1) |
-| P2-06 | Metadatos | ⚠️ PARTIAL (1) |
-| P2-07 | Calidad | ✅ PASS |
-| P2-08 | Originales | ✅ PASS |
-| P2-09 | Dataset LBPH | ⚠️ PARTIAL (pipeline con 1) |
-| P2-10 | Trazabilidad | ⚠️ PARTIAL |
+| P2-05 | 5 por pose | ⏳ NOT TESTED (1 piloto) |
+| P2-06 | Originales preservados | ✅ PASS |
+| P2-07 | Metadata completa | ⚠️ PARTIAL (1) |
+| P2-08 | Control de calidad | ✅ PASS |
+| P2-09 | Dataset sin fuga | ⚠️ PARTIAL (split test) |
+| P2-10 | LBPH entrenado | ⏳ NOT TESTED (correcto) |
+| P2-11 | Inferencia independiente | ⏳ NOT TESTED |
+| P2-12 | Métricas | ⏳ NOT TESTED |
+| P2-13 | Demo visual | ⏳ NOT TESTED |
+| P2-14 | Trazabilidad | ⚠️ PARTIAL |
 
 ### Fase 2 — Requisitos 🟡
 

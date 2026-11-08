@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 import sys
 import time
@@ -46,6 +47,7 @@ METADATA_FIELDS = [
     "session_id",
     "pose_code",
     "pose_description",
+    "pose_angle",
     "expression",
     "lighting",
     "capture_timestamp",
@@ -55,6 +57,8 @@ METADATA_FIELDS = [
     "face_quality",
     "accepted",
     "rejection_reason",
+    "quality_details",
+    "landmarks_visible",
 ]
 
 POSES = [
@@ -76,16 +80,31 @@ POSES = [
      "instruction": "Mira ligeramente hacia arriba, sin mover los hombros."},
     {"code": "F09", "description": "Rostro mirando ligeramente hacia abajo", "expression": "neutral", "lighting": "normal",
      "instruction": "Mira ligeramente hacia abajo, sin mover los hombros."},
-    {"code": "F10", "description": "Rostro frontal con expresión neutra", "expression": "neutral", "lighting": "normal",
-     "instruction": "Mira de frente, expresión neutra."},
-    {"code": "F11", "description": "Rostro frontal sonriendo", "expression": "sonriente", "lighting": "normal",
-     "instruction": "Mira de frente y sonríe de forma natural."},
-    {"code": "F12", "description": "Rostro frontal con iluminación lateral", "expression": "neutral", "lighting": "lateral",
-     "instruction": "Mira de frente; enciende una luz lateral suave."},
-    {"code": "F13", "description": "Rostro frontal con iluminación normal", "expression": "neutral", "lighting": "normal",
-     "instruction": "Mira de frente con luz frontal uniforme."},
+    {"code": "F10", "description": "Rostro frontal con sonrisa natural", "expression": "sonriente", "lighting": "normal",
+     "angle": "0", "instruction": "Mira de frente y sonrie de forma natural."},
+    {"code": "F11", "description": "Rostro frontal con expresion neutra", "expression": "neutral", "lighting": "normal",
+     "angle": "0", "instruction": "Mira de frente, expresion neutra."},
+    {"code": "F12", "description": "Rostro frontal con iluminacion lateral", "expression": "neutral", "lighting": "lateral",
+     "angle": "0", "instruction": "Mira de frente; enciende una luz lateral suave."},
+    {"code": "F13", "description": "Rostro frontal con iluminacion normal", "expression": "neutral", "lighting": "normal",
+     "angle": "0", "instruction": "Mira de frente con luz frontal uniforme."},
 ]
 POSE_BY_CODE = {p["code"]: p for p in POSES}
+POSE_ANGLE = {
+    "F01": "0",
+    "F02": "15L",
+    "F03": "15R",
+    "F04": "30L",
+    "F05": "30R",
+    "F06": "45L",
+    "F07": "45R",
+    "F08": "up",
+    "F09": "down",
+    "F10": "0",
+    "F11": "0",
+    "F12": "0-lateral",
+    "F13": "0",
+}
 
 
 class CameraError(RuntimeError):
@@ -185,14 +204,16 @@ class CaptureSession:
         self.root = Path(args.output_root)
         self.person_dir = self.root / args.person_name
         self.originals = self.person_dir / "originales"
+        self.rejected = self.person_dir / "rechazadas"
         self.faces = self.person_dir / "rostro_detectado"
         self.metadata = self.person_dir / "metadata.csv"
         self.session_dir = self.root / "capturas_sesion"
-        for d in (self.originals, self.faces, self.session_dir):
+        for d in (self.originals, self.rejected, self.faces, self.session_dir):
             d.mkdir(parents=True, exist_ok=True)
         self.session_id = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.session_csv = self.session_dir / f"sesion_{self.session_id}.csv"
         self.rows: list[dict] = []
+        self.saved_paths: list[Path] = []
         self.recent_hashes: list[int] = []
         self._seq = 0
         self._ensure_metadata()
@@ -214,17 +235,32 @@ class CaptureSession:
         if not self.metadata.exists() or self.metadata.stat().st_size == 0:
             with self.metadata.open("w", newline="", encoding="utf-8") as f:
                 csv.DictWriter(f, fieldnames=METADATA_FIELDS).writeheader()
+            return
+        with self.metadata.open(newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            old_fields = reader.fieldnames or []
+            rows = list(reader)
+        if old_fields == METADATA_FIELDS:
+            return
+        # Migración local: agrega columnas nuevas sin perder filas.
+        tmp = self.metadata.with_suffix(".tmp")
+        with tmp.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=METADATA_FIELDS)
+            w.writeheader()
+            for row in rows:
+                w.writerow({k: row.get(k, "") for k in METADATA_FIELDS})
+        tmp.replace(self.metadata)
 
     def _next_image_id(self) -> str:
         self._seq += 1
         return f"F2-{self._seq:04d}"
 
-    def _unique_path(self, pose_code: str, seq: int) -> Path:
-        base = self.originals / f"F2_{self.session_id}_{pose_code}_{seq:02d}.jpg"
+    def _unique_path(self, directory: Path, pose_code: str, seq: int) -> Path:
+        base = directory / f"F2_{self.session_id}_{pose_code}_{seq:02d}.jpg"
         if not base.exists():
             return base
         for i in range(2, 1000):
-            p = self.originals / f"F2_{self.session_id}_{pose_code}_{seq:02d}_{i}.jpg"
+            p = directory / f"F2_{self.session_id}_{pose_code}_{seq:02d}_{i}.jpg"
             if not p.exists():
                 return p
         raise CameraError("No se pudo generar un nombre único")
@@ -249,8 +285,10 @@ class CaptureSession:
             duplicate_distance=self.args.duplicate_distance,
             recent_hashes=tuple(self.recent_hashes),
         )
-        path = self._unique_path(pose["code"], seq)
+        target_dir = self.originals if quality.accepted else self.rejected
+        path = self._unique_path(target_dir, pose["code"], seq)
         path.write_bytes(frame_bytes)
+        self.saved_paths.append(path)
         if quality.face_detected:
             crop = self.detector.crop_face(image_bgr, size=200)
             if crop is not None:
@@ -260,12 +298,13 @@ class CaptureSession:
         h, w = image_bgr.shape[:2]
         row = {
             "image_id": self._next_image_id(),
-            "filename": path.name,
+            "filename": f"{target_dir.name}/{path.name}",
             "person_id": str(self.args.person_id),
             "person_name": self.args.person_name,
             "session_id": self.session_id,
             "pose_code": pose["code"],
             "pose_description": pose["description"],
+            "pose_angle": POSE_ANGLE.get(pose["code"], ""),
             "expression": pose["expression"],
             "lighting": pose["lighting"],
             "capture_timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -275,6 +314,8 @@ class CaptureSession:
             "face_quality": f"{quality.face_quality:.1f}",
             "accepted": str(quality.accepted).lower(),
             "rejection_reason": quality.rejection_reason,
+            "quality_details": json.dumps(quality.as_dict(), ensure_ascii=False),
+            "landmarks_visible": str(quality.landmarks_visible).lower(),
         }
         self._append_row(row)
         return Captured(row=row, image_bgr=image_bgr, quality=quality)
@@ -284,7 +325,35 @@ def _ascii(text: str) -> str:
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
-def draw_overlay(frame: np.ndarray, pose: dict, quality: QualityResult, accepted_count: int, target: int) -> np.ndarray:
+QUALITY_MESSAGES = {
+    "sin_rostro": "No se detecta rostro: centrate frente a la camara",
+    "rostro_pequeno": "Acercate un poco",
+    "muy_oscuro": "Hay poca iluminacion",
+    "muy_claro": "La imagen esta sobreexpuesta",
+    "borroso": "La imagen esta desenfocada; sosten la cabeza quieta",
+    "fuera_de_encuadre": "Centra el rostro",
+    "ojos_boca_no_visibles": "No se ven bien ojos, nariz y boca",
+    "duplicado": "Imagen casi identica; mueve un poco la cabeza",
+}
+
+
+def quality_message(quality: QualityResult) -> str:
+    if not quality.face_detected:
+        return QUALITY_MESSAGES["sin_rostro"]
+    if quality.accepted:
+        return "Posicion correcta: puedes capturar"
+    messages = [QUALITY_MESSAGES.get(r, r) for r in quality.reasons]
+    return " | ".join(messages[:2]) if messages else "Ajusta la pose"
+
+
+def draw_overlay(
+    frame: np.ndarray,
+    pose: dict,
+    quality: QualityResult,
+    accepted_count: int,
+    target: int,
+    paused: bool = False,
+) -> np.ndarray:
     out = frame.copy()
     if quality.face_detected and quality.box:
         b = quality.box
@@ -293,25 +362,51 @@ def draw_overlay(frame: np.ndarray, pose: dict, quality: QualityResult, accepted
     lines = [
         f"{pose['code']}  {pose['description']}",
         pose["instruction"],
-        f"Aceptadas: {accepted_count}/{target}  |  c=capturar  n=siguiente  r=repetir  s=saltar  q=salir",
+        f"Aceptadas: {accepted_count}/{target} | c=capturar  p=pausa  v=revisar",
+        "n=siguiente  r=repetir pose  s=saltar  f=finalizar  q=salir",
     ]
+    if paused:
+        lines.append("PAUSA: pulsa p para continuar")
     if quality.face_detected:
         lines.append(
             f"Calidad {quality.face_quality:.0f}/100 | brillo {quality.brightness:.0f} | nitidez {quality.sharpness:.0f}"
         )
-        if quality.rejection_reason:
-            lines.append(f"Rechazo: {quality.rejection_reason}")
+        lines.append(quality_message(quality))
     else:
-        lines.append("No se detecta rostro: acomodate frente a la camara")
+        lines.append(quality_message(quality))
     y = 22
     for i, text in enumerate(lines):
         text = _ascii(text)
-        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55 if i < 2 else 0.48,
+        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55 if i < 2 else 0.46,
                     (0, 0, 0), 3, cv2.LINE_AA)
-        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55 if i < 2 else 0.48,
+        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55 if i < 2 else 0.46,
                     (255, 255, 255), 1, cv2.LINE_AA)
-        y += 26
+        y += 25
     return out
+
+
+def review_images(paths: list[Path]) -> None:
+    if not paths:
+        print("No hay imagenes para revisar.")
+        return
+    idx = 0
+    while True:
+        path = paths[idx]
+        img = cv2.imread(str(path))
+        if img is not None:
+            cv2.putText(img, f"{idx + 1}/{len(paths)}  {path.name}", (10, 25),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 3, cv2.LINE_AA)
+            cv2.putText(img, f"{idx + 1}/{len(paths)}  {path.name}", (10, 25),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+            cv2.imshow("Revision Fase 2 (n/b=q)", img)
+        key = cv2.waitKey(0) & 0xFF
+        if key in (ord("q"), 27):
+            break
+        if key in (ord("n"), 83, 3):
+            idx = min(len(paths) - 1, idx + 1)
+        elif key in (ord("b"), 81, 2):
+            idx = max(0, idx - 1)
+    cv2.destroyWindow("Revision Fase 2 (n/b=q)")
 
 
 def parse_poses(value: str | None) -> list[dict]:
@@ -375,6 +470,7 @@ def run_session(args: argparse.Namespace) -> int:
                 continue
 
             quit_requested = False
+            paused = False
             while accepted < target and not quit_requested:
                 frame_bytes = cam.frame("P", legacy_reset=args.legacy_reset)
                 image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
@@ -389,12 +485,25 @@ def run_session(args: argparse.Namespace) -> int:
                     duplicate_distance=args.duplicate_distance,
                     recent_hashes=tuple(session.recent_hashes),
                 )
-                view = draw_overlay(image, pose, quality, accepted, target)
+                view = draw_overlay(image, pose, quality, accepted, target, paused)
                 cv2.imshow("Fase 2 - Captura facial (ESP32-CAM)", view)
                 key = cv2.waitKey(30) & 0xFF
                 if key == ord("q"):
                     quit_requested = True
                     break
+                if key == ord("f"):
+                    quit_requested = True
+                    print("  Sesion finalizada por el usuario.")
+                    break
+                if key == ord("p"):
+                    paused = not paused
+                    print("  PAUSA" if paused else "  Reanudado")
+                    continue
+                if key == ord("v"):
+                    review_images(session.saved_paths)
+                    continue
+                if paused:
+                    continue
                 if key == ord("n"):
                     break
                 if key == ord("s"):
@@ -446,7 +555,7 @@ def main() -> int:
     ap.add_argument("--person-name", default="Fredy")
     ap.add_argument("--person-id", type=int, default=1)
     ap.add_argument("--poses", help="Códigos separados por coma, ej. F01,F02")
-    ap.add_argument("--shots", type=int, default=3, help="Capturas aceptadas por pose (3-5)")
+    ap.add_argument("--shots", type=int, default=5, help="Capturas aceptadas por pose (5 por defecto)")
     ap.add_argument("--interval", type=float, default=0.8, help="Pausa entre capturas automáticas")
     ap.add_argument("--legacy-reset", action="store_true", help="Firmware one-shot: reset por frame")
     ap.add_argument("--capture-now", action="store_true", help="Captura sin ventana (requiere autorización)")

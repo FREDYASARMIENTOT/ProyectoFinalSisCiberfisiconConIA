@@ -47,6 +47,7 @@
 | R-32 | YuNet no detecta poses de 45° o luz lateral | 3 | 3 | 9 | Ajustar pose/luz; saltar y documentar; no relajar la detección sin revisar | Abierto |
 | R-33 | Timeout/desconexión durante captura serial | 3 | 3 | 9 | `--check`, timeout, `--legacy-reset` como respaldo, detener y conservar | Abierto |
 | R-34 | Dataset desbalanceado o con casi-duplicados | 2 | 3 | 6 | Split por sesión+pose; aHash; 3–5 por pose; revisar distribución | Mitigado |
+| R-35 | **Upload estándar de Arduino IDE escribe bootloader/particiones**, no solo app0 | 4 | 4 | 16 | Compilar/exportar en IDE y escribir solo `0x10000` con operación auxiliar; no pulsar Subir | Mitigado (pendiente autorización) |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 
