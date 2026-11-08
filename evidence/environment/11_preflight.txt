@@ -1,4 +1,4 @@
-# Preflight - 2026-11-07 20:56:09 -05:00
+# Preflight - 2026-11-07 21:13:04 -05:00
 Raiz: D:\Proyectos\ProyectoFinalSisCiberfisiconConIA
 
 
@@ -6,10 +6,10 @@ Area     Check                  Status  Detail
 ----     -----                  ------  ------
 Sistema  PowerShell 7+          PASS    7.6.3
 Proyecto Estructura de carpetas PASS    Todas las carpetas base existen
-Proyecto Repositorio Git        WARN    Sin repositorio Git en la raiz
+Proyecto Repositorio Git        PASS    Repositorio inicializado
 Python   Interprete Python      PASS    Python 3.14.0 (C:\Python314\python.exe)
-Python   Entorno virtual .venv  WARN    No existe .venv; se creara en la fase de implementacion
-Python   Paquetes requeridos    PASS    cv2 + face, numpy, pyserial, fastapi, uvicorn, requests
+Python   Entorno virtual .venv  PASS    D:\Proyectos\ProyectoFinalSisCiberfisiconConIA\.venv
+Python   Paquetes requeridos    WARN    Faltan: fastapi,numpy,opencv,opencv-contrib (LBPH),requests,uvicorn
 Firmware arduino-cli            BLOCKED No instalado/en PATH; se instalara de forma local en tools/
 Firmware Nucleo ESP32           PASS    Instalado: 3.3.12
 Firmware Sketch ESP32-CAM       BLOCKED Aun no existe firmware/esp32cam/esp32cam.ino
@@ -17,4 +17,4 @@ Hardware Puertos COM            WARN    Solo COM11; identidad de placa sin confi
 Red      IPv4 utilizable        PASS    Ethernet=192.168.1.36
 Sistema  Espacio libre D:       PASS    43.4 GB
 
-Resumen: BLOCKED=2  PASS=7  WARN=3
+Resumen: BLOCKED=2  PASS=8  WARN=2

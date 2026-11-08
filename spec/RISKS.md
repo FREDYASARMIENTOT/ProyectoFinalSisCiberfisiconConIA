@@ -30,7 +30,7 @@
 | R-15 | El servo consume demasiado y reinicia la placa | 3 | 3 | 9 | Fuente externa 5 V, GND común, no alimentar desde 3.3 V | Abierto |
 | R-16 | Evidencias insuficientes para la sustentación | 2 | 4 | 8 | Evidencia por fase; índice en `evidence/`; matriz de trazabilidad | Abierto |
 | R-17 | **La cámara no inicializa** (`0x20004`): cinta FFC, sensor no soportado o módulo defectuoso | 5 | 4 | 20 | Reseatar la cinta; identificar el sensor; compilar firmware con la config correcta; si el módulo está dañado, reemplazarlo | **Abierto (bloqueante)** |
-| R-18 | Lectura/escritura de flash inestable a 460800 (error SLIP) | 3 | 2 | 6 | Usar 115200; cable corto; reintentar; verificar con `esptool` | Abierto |
+| R-18 | Lectura/escritura de flash inestable en bloques grandes (error SLIP / “Read more than expected”) | 4 | 3 | 12 | Leer en bloques de 64 KB (estable); revisar cable/alimentación; probar otro adaptador; no flashear hasta completar el respaldo | **Abierto** |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 

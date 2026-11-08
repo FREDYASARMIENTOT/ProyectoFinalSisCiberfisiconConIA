@@ -186,4 +186,4 @@
 
 **Decisión.** Antes de cualquier `write-flash` se ejecuta `esptool read-flash 0 0x400000` y se archiva el binario en `evidence/firmware/original_flash_backup_<fecha>.bin` con hash SHA-256 y log. La restauración se documenta con `write-flash 0x0 <backup>`.
 
-**Consecuencias.** Se preserva el estado original (4 MB). La lectura a 460800 falló por inestabilidad (error SLIP); se usa 115200. El respaldo es requisito para la fase 7.
+**Consecuencias.** Se preserva el estado original (4 MB). La lectura a 460800 falló con error SLIP; a 115200 también falla con “Read more than expected” cuando el bloque supera ~192 KB. Las lecturas de 64 KB son estables (probado en `0x5A000`). El respaldo completo por bloques de 64 KB queda **pendiente** y es requisito para la fase 7; no se ha escrito nada en la flash.

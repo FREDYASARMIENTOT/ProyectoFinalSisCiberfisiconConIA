@@ -41,8 +41,8 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `firmware/COM11_boot_2026-11-07.log` / `.raw` | Primeras capturas del log |
 | `firmware/esptool_chipid_2026-11-07.log` | ESP32-D0WD-V3 rev 3.1, MAC |
 | `firmware/esptool_flashid_2026-11-07.log` | Flash 4 MB, DIO 40 MHz |
-| `firmware/esptool_readflash_*.log` | Intentos de respaldo de la flash |
-| `firmware/original_flash_backup_2026-11-07.bin` | Respaldo íntegro de la flash original (si el proceso termina) |
+| `firmware/esptool_readflash_*.log` | Intentos de respaldo (fallidos por límite de lectura) |
+| `firmware/chunk_5A000.bin` | Prueba de lectura estable de 64 KB |
 | `firmware/COM11_camera_error.txt` | (por crear) análisis del error `0x20004` |
 
 ## Convención de nombres

@@ -28,6 +28,8 @@ Todas las fechas en America/Bogota (UTC−05:00). Formato basado en [Keep a Chan
 
 ### Pendiente
 
-- Aprobación del diagnóstico e información faltante (guía, fotos, conexión de la placa).
-- Instalación de `arduino-cli` portátil y `.venv`.
+- Aprobación del diagnóstico e información faltante (guía, fotos, estado de la cinta de cámara).
+- Diagnóstico físico de la cámara (`0x20004`): reseatar la cinta FFC y, si persiste, leer el PID del sensor.
+- Respaldo completo de la flash por bloques de 64 KB (las lecturas mayores fallan).
+- Instalación de `arduino-cli` portátil y de las dependencias Python en `.venv`.
 - Implementación de firmware, pipeline Python, UI y pruebas.

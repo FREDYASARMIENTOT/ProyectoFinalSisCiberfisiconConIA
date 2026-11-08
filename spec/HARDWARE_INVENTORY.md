@@ -24,9 +24,10 @@
 | Tarjeta SD | `Card Mount Failed` (no hay tarjeta insertada; esperado) |
 | ESP32 DevKit auxiliar | **No detectada** |
 | Modelo de placa | **Pendiente de confirmar con fotografías** (compatible con AI-Thinker ESP32-CAM) |
-| Estado para flasheo | Chip y puerto identificados; **falta confirmar modelo físico y estado de la cámara** |
+| Estado para flasheo | Chip y puerto identificados; **falta confirmar modelo físico, resolver la cámara y completar el respaldo** |
+| Respaldo de flash | **Incompleto**: lecturas > ~192 KB fallan (`Read more than expected`); 64 KB estables |
 
-> El dispositivo ya contiene un firmware (ESP-IDF v4.1-dirty) que arranca, detecta PSRAM y falla al inicializar la cámara. **No se ha escrito nada en la flash**; se está respaldando el contenido actual antes de cualquier cambio.
+> El dispositivo ya contiene un firmware (ESP-IDF v4.1-dirty) que arranca, detecta PSRAM y falla al inicializar la cámara. **No se ha escrito nada en la flash.** El respaldo completo de 4 MB está pendiente: las lecturas de más de ~192 KB fallan con el adaptador actual; las de 64 KB son estables.
 
 ---
 

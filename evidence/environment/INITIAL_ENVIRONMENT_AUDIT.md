@@ -26,7 +26,7 @@ Camera init failed with error 0x20004
 
 Ese error (`ESP_ERR_NOT_SUPPORTED`) apunta a cinta FFC mal conectada, sensor distinto al esperado por el firmware, o módulo defectuoso. **No se puede afirmar que la cámara esté rota** hasta revisar la cinta y leer el PID del sensor.
 
-**No se ha escrito nada en la flash.** Se está respaldando la imagen original de 4 MB antes de cualquier cambio (D-015).
+**No se ha escrito nada en la flash.** El respaldo de la imagen original de 4 MB está **pendiente**: el adaptador FTDI falla con lecturas de más de ~192 KB (`Read more than expected`), aunque las lecturas de 64 KB son estables. Se documenta como R-18 y como requisito previo al flasheo.
 
 ---
 
@@ -228,7 +228,7 @@ Detalle en `spec/RISKS.md`.
 ## 9. Próximos comandos
 
 ```powershell
-# 1) Verificar que el respaldo de la flash terminó
+# 1) Confirmar que NO existe un respaldo completo todavía
 Get-ChildItem .\evidence\firmware\original_flash_backup_2026-11-07.bin
 
 # 2) Revisar el arranque actual
@@ -265,8 +265,8 @@ python -c "import serial,time; s=serial.Serial('COM11',115200,timeout=0.3); s.dt
 | `evidence/firmware/COM11_boot_full_2026-11-07.log` | Arranque completo |
 | `evidence/firmware/esptool_chipid_2026-11-07.log` | Chip y MAC |
 | `evidence/firmware/esptool_flashid_2026-11-07.log` | Flash 4 MB |
-| `evidence/firmware/esptool_readflash_*.log` | Respaldo de flash |
-| `evidence/firmware/original_flash_backup_2026-11-07.bin` | Imagen original (si completa) |
+| `evidence/firmware/esptool_readflash_*.log` | Intentos de respaldo (fallidos por límite de lectura) |
+| `evidence/firmware/chunk_5A000.bin` | Prueba de lectura estable de 64 KB |
 | `evidence/environment/pdf_pages/` | Render del PDF de Tao et al. |
 
 **Conclusión:** fase 0–1 cerrada con evidencia. El bloqueo técnico ya no es “no hay placa”, sino **la cámara no inicializa**. Se requiere la información pendiente (§8) y autorización para continuar con la implementación y, cuando corresponda, el flasheo.
