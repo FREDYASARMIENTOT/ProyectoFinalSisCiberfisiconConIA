@@ -45,6 +45,10 @@
 | P-09 | Rúbrica del docente | `BLOCKED` (e-Aulas requiere login) | `references/COURSE_PAGE_2026-2E.md` |
 | P-10 | LEDs soldados y probados | `NOT TESTED` | — |
 | P-11 | Tres capturas de arranque para OV3660 | `NOT EXECUTED` (`spawn UNKNOWN`) | `evidence/environment/RECOVERY_REPORT_2026-11-07.md` |
+| P-12 | Auditoría pasiva de los 13 bloques | `PASS` (13/13 hashes, offsets consecutivos, sin duplicados, final ausente) | `evidence/environment/PRE_RESUME_AUDIT_2026-11-07.md` |
+| P-13 | Auditoría del script de respaldo | `FAIL` (D1–D7: sin hash/MAC, borra el final, regenera manifiesto) | `PRE_RESUME_AUDIT_2026-11-07.md` §3 |
+| P-14 | Arduino IDE instalado | `NOT FOUND` (core 3.3.12 + CLI 1.5.1 sí) | `PRE_RESUME_AUDIT_2026-11-07.md` §6 |
+| P-15 | COM11 sin abrir el puerto | `PASS` (problem code 0; 12 s estable) | `PRE_RESUME_AUDIT_2026-11-07.md` §4 |
 
 ## 2. Procedimientos detallados
 
@@ -167,3 +171,6 @@
 | 2026-11-07 21:32 | Arranque tras reconectar | `PASS` (log obtenido) | `COM11_boot_after_reconnect_*.log` | Detecta OV3660; falla `0x20002` |
 | 2026-11-07 21:34 | Segunda desconexión USB (5 s) | `FAIL` (evento de hardware) | `USB_DROPOUT_2026-11-07.md` | Se detiene el respaldo en 13/64 |
 | 2026-11-07 21:36 | Tres capturas de arranque | `NOT EXECUTED` | `RECOVERY_REPORT_2026-11-07.md` | `spawn UNKNOWN`; sin archivos |
+| 2026-11-07 22:00 | Auditoría pasiva de bloques | `PASS` | `PRE_RESUME_AUDIT_2026-11-07.md` | 13/13 hashes, offsets OK |
+| 2026-11-07 22:00 | Auditoría del script | `FAIL` | `PRE_RESUME_AUDIT_2026-11-07.md` §3 | D1–D7; no se modifica |
+| 2026-11-07 22:00 | Arduino IDE | `NOT FOUND` | `PRE_RESUME_AUDIT_2026-11-07.md` §6 | Core + CLI sí |

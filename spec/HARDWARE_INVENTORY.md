@@ -199,6 +199,7 @@ En `references/` se preservaron:
 | ESP32 DevKit | `NOT DETECTED` |
 | Respaldo de flash | `INCOMPLETO` (13/64 bloques) |
 | Prueba de 3 arranques | `NOT EXECUTED` (`spawn UNKNOWN`) |
+| Arduino IDE | `NOT INSTALLED` (core 3.3.12 + CLI 1.5.1 sí) |
 
 ## 11. Eventos recientes y bloqueos (2026-11-07 21:20–21:45)
 
@@ -266,3 +267,17 @@ La prueba se intentó a las ~21:36, pero el arnés devolvió `Error: spawn UNKNO
 
 Informe completo: `evidence/environment/RECOVERY_REPORT_2026-11-07.md`.
 Resumen: 13/64 bloques verificados (13/13 hashes OK), COM11 presente y estable, sin procesos bloqueando el puerto, sketch de diagnóstico compilado y **nada escrito en la flash**.
+
+### 11.7 Auditoría pre-reanudación (22:00)
+
+Informe: `evidence/environment/PRE_RESUME_AUDIT_2026-11-07.md`.
+
+| Dato | Valor |
+|---|---|
+| Bloques | 13/64; offsets consecutivos; 13/13 hashes vs manifiesto; sin duplicados ni bloques constantes |
+| Archivo final 4 MB | No existe |
+| COM11 | Presente; problem code 0; driver 2.12.36.20; última llegada 21:27:30; 12 s de sondeo pasivo estable |
+| Script | Defectos D1–D7: reanuda por tamaño, no verifica hash/MAC, borra el final existente y regenera el manifiesto |
+| Arduino IDE | No instalado/no localizado; core y CLI sí |
+| `spawn UNKNOWN` | Sin crash dumps ni eventos; Python y COM11 funcionan |
+| Decisión | No reanudar ni modificar el script hasta autorización |

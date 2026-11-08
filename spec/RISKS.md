@@ -34,6 +34,8 @@
 | R-19 | GPIO de LED en conflicto con SD/strapping (12, 13, 14, 15) | 3 | 3 | 9 | No fijar GPIO hasta confirmar placa; evitar 12/15; documentar en `docs/LED_WIRING.md` | Abierto |
 | R-20 | La rúbrica podría exigir servo o webcam y no estar cubiertos | 3 | 3 | 9 | Mantener compatibilidad `/mjpeg` y `/control`; reevaluar servo solo si la rúbrica lo pide | Abierto |
 | R-21 | Cierre inesperado de DSH durante comandos (`spawn UNKNOWN`) | 3 | 3 | 9 | Comandos cortos, salida a archivo, auditoría de recuperación; no reinstalar DSH sin diagnóstico | Abierto |
+| R-22 | El script de respaldo reanuda por tamaño, no por hash; puede reutilizar un bloque corrupto y “bendecirlo” en un nuevo manifiesto | 3 | 4 | 12 | Comparar SHA-256 contra manifiesto inmutable; rechazar y releer bloques corruptos; añadir `-VerifyOnly` | Abierto |
+| R-23 | El script borra el archivo final si existe y puede sobrescribir bloques sin `-Resume` | 2 | 4 | 8 | Abortar si existe el final o los bloques; conservar copia `.bak`; exigir `-Force` explícito | Abierto |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 
@@ -48,6 +50,12 @@
 - **Señal:** lecturas > ~192 KB fallan con `Read more than expected`; en el respaldo del 2026-11-07 el FTDI desapareció en el bloque 8/64 y volvió a desaparecer en el bloque 12 (5 s). Se detuvo con **13/64** bloques verificados.
 - **Acción:** reconectar en otro puerto/cable (sin hub), usar bloques de 64 KB y `-Resume`, pausas entre bloques, fuente estable.
 - **Regla:** no se solicita autorización de flasheo hasta que el respaldo esté completo y verificado (tamaño, SHA-256, cabecera, particiones y relectura).
+
+### R-22 — Script de respaldo sin verificación por hash (12)
+
+- **Señal:** la auditoría del 22:00 encontró que `-Resume` solo compara tamaño; no verifica SHA-256 ni la MAC del chip. El manifiesto se regenera desde los mismos chunks.
+- **Acción:** no reanudar con el script actual; corregir D1–D7 y añadir un modo `-VerifyOnly` que valide los 13 bloques contra un manifiesto inmutable sin abrir COM11.
+- **Consecuencia si no se corrige:** un bloque corrupto de 64 KB podría pasar como válido y producir un respaldo “completo” pero incorrecto.
 
 ### R-08 — Precisión LBPH (12)
 

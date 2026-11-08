@@ -326,3 +326,20 @@
 **Decisión.** Tratarlo como un fallo del arnés de procesos (DSH/Node), no del hardware. No reinstalar ni modificar DSH; usar comandos más cortos y con salida a archivo.
 
 **Consecuencias.** Se evita una reinstalación innecesaria. Si se repite, se documenta con hora y comando exacto.
+
+---
+
+## D-027 — No reanudar con el script actual hasta corregir sus garantías
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** La auditoría pasiva del 22:00 encontró que `backup_flash.ps1`:
+- reanuda bloques solo por tamaño, sin verificar su SHA-256,
+- no verifica la MAC del chip antes de leer,
+- borra el archivo final si ya existe,
+- puede sobrescribir bloques si se omite `-Resume`,
+- regenera el manifiesto desde los chunks actuales.
+
+**Decisión.** El script **no se modifica ni se ejecuta** en esta fase. Se propone corregirlo (D1–D7) y añadir un modo `-VerifyOnly` que valide los 13 bloques contra un manifiesto inmutable sin abrir COM11. Cualquier cambio requiere autorización.
+
+**Consecuencias.** El respaldo queda pausado en 13/64. No se declara “respaldo verificado” hasta completar los 64 bloques y verificar tamaño, SHA-256, cabecera, particiones y relectura.

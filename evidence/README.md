@@ -33,6 +33,7 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `environment/11_preflight.txt` | Preflight (PASS/WARN/BLOCKED) |
 | `environment/USB_DROPOUT_2026-11-07.md` | Dos desconexiones USB y estado del respaldo (13/64) |
 | `environment/RECOVERY_REPORT_2026-11-07.md` | Auditoría de recuperación tras el cierre de DSH |
+| `environment/PRE_RESUME_AUDIT_2026-11-07.md` | Auditoría pasiva de bloques, script, COM11 y herramientas (22:00) |
 | `environment/flash_backup/` | Bloques de 64 KB, manifiesto, sesión y (cuando complete) el binario de 4 MB |
 | `environment/pdf_pages/` | Render del PDF de Tao et al. para inspección |
 
