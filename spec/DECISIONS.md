@@ -419,3 +419,18 @@
 5. evidencia reproducible de las pruebas.
 
 **Consecuencias.** No se flashea, no se borra y no se declara “completado” hasta cumplir los cinco puntos.
+
+---
+
+## D-033 — Cierre SDD-P1 con criterios y autorizaciones separadas
+
+**Fecha:** 2026-11-08 · **Estado:** ACEPTADA
+
+**Contexto.** La documentación mezclaba “Fase 0–1 completada” con la recuperación pendiente. Además, el respaldo y el flasheo tienen riesgos distintos.
+
+**Decisión.** El cierre de la Fase 1 se evalúa con los criterios P1-01…P1-09, usando solo los estados PASS / PARTIAL / BLOCKED / FAIL / NOT TESTED. Las autorizaciones son separadas:
+- **E1:** leer la flash (reinicia, no escribe).
+- **E2:** flashear el diagnóstico (escribe app0, requiere E1 completo).
+- **Restauración:** escribir la flash completa (solo si es necesario y autorizado).
+
+**Consecuencias.** La Fase 1 permanece **NO validada** (13/64, sin frame). No se rebajan criterios para declarar éxito. La autorización de E1 no autoriza E2 ni el borrado.

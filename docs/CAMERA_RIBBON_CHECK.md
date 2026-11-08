@@ -1,6 +1,6 @@
 # Revisión segura de la cinta flexible (FFC) de la cámara
 
-> **Objetivo:** comprobar si el fallo `Detected camera not supported (0x20004)` se debe a la cinta o al conector, **sin flashear** y sin dañar la placa.
+> **Objetivo:** comprobar si los fallos `0x20004` (sensor no detectado) o `0x20002` (fallo al configurar 1600×1200 con OV3660) se deben a la cinta o al conector, **sin flashear** y sin dañar la placa.
 
 ## Antes de empezar
 
@@ -39,12 +39,15 @@
    python -c "import serial,time; s=serial.Serial('COM11',115200,timeout=0.3); s.dtr=False; s.rts=True; time.sleep(0.15); s.rts=False; time.sleep(0.1); print(s.read(4000).decode('utf-8','replace')); s.close()"
    ```
 
-   Si el puerto cambió, usa `.\scripts\detect_ports.ps1 -Probe` para encontrarlo.
+   Si el puerto cambió, usa `.\scripts\detect_ports.ps1` para encontrarlo.
+
+   > Esta captura abre el puerto y reinicia la placa. Hazla solo con autorización expresa.
 
 3. Busca en el log:
    - `PSRAM OK` → la placa sigue viva.
-   - `camera_probe(): Detected camera not supported` → persiste el problema.
+   - `camera_probe(): Detected camera not supported` → persiste el problema (`0x20004`).
    - `Camera init failed with error 0x20004` → persiste.
+   - `ov3660.c` + `0x20002` → el sensor se detecta, pero falla la resolución.
    - Si aparece `Camera initialized` o similar → **avance importante**.
 
 ## Si el error persiste

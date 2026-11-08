@@ -199,7 +199,7 @@ En `references/` se preservaron:
 | ESP32 DevKit | `NOT DETECTED` |
 | Respaldo de flash | `INCOMPLETO` (13/64 bloques) |
 | Prueba de 3 arranques | `NOT EXECUTED` (`spawn UNKNOWN`) |
-| Arduino IDE | **Microsoft Store 1.8.57.0 (IDE 1.8.19)**; preferencias guardadas `board=nano`, `serial.port=COM9` |
+| Arduino IDE | **Microsoft Store 1.8.57.0 (IDE 1.8.19)**; preferencias corregidas a `board=esp32`, `serial.port=COM11` (ver §11.9) |
 
 ## 11. Eventos recientes y bloqueos (2026-11-07 21:20–21:45)
 
@@ -277,8 +277,8 @@ Informe: `evidence/environment/PRE_RESUME_AUDIT_2026-11-07.md`.
 | Bloques | 13/64; offsets consecutivos; 13/13 hashes vs manifiesto; sin duplicados ni bloques constantes |
 | Archivo final 4 MB | No existe |
 | COM11 | Presente; problem code 0; driver 2.12.36.20; última llegada 21:27:30; 12 s de sondeo pasivo estable |
-| Script | Defectos D1–D7: reanuda por tamaño, no verifica hash/MAC, borra el final existente y regenera el manifiesto |
-| Arduino IDE | Microsoft Store 1.8.57.0 (IDE 1.8.19); `preferences.txt` guarda `board=nano` y `serial.port=COM9`; core 3.3.12 y CLI 1.5.1 disponibles |
+| Script | v1 con defectos D1–D7; **v2 los corrige** (SelfTest 7/7); no ejecutado |
+| Arduino IDE | Microsoft Store 1.8.57.0 (IDE 1.8.19); `preferences.txt` corregido a `board=esp32` y `serial.port=COM11`; core 3.3.12 y CLI 1.5.1 disponibles |
 | `spawn UNKNOWN` | Sin crash dumps ni eventos; Python y COM11 funcionan |
 | Decisión | No reanudar ni modificar el script hasta autorización |
 
@@ -320,4 +320,4 @@ Informe: `evidence/environment/ARDUINO_IDE_AUDIT_2026-11-07.md`.
 | COM11 / placa | **No se abrió, no se reinició** |
 | Fase 1 | **NO validada** (falta 64/64 y un frame de cámara) |
 
-Evidencias: `evidence/environment/OFFLINE_AUDIT_2026-11-08.md`, `BACKUP_SCRIPT_AUDIT_2026-11-08.md`, `evidence/firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md`.
+Evidencias: `evidence/environment/OFFLINE_AUDIT_2026-11-08.md`, `BACKUP_SCRIPT_AUDIT_2026-11-08.md`, `PHASE1_AUDIT_2026-11-08.md`, `evidence/firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md`.

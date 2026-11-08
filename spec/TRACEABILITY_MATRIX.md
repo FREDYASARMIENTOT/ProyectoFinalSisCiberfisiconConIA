@@ -12,7 +12,7 @@
 
 | Requisito | Descripción breve | CA asociado | Componente | Prueba prevista | Evidencia | Estado |
 |---|---|---|---|---|---|---|
-| RF-01 | Inicialización de cámara | CA-05 | Firmware `esp32cam` | Log de arranque + `/api/status` | `evidence/firmware/boot_*.log` | **FAIL** (firmware actual: `0x20004`) |
+| RF-01 | Inicialización de cámara | CA-05 | Firmware `esp32cam` | Log de arranque + `/api/status` | `evidence/firmware/boot_*.log` | **FAIL** (`0x20004`; luego OV3660/`0x20002`) |
 | RF-02 | Visualización de imágenes | CA-06 | Firmware `/stream`, `/capture` | `curl` + navegador | `evidence/camera/*.jpg` | BLOCKED |
 | RF-03 | Recepción/procesamiento Python | CA-06, CA-07 | `python/camera`, `python/vision` | `test_camera_source.py` | `evidence/acceptance/CA-06_*` | NOT TESTED |
 | RF-04 | Detección de rostros | CA-07 | `python/vision/detector.py` | `test_detector.py` | Imagen anotada + log | NOT TESTED |
@@ -57,7 +57,7 @@
 | CA-02 | JSON de puertos + placa | `evidence/environment/10_port_detection.json` | **PARTIAL** (modelo pendiente) |
 | CA-03 | Log de compilación + `.bin` | `evidence/compilation/compile_esp32cam.log` | BLOCKED |
 | CA-04 | Log de flash + arranque | `evidence/firmware/flash_esp32cam.log` | BLOCKED |
-| CA-05 | Log de cámara | `evidence/firmware/boot_*.log` | **FAIL** (`0x20004`) — ver `docs/CAMERA_ERROR_0x20004.md` |
+| CA-05 | Log de cámara | `evidence/firmware/boot_*.log` | **FAIL** (`0x20004`; tras reconectar OV3660/`0x20002`) — ver `docs/CAMERA_ERROR_0x20004.md` |
 | CA-06 | JPEG + métricas | `evidence/camera/capture_*.jpg` | BLOCKED |
 | CA-07 | Test + imagen anotada | `evidence/acceptance/CA-07_*` | NOT TESTED |
 | CA-08 | Matriz de confusión | `evidence/acceptance/CA-08_confusion.json` | NOT TESTED |
@@ -86,9 +86,23 @@
 
 1. **CA-01 cerrado** (ESP32 + FTDI reconocidos) y **CA-02 parcial** (puerto/chip identificados; falta confirmar modelo de placa con fotos).
 2. **CA-03/04/06/10/11 sin evidencia**: dependen de compilar/cargar firmware y de resolver la cámara (R-17).
-3. **CA-05 en FAIL** con el firmware actual: `camera_probe(): Detected camera not supported` (`0x20004`).
+3. **CA-05 en FAIL**: primero `0x20004`; tras reconectar, OV3660 detectado y `0x20002` al configurar 1600×1200. No hay frame válido.
 4. **CA-08/09 sin métricas**: requieren dataset autorizado y modelo entrenado.
 5. **NFR-01/02/03 sin medición**: requieren pipeline implementado.
 6. **Guía docente ausente**: puede introducir requisitos no cubiertos (R-01).
 
 Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticipado.
+
+## 6. Criterios de cierre de Fase 1 (P1)
+
+| ID | Criterio | Evidencia | Estado |
+|---|---|---|---|
+| P1-01 | Inventario de hardware | Modelo/pinout sin confirmar | ⚠️ PARTIAL |
+| P1-02 | Respaldo 64/64 | 13/64 bloques | ⛔ BLOCKED |
+| P1-03 | Integridad del respaldo | Sin archivo de 4 MB ni SHA-256 final | ⛔ BLOCKED |
+| P1-04 | Recuperabilidad | Procedimiento E1 documentado, no probado | ⚠️ PARTIAL |
+| P1-05 | Diagnóstico de cámara | OV3660 y `0x20002` identificados | ✅ PASS (diagnóstico inicial) |
+| P1-06 | Captura VGA | Sin frame válido | ⏳ NOT TESTED |
+| P1-07 | Estabilidad | Sin sesión de respaldo completa | ⛔ BLOCKED |
+| P1-08 | Trazabilidad | `PHASE1_AUDIT_2026-11-08.md` + esta matriz | ⚠️ PARTIAL |
+| P1-09 | Seguridad | Sin escrituras; historial documentado | ✅ PASS |

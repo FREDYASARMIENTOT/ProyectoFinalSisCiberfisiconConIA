@@ -59,6 +59,20 @@
 | P-23 | Respaldo completo 64/64 | `PENDING` | `flash_backup/` |
 | P-24 | Captura de un frame de cámara | `PENDING` (requiere autorización) | `CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md` |
 
+## 1.2 Criterios de cierre de Fase 1
+
+| ID | Criterio | Evidencia exigida | Estado |
+|---|---|---|---|
+| P1-01 | Inventario de hardware | Modelo/pinout identificados o limitación documentada | ⚠️ PARTIAL |
+| P1-02 | Respaldo completo | 64/64 bloques | ⛔ BLOCKED (13/64) |
+| P1-03 | Integridad del respaldo | Archivo 4 MB + SHA-256 final | ⛔ BLOCKED |
+| P1-04 | Recuperabilidad | Procedimiento de restauración documentado | ⚠️ PARTIAL |
+| P1-05 | Diagnóstico de cámara | Sensor/errores identificados | ✅ PASS (OV3660/0x20002) |
+| P1-06 | Captura de imagen | Al menos un frame VGA válido | ⏳ NOT TESTED |
+| P1-07 | Estabilidad | Logs y prueba reproducible | ⛔ BLOCKED |
+| P1-08 | Trazabilidad | Requisitos → pruebas → evidencias | ⚠️ PARTIAL |
+| P1-09 | Seguridad | Historial de operaciones y autorizaciones | ✅ PASS |
+
 ## 2. Procedimientos detallados
 
 ### CA-01 / CA-02 — Reconocimiento USB y puerto COM

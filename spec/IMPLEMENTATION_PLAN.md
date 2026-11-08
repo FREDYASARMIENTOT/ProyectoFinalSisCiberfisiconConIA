@@ -4,7 +4,7 @@
 |---|---|
 | Versión | 0.1 |
 | Fecha | 2026-11-07 |
-| Estado global | Fase 0–1 completada · Fase 2 en curso |
+| Estado global | Fase 0–1 (diagnóstico) completada · **recuperación Fase 1 NO validada** · Fase 2–4 en curso |
 | Estrategia | Incremental, con evidencia por fase y compuerta de seguridad antes de flashear |
 
 ---
@@ -38,11 +38,27 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 **Hecho:** inventario (`scripts/inventory.ps1`), detección de puertos (`detect_ports.ps1`), preflight (`run_preflight.ps1`), auditoría inicial.
 **Salida:** `evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md`.
 
-### Fase 1 — Inventario de hardware y software ✅
+### Fase 1 — Inventario de hardware y software (diagnóstico) ✅
 
 **Objetivo:** identificar dispositivos, puertos, drivers y brechas.
-**Hallazgo:** ESP32-CAM en COM11 (FTDI FT232R), identificada como ESP32-D0WD-V3 rev 3.1 (4 MB, PSRAM OK); la cámara falla con `0x20004`; drivers CH34x/FTDI presentes; core ESP32 3.3.12 instalado; arduino-cli ausente.
+**Hallazgo:** ESP32-CAM en COM11 (FTDI FT232R), identificada como ESP32-D0WD-V3 rev 3.1 (4 MB, PSRAM OK); la cámara falla primero con `0x20004` y, tras reconectar, detecta OV3660 con `0x20002`; drivers CH34x/FTDI presentes; core ESP32 3.3.12 instalado; arduino-cli ausente en PATH.
 **Salida:** `spec/HARDWARE_INVENTORY.md`.
+
+### Fase 1 de recuperación (SDD-P1) — ⛔ NO validada
+
+| ID | Criterio | Estado |
+|---|---|---|
+| P1-01 | Inventario de hardware | ⚠️ PARTIAL (modelo/pinout sin confirmar) |
+| P1-02 | Respaldo 64/64 | ⛔ BLOCKED (13/64) |
+| P1-03 | Integridad 4 MB + SHA-256 | ⛔ BLOCKED |
+| P1-04 | Recuperabilidad | ⚠️ PARTIAL (procedimiento documentado, no probado) |
+| P1-05 | Diagnóstico de cámara | ✅ PASS (OV3660/0x20002) |
+| P1-06 | Frame VGA válido | ⏳ NOT TESTED |
+| P1-07 | Estabilidad | ⛔ BLOCKED |
+| P1-08 | Trazabilidad | ⚠️ PARTIAL |
+| P1-09 | Seguridad | ✅ PASS |
+
+Evidencias: `evidence/environment/PHASE1_AUDIT_2026-11-08.md`, `BACKUP_READINESS_2026-11-08.md`, `evidence/firmware/CAMERA_DIAG_READINESS_2026-11-08.md`.
 
 ### Fase 2 — Requisitos 🟡
 

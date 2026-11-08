@@ -37,6 +37,10 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `environment/ARDUINO_IDE_AUDIT_2026-11-07.md` | Auditoría de Arduino IDE 1.8.19 y sesión de compilación supervisada |
 | `environment/OFFLINE_AUDIT_2026-11-08.md` | Auditoría offline, estado del respaldo y trazabilidad |
 | `environment/BACKUP_SCRIPT_AUDIT_2026-11-08.md` | Defectos D1–D7 y correcciones del script v2 + SelfTest |
+| `environment/PHASE1_AUDIT_2026-11-08.md` | Auditoría SDD de cierre de Fase 1 y contradicciones corregidas |
+| `environment/BACKUP_READINESS_2026-11-08.md` | Checklist del script v2 y procedimiento E1 |
+| `environment/backup_selftest_2026-11-08_run2.log` | SelfTest 7/7 más reciente |
+| `environment/backup_dryrun_2026-11-08_run2.log` | DryRun 13/64 más reciente |
 | `environment/flash_backup/` | Bloques de 64 KB, manifiesto, sesión y (cuando complete) el binario de 4 MB |
 | `environment/pdf_pages/` | Render del PDF de Tao et al. para inspección |
 
@@ -53,6 +57,7 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `firmware/chunk_5A000.bin` | Prueba de lectura estable de 64 KB |
 | `firmware/COM11_camera_error.txt` | (por crear) análisis del error `0x20004` |
 | `firmware/CAMERA_DIAGNOSTIC_PLAN_2026-11-08.md` | Plan de pruebas PID/VGA/SVGA/UXGA e hipótesis |
+| `firmware/CAMERA_DIAG_READINESS_2026-11-08.md` | Checklist del sketch seguro y procedimiento E2 |
 
 ### Compilación en Arduino IDE (2026-11-07 22:13)
 

@@ -108,7 +108,7 @@ NO_FACE ──detección──▶ FACE_DETECTED ──LBPH──▶ AUTHORIZED
   "firmware": "1.0.0",
   "uptime_ms": 123456,
   "wifi": { "rssi": -62, "ip": "192.168.1.50" },
-  "camera": { "initialized": true, "sensor": "OV2640", "resolution": "640x480" },
+  "camera": { "initialized": true, "sensor": "OV3660", "resolution": "640x480" },
   "led": false,
   "servo": null,
   "heap_free": 145000

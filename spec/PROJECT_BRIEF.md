@@ -7,7 +7,7 @@
 | Autor | Fredy Alejandro Sarmiento Torres |
 | Versión del documento | 0.1 (borrador de línea base) |
 | Fecha | 2026-11-07 |
-| Estado | Fase 0–1 completada; fase 2 en curso |
+| Estado | Fase 0–1 (diagnóstico) completada; **recuperación Fase 1 NO validada**; Fase 2–4 en curso |
 | Raíz del repositorio | `D:\Proyectos\ProyectoFinalSisCiberfisiconConIA` |
 
 > **Nota de procedencia.** Se dispone del **material de referencia del curso 2026-2E** (código Arduino/Python y enunciado de la práctica) transcrito en `references/teacher_code/` y `references/COURSE_PAGE_2026-2E.md`. La **rúbrica formal con criterios y ponderaciones no está disponible**: la página de e-Aulas requiere autenticación y el texto aportado no la incluye. Los requisitos se clasifican por fuente (`DOCENTE`, `ENCARGO`, `DERIVADO`) y lo que dependa de la rúbrica queda `PENDIENTE DE CONTRASTE`. Ver `spec/DECISIONS.md` (D-012, D-020).
@@ -96,7 +96,7 @@ El proyecto se considera funcional cuando se demuestren los 14 criterios `CA-01`
 
 ## 6. Supuestos
 
-- Existe una ESP32-CAM con cámara OV2640 (u otro sensor identificable) y un adaptador USB de programación.
+- Existe una ESP32-CAM con sensor **OV3660 detectado** por el firmware (modelo/pinout pendientes de confirmar) y un adaptador USB de programación.
 - Existe un ESP32 DevKit auxiliar, sin cámara, que puede usarse como actuador/indicador remoto o descartarse.
 - El PC y la ESP32-CAM comparten una red LAN local con router Wi-Fi.
 - El estudiante autoriza el uso de su rostro para entrenar y probar el modelo.

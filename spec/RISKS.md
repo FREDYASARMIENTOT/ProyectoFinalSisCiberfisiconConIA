@@ -18,7 +18,7 @@
 | R-03 | El adaptador USB no es compatible o no expone puerto COM | 1 | 1 | 1 | **Cerrado:** FTDI FT232R, driver OK, auto-reset funcional | Cerrado |
 | R-04 | El modelo de placa no es AI-Thinker; el mapa de pines y la config de cámara son distintos | 2 | 4 | 8 | Identificar con fotos + silkscreen; no fijar pines hasta confirmar | Abierto |
 | R-05 | Inestabilidad por alimentación insuficiente (reinicios al encender Wi-Fi/cámara) | 3 | 4 | 12 | Fuente 5 V ≥ 1 A; cable corto; capacitor de desacople; medir tensión | Abierto |
-| R-06 | El sensor de cámara no es OV2640 o la cinta está mal conectada | 2 | 3 | 6 | Verificar modelo; reseatar FFC; probar `CameraWebServer` de ejemplo | Abierto |
+| R-06 | Sensor OV3660 detectado; riesgo de firmware que asuma OV2640 y de cinta/contacto | 2 | 3 | 6 | Adaptar firmware a OV3660; reseatar FFC; leer PID; probar VGA | Abierto |
 | R-07 | Latencia alta o bloqueo del control durante el streaming | 3 | 3 | 9 | Resolución 640×480, JPEG moderado, handlers separados, medición p95 | Abierto |
 | R-08 | Baja precisión de LBPH por iluminación/pose | 3 | 4 | 12 | Dataset variado; normalización; umbral conservador; documentar limitaciones | Abierto |
 | R-09 | Falso positivo: un rostro no autorizado se clasifica como autorizado | 2 | 5 | 10 | Umbral conservador; pruebas con sujetos no autorizados; respuesta segura por defecto | Abierto |
@@ -39,6 +39,8 @@
 | R-24 | La IDE guarda `board=nano` y `serial.port=COM9`; un Upload accidental podría apuntar al dispositivo equivocado | 3 | 3 | 9 | Preferencias corregidas a ESP32/COM11; verificar `Herramientas > Placa/Puerto` antes de cualquier Upload | Mitigado |
 | R-25 | La lectura real con v2 reinicia la placa al entrar al bootloader y `-DoubleRead` duplica el tiempo | 3 | 3 | 9 | Ejecutar solo con autorización y cable estable; detenerse si COM11 desaparece | Abierto |
 | R-26 | El sketch seguro no puede leer el PID si `esp_camera_init` falla antes | 3 | 2 | 6 | Documentar el error; revisar cinta/alimentación/pines antes de concluir | Abierto |
+| R-27 | Declarar la Fase 1 completa sin 64/64 ni frame válido | 2 | 4 | 8 | Aplicar P1-01…P1-09; no rebajar criterios; estados BLOQUEADO/PENDIENTE | Mitigado por criterios |
+| R-28 | Documentos históricos muestran `0x20004` y 13/64 y pueden confundir | 3 | 2 | 6 | `PHASE1_AUDIT_2026-11-08.md` distingue histórico vs. actual; no se borra historia | Mitigado |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 
