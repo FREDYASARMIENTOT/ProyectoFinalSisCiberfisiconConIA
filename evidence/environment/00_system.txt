@@ -1,0 +1,16 @@
+# Inventario de sistema - 2026-11-07 20:55:48 -05:00
+Equipo              : CNF111860
+SO                  : Microsoft Windows 11 Enterprise
+Version             : 10.0.26200 (build 26200)
+Arquitectura        : 64 bits
+Fabricante          : LENOVO
+Modelo              : 21MR
+BIOS                : P3CN54WW
+CPU                 : Intel(R) Core(TM) Ultra 5 125U (12 nucleos / 14 hilos)
+RAM total (GB)      : 31.3
+PowerShell          : 7.6.3 (Core)
+Cultura             : es-MX
+Zona horaria        : SA Pacific Standard Time
+Usuario             : fredya.sarmiento
+Directorio actual   : D:\Proyectos\ProyectoFinalSisCiberfisiconConIA
+Directorio del script: D:\Proyectos\ProyectoFinalSisCiberfisiconConIA\scripts

@@ -1,0 +1,12 @@
+# Toolchain Arduino / ESP32 - 2026-11-07 20:55:48 -05:00
+
+Arduino15 existe      : True  (C:\Users\fredya.sarmiento\AppData\Local\Arduino15)
+Arduino15/packages    : True
+Nucleo ESP32          : True
+Versiones instaladas  : 3.3.12
+
+# arduino-cli.yaml
+board_manager:
+    additional_urls:
+        - https://espressif.github.io/arduino-esp32/package_esp32_index.json
+Sketchbook            : C:\Users\fredya.sarmiento\Documents\Arduino (existe: False)

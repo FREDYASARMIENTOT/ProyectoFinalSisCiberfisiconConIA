@@ -1,0 +1,148 @@
+# ACCEPTANCE TESTS — Criterios de aceptación y plan de pruebas
+
+| Campo | Valor |
+|---|---|
+| Versión | 0.1 |
+| Fecha | 2026-11-07 |
+| Convención de estados | `PASS`, `FAIL`, `BLOCKED` (depende de hardware/autorización), `NOT TESTED` |
+| Evidencias | `evidence/acceptance/CA-XX_*.{md,png,json,txt,log}` |
+
+> **Regla:** ningún criterio se marca `PASS` sin evidencia archivada. Un resultado `BLOCKED` no es un fallo del sistema: es una dependencia externa (hardware, autorización) que debe resolverse.
+
+---
+
+## 1. Matriz de criterios de aceptación
+
+| ID | Criterio | Método | Precondición | Estado actual | Evidencia esperada |
+|---|---|---|---|---|---|
+| CA-01 | Windows reconoce el dispositivo USB | D/I | ESP32-CAM conectada por adaptador | **PASS** (FTDI COM11 + ESP32 responde a `esptool`) | `evidence/firmware/COM11_boot_full_*.log`, `esptool_chipid_*.log` |
+| CA-02 | El agente identifica el puerto COM correcto | I/T | Dispositivo conectado | **PARTIAL** (COM11 = ESP32-D0WD-V3; modelo de placa pendiente de fotos) | `10_port_detection.json` + `esptool_chipid_*.log` |
+| CA-03 | El firmware compila | T | arduino-cli + core ESP32 + sketch | **BLOCKED** (sin sketch ni arduino-cli) | `evidence/compilation/compile_*.log` + `.bin` |
+| CA-04 | El firmware se carga correctamente | T/D | Puerto confirmado, modo bootloader | **BLOCKED** (no autorizado aún; respaldo de flash en curso) | `evidence/firmware/flash_*.log` + arranque serial |
+| CA-05 | La cámara se inicializa | T | Firmware cargado | **FAIL** con el firmware actual: `camera_probe(): Detected camera not supported` (`0x20004`) | `evidence/firmware/COM11_boot_full_*.log` |
+| CA-06 | Se reciben imágenes | T | Cámara OK + Wi-Fi | **BLOCKED** | JPEG de `/capture` + métricas de FPS |
+| CA-07 | Python detecta rostros | T | Fuente de frames (ESP32 o webcam/video) | **NOT TESTED** | Test unitario + imagen anotada |
+| CA-08 | El modelo reconoce el rostro autorizado | T/D | Modelo entrenado + iluminación controlada | **NOT TESTED** | Matriz de confusión + captura de la UI |
+| CA-09 | Un rostro no autorizado no se clasifica como autorizado | T/D | Modelo + rostro de otra persona | **NOT TESTED** | Matriz de confusión + umbral aplicado |
+| CA-10 | El dispositivo recibe las órdenes | T | Firmware + red | **BLOCKED** | Respuesta JSON de `/api/control` |
+| CA-11 | La respuesta física se comprueba | D | LED/servo observable | **BLOCKED** | Video/foto del LED + telemetría |
+| CA-12 | La interfaz muestra el estado actualizado | D | App Python corriendo | **NOT TESTED** | Captura de la UI |
+| CA-13 | Se detecta la pérdida de comunicación | T | Simulador o desconexión real | **NOT TESTED** | Log de transición `STREAMING → COMM_LOST` |
+| CA-14 | Se conserva evidencia de las pruebas | I | Ejecución de pruebas | **PARTIAL** (solo entorno) | Índice de evidencias + hashes |
+
+## 2. Procedimientos detallados
+
+### CA-01 / CA-02 — Reconocimiento USB y puerto COM
+
+1. Conectar la ESP32-CAM con su adaptador (sin pulsar botones).
+2. Ejecutar:
+
+   ```powershell
+   .\scripts\detect_ports.ps1 -Probe
+   ```
+
+3. Registrar: puerto nuevo, VID/PID, chip puente, versión de controlador.
+4. Comparar con el inventario previo (COM11/FTDI) para detectar el puerto **nuevo**.
+5. Confirmar el modelo de placa con las fotos y el silkscreen.
+6. **Si hay más de un candidato, detenerse** y pedir confirmación.
+
+**PASS:** el puerto nuevo se asocia inequívocamente a la ESP32-CAM y la placa fue identificada.
+
+### CA-03 — Compilación
+
+1. `.\scripts\run_preflight.ps1` sin `FAIL`.
+2. `.\scripts\compile_firmware.ps1 -Target esp32cam`.
+3. Verificar código de salida 0 y `.bin` generado.
+4. Guardar log completo y versión de core/placa.
+
+**PASS:** compilación sin errores, artefacto y log archivados.
+
+### CA-04 — Carga
+
+1. Confirmar puerto, placa y firmware (el script lo exige).
+2. Poner la placa en modo bootloader (IO0 a GND + reset) si el adaptador no tiene auto-reset.
+3. `.\scripts\flash_firmware.ps1 -Target esp32cam -Port COMx`.
+4. Abrir monitor serial y verificar arranque.
+
+**PASS:** carga completa sin errores y arranque correcto.
+
+### CA-05 / CA-06 — Cámara e imágenes
+
+1. Monitor serial: `camera_status=OK`, sensor detectado.
+2. `curl http://<ip>/capture -o evidence/camera/capture.jpg`.
+3. Abrir `/stream` en el navegador durante ≥ 30 s.
+4. Medir FPS y pérdida de frames.
+
+**PASS:** imagen válida y stream estable.
+
+### CA-07 / CA-08 / CA-09 — Detección y reconocimiento
+
+1. Entrenar con ≥ 20 imágenes por sujeto, condiciones variadas.
+2. Evaluar con un conjunto separado (no usado en entrenamiento).
+3. Calcular matriz de confusión para umbrales candidatos.
+4. Seleccionar el umbral y registrarlo en `config/threshold.json`.
+5. Repetir con un rostro no autorizado.
+
+**PASS:** el autorizado se reconoce con distancia ≤ umbral en la mayoría de las muestras y el no autorizado queda como `UNKNOWN` en todas las pruebas realizadas. Documentar la tasa exacta; no generalizar.
+
+### CA-10 / CA-11 — Órdenes y respuesta física
+
+1. Enviar `led=on` desde la UI.
+2. Verificar el ACK JSON y la latencia.
+3. Observar el LED físicamente (video/foto).
+4. Repetir con `led=off`.
+5. Si hay servo, verificar posición y alimentación externa.
+
+**PASS:** el ACK coincide con el estado observado. Si no se observa el LED, el criterio es `FAIL`, no `PASS`.
+
+### CA-12 — Interfaz
+
+1. Abrir `http://127.0.0.1:8000`.
+2. Verificar: vídeo, recuadro, identidad, confianza, conexión, última orden, ACK, indicadores, log.
+3. Provocar un cambio (rostro → sin rostro) y medir la latencia de actualización (< 1 s).
+
+**PASS:** todos los campos se actualizan con datos reales.
+
+### CA-13 — Pérdida de comunicación
+
+1. Ejecutar con un servidor simulado que deja de responder.
+2. Verificar transición a `COMM_LOST` en ≤ 5 s.
+3. Restaurar y verificar reconexión en ≤ 15 s.
+4. Repetir desconectando la ESP32 de la alimentación.
+
+**PASS:** transiciones registradas y UI coherente.
+
+### CA-14 — Evidencia
+
+1. Cada prueba genera un archivo con timestamp y hash.
+2. `evidence/README.md` indexa las evidencias por CA.
+3. `scripts/` permite reproducir cada prueba.
+
+**PASS:** cualquier evaluador puede reconstruir la prueba desde el repositorio.
+
+## 3. Pruebas automatizadas previstas
+
+| Nivel | Archivo | Cubre |
+|---|---|---|
+| Unitario | `tests/unit/test_detector.py` | RF-04, CA-07 |
+| Unitario | `tests/unit/test_recognizer.py` | RF-05, RF-06, CA-08/09 |
+| Unitario | `tests/unit/test_threshold_policy.py` | RF-06, RF-07 |
+| Unitario | `tests/unit/test_decision.py` | RF-07, RF-14 |
+| Unitario | `tests/unit/test_twin_state.py` | RF-11, RF-13, RF-14 |
+| Unitario | `tests/unit/test_watchdog.py` | RF-12, CA-13 |
+| Integración | `tests/integration/test_camera_source.py` | RF-02/03, CA-06 |
+| Integración | `tests/integration/test_device_client.py` | RF-08, RF-10, CA-10 |
+| Integración | `tests/integration/test_api.py` | RF-10, CA-12 |
+| Hardware | `tests/hardware/test_esp32cam_smoke.py` | CA-05/06/10/11 (requiere placa) |
+
+## 4. Registro de ejecuciones
+
+| Fecha | Prueba | Resultado | Evidencia | Nota |
+|---|---|---|---|---|
+| 2026-11-07 | Inventario de entorno | `PASS` | `evidence/environment/*` | Ver auditoría |
+| 2026-11-07 | Detección de puertos | `PASS` (1 puerto) | `10_port_detection.*` | COM11 = FTDI |
+| 2026-11-07 | Captura de arranque | `PASS` (log obtenido) | `evidence/firmware/COM11_boot_full_*.log` | ESP32 + PSRAM OK |
+| 2026-11-07 | Identificación de chip | `PASS` | `esptool_chipid_*.log` | ESP32-D0WD-V3, MAC `20:50:0d:8d:0e:14` |
+| 2026-11-07 | Identificación de flash | `PASS` | `esptool_flashid_*.log` | 4 MB, DIO 40 MHz |
+| 2026-11-07 | Inicialización de cámara | `FAIL` | `COM11_boot_full_*.log` | `Detected camera not supported` (0x20004) |
+| 2026-11-07 | Preflight | `BLOCKED` (2) / `WARN` (3) | `11_preflight.txt` | Falta arduino-cli y sketch |

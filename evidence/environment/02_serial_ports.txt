@@ -1,0 +1,14 @@
+# Puertos serie - 2026-11-07 20:55:48 -05:00
+
+# Registro SERIALCOMM
+
+Device       Port
+------       ----
+\Device\VCP0 COM11
+
+# Dispositivos PnP con puerto COM
+
+Name        : USB Serial Port (COM11)
+DeviceID    : FTDIBUS\VID_0403+PID_6001+A5069RR4A\0000
+PNPDeviceID : FTDIBUS\VID_0403+PID_6001+A5069RR4A\0000
+Status      : OK

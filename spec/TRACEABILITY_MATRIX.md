@@ -1,0 +1,91 @@
+# TRACEABILITY MATRIX — Matriz de trazabilidad
+
+| Campo | Valor |
+|---|---|
+| Versión | 0.1 |
+| Fecha | 2026-11-07 |
+| Regla | Toda fila debe poder recorrerse en ambos sentidos: requisito → prueba → evidencia |
+
+---
+
+## 1. Requisitos funcionales → criterio de aceptación
+
+| Requisito | Descripción breve | CA asociado | Componente | Prueba prevista | Evidencia | Estado |
+|---|---|---|---|---|---|---|
+| RF-01 | Inicialización de cámara | CA-05 | Firmware `esp32cam` | Log de arranque + `/api/status` | `evidence/firmware/boot_*.log` | **FAIL** (firmware actual: `0x20004`) |
+| RF-02 | Visualización de imágenes | CA-06 | Firmware `/stream`, `/capture` | `curl` + navegador | `evidence/camera/*.jpg` | BLOCKED |
+| RF-03 | Recepción/procesamiento Python | CA-06, CA-07 | `python/camera`, `python/vision` | `test_camera_source.py` | `evidence/acceptance/CA-06_*` | NOT TESTED |
+| RF-04 | Detección de rostros | CA-07 | `python/vision/detector.py` | `test_detector.py` | Imagen anotada + log | NOT TESTED |
+| RF-05 | Entrenamiento del modelo | CA-08 | `python/recognition/trainer.py` | `test_trainer.py` | `models/` + reporte | NOT TESTED |
+| RF-06 | Umbral autorizado/no reconocido | CA-08, CA-09 | `python/recognition/recognizer.py` | `test_threshold_policy.py` | Matriz de confusión | NOT TESTED |
+| RF-07 | Decisión interpretable | CA-07, CA-12 | `python/twin/decision.py` | `test_decision.py` | Log con `reason` | NOT TESTED |
+| RF-08 | Recepción de comandos Wi-Fi | CA-10 | Firmware `/api/control` | `test_device_client.py` | JSON de ACK | BLOCKED |
+| RF-09 | Indicadores físicos | CA-11 | Firmware LED/servo | Prueba física | Video/foto | BLOCKED |
+| RF-10 | Interfaz web de estado | CA-12 | `python/app/` | `test_api.py` + revisión | Captura UI | NOT TESTED |
+| RF-11 | Estado de conexión | CA-13 | `python/twin/state.py` | `test_twin_state.py` | Snapshot JSON | NOT TESTED |
+| RF-12 | Pérdida de comunicación | CA-13 | `python/communication` + watchdog | `test_watchdog.py` | Log de transición | NOT TESTED |
+| RF-13 | Registro de eventos | CA-14 | `python/twin/event_log.py` | `test_event_log.py` | JSONL | NOT TESTED |
+| RF-14 | Sincronización digital ↔ físico | CA-11, CA-12 | `python/twin/state.py` | `test_twin_state.py` | Snapshot con ACK | NOT TESTED |
+| RF-15 | Telemetría `/api/status` | CA-10, CA-12 | Firmware | `curl` | JSON | BLOCKED |
+| RF-16 | Configurabilidad | CA-03, CA-12 | `config/` + firmware | Inspección | Diff de config | NOT TESTED |
+| RF-17 | Modo simulación | CA-07, CA-12 | `python/camera` | `test_simulation.py` | Snapshot `mode=simulation` | NOT TESTED |
+| RF-18 | `device_id` y versión | CA-10 | Firmware | `curl` | JSON | BLOCKED |
+
+## 2. Requisitos no funcionales → verificación
+
+| Requisito | Métrica | Prueba | Evidencia | Estado |
+|---|---|---|---|---|
+| NFR-01 | Latencia p95 ≤ 1000 ms | `test_latency.py` (ACK) | `evidence/acceptance/latency_*.json` | NOT TESTED |
+| NFR-02 | ≥ 5 FPS a 640×480 | Benchmark | `evidence/acceptance/fps_*.json` | NOT TESTED |
+| NFR-03 | Reconexión ≤ 15 s | Simulación de caída | `evidence/acceptance/reconnect_*.log` | NOT TESTED |
+| NFR-04 | RAM ≤ 1 GB | `psutil` / monitor | `evidence/acceptance/mem_*.json` | NOT TESTED |
+| NFR-05 | Reproducibilidad | `pip freeze` + preflight | `requirements.txt`, `11_preflight.txt` | PARTIAL |
+| NFR-06 | Privacidad | Revisión de `.gitignore` y dataset | Inspección | PARTIAL |
+| NFR-07 | Modularidad | Revisión de estructura | `README.md` | PARTIAL |
+| NFR-08 | Portabilidad | Prueba en venv limpio | Log de instalación | NOT TESTED |
+| NFR-09 | Seguridad de endpoints | Prueba sin token / fuera de LAN | Log de rechazo 401 | NOT TESTED |
+| NFR-10 | Trazabilidad de eventos | Revisión de JSONL | `logs/events_*.jsonl` | NOT TESTED |
+
+## 3. Criterios de aceptación → evidencia
+
+| CA | Evidencia mínima | Archivo esperado | Estado |
+|---|---|---|---|
+| CA-01 | Captura de dispositivo + PnP | `evidence/environment/03_usb_devices.txt` | **PASS** |
+| CA-02 | JSON de puertos + placa | `evidence/environment/10_port_detection.json` | **PARTIAL** (modelo pendiente) |
+| CA-03 | Log de compilación + `.bin` | `evidence/compilation/compile_esp32cam.log` | BLOCKED |
+| CA-04 | Log de flash + arranque | `evidence/firmware/flash_esp32cam.log` | BLOCKED |
+| CA-05 | Log de cámara | `evidence/firmware/boot_*.log` | **FAIL** (`0x20004`) |
+| CA-06 | JPEG + métricas | `evidence/camera/capture_*.jpg` | BLOCKED |
+| CA-07 | Test + imagen anotada | `evidence/acceptance/CA-07_*` | NOT TESTED |
+| CA-08 | Matriz de confusión | `evidence/acceptance/CA-08_confusion.json` | NOT TESTED |
+| CA-09 | Matriz + umbral | `evidence/acceptance/CA-09_*` | NOT TESTED |
+| CA-10 | JSON de ACK | `evidence/acceptance/CA-10_ack.json` | BLOCKED |
+| CA-11 | Video/foto del LED | `evidence/acceptance/CA-11_led.mp4` | BLOCKED |
+| CA-12 | Captura de UI | `evidence/acceptance/CA-12_ui.png` | NOT TESTED |
+| CA-13 | Log de transición | `evidence/acceptance/CA-13_watchdog.log` | NOT TESTED |
+| CA-14 | Índice + hashes | `evidence/README.md` | PARTIAL |
+
+## 4. Documentos → fase
+
+| Documento | Fase | Estado |
+|---|---|---|
+| `PROJECT_BRIEF.md` | 3 | v0.1 |
+| `REQUIREMENTS.md` | 2–3 | v0.1 |
+| `ARCHITECTURE.md` | 4 | v0.1 |
+| `HARDWARE_INVENTORY.md` | 1 | v0.1 |
+| `ACCEPTANCE_TESTS.md` | 6–8 | v0.1 |
+| `DECISIONS.md` | 3–4 | v0.1 |
+| `IMPLEMENTATION_PLAN.md` | 0–9 | v0.1 |
+| `TRACEABILITY_MATRIX.md` | 9 | v0.1 |
+| `RISKS.md` | 0–9 | v0.1 |
+
+## 5. Huecos detectados
+
+1. **CA-01 cerrado** (ESP32 + FTDI reconocidos) y **CA-02 parcial** (puerto/chip identificados; falta confirmar modelo de placa con fotos).
+2. **CA-03/04/06/10/11 sin evidencia**: dependen de compilar/cargar firmware y de resolver la cámara (R-17).
+3. **CA-05 en FAIL** con el firmware actual: `camera_probe(): Detected camera not supported` (`0x20004`).
+4. **CA-08/09 sin métricas**: requieren dataset autorizado y modelo entrenado.
+5. **NFR-01/02/03 sin medición**: requieren pipeline implementado.
+6. **Guía docente ausente**: puede introducir requisitos no cubiertos (R-01).
+
+Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticipado.

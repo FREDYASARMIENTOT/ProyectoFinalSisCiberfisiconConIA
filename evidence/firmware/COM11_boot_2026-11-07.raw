@@ -1,0 +1,14 @@
+[0;32mI (849) esp_image: segment 1: paddr=0x001e2070 vaddr=0x3ffbdb60 size=0x04d3c ( 19772) load[0m
+[0;32mI (857) esp_image: segment 2: paddr=0x001e6db4 vaddr=0x40080000 size=0x00400 (  1024) load[0m
+[0;32mI (858) esp_image: segment 3: paddr=0x001e71bc vaddr=0x40080400 size=0x08e54 ( 36436) load[0m
+[0;32mI (880) esp_image: segment 4: paddr=0x001f0018 vaddr=0x400d0018 size=0x9df74 (647028) map[0m
+[0;32mI (1127) esp_image: segment 5: paddr=0x0028df94 vaddr=0x40089254 size=0x0b6a0 ( 46752) load[0m
+[0;32mI (1159) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (1159) boot: Disabling RNG early entropy source...[0m
+ÿ
+E (911) sdmmc_common: sdmmc_init_ocr: send_op_cond (1) returned 0x107
+Card Mount Failed
+PSRAM OK 
+[E][camera.c:1113] camera_probe(): Detected camera not supported.
+[E][camera.c:1379] esp_camera_init(): Camera probe failed with error 0x20004
+Camera init failed with error 0x20004

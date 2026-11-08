@@ -1,0 +1,7 @@
+# Herramientas de línea de comandos para flasheo/inspección (no son runtime de la app)
+# Instalar con: .\.venv\Scripts\python.exe -m pip install -r requirements-tools.txt
+#
+# esptool se usa para: chip_id, flash_id, erase_flash (justificado) y write_flash.
+# La versión exacta se fija tras la primera instalación con:
+#   pip freeze | Select-String esptool
+esptool>=5.0,<6

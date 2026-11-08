@@ -1,0 +1,161 @@
+# IMPLEMENTATION PLAN — Plan de implementación incremental
+
+| Campo | Valor |
+|---|---|
+| Versión | 0.1 |
+| Fecha | 2026-11-07 |
+| Estado global | Fase 0–1 completada · Fase 2 en curso |
+| Estrategia | Incremental, con evidencia por fase y compuerta de seguridad antes de flashear |
+
+---
+
+## 1. Estado de fases
+
+| Fase | Nombre | Estado | Evidencia | Salida |
+|---|---|---|---|---|
+| 0 | Reconocimiento del entorno | ✅ Completada | `evidence/environment/*` | Auditoría inicial |
+| 1 | Inventario hardware/software | ✅ Completada | `INITIAL_ENVIRONMENT_AUDIT.md`, `HARDWARE_INVENTORY.md` | Inventario y brechas |
+| 2 | Extracción de requisitos | 🟡 En curso | `REQUIREMENTS.md` | RF/NFR con estado |
+| 3 | Especificación funcional/técnica | 🟡 En curso | `PROJECT_BRIEF.md`, `ARCHITECTURE.md`, `DECISIONS.md` | Línea base SDD |
+| 4 | Arquitectura y diseño | 🟡 En curso | `ARCHITECTURE.md` (protocolo, estados, twin) | Diseño revisable |
+| 5 | Implementación incremental | ⬜ Pendiente | — | Código y firmware |
+| 6 | Compilación y pruebas | ⬜ Pendiente | — | Artefactos y tests |
+| 7 | Carga controlada | ⬜ Bloqueada | — | Evidencia de flash |
+| 8 | Pruebas físicas y validación | ⬜ Bloqueada | — | CA-01…CA-14 |
+| 9 | Documentación y entrega | ⬜ Pendiente | — | Informe y sustentación |
+
+Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
+
+---
+
+## 2. Plan por fases
+
+### Fase 0 — Reconocimiento del entorno ✅
+
+**Objetivo:** conocer el equipo, la red, las herramientas y los materiales.
+**Hecho:** inventario (`scripts/inventory.ps1`), detección de puertos (`detect_ports.ps1`), preflight (`run_preflight.ps1`), auditoría inicial.
+**Salida:** `evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md`.
+
+### Fase 1 — Inventario de hardware y software ✅
+
+**Objetivo:** identificar dispositivos, puertos, drivers y brechas.
+**Hallazgo:** solo COM11 (FTDI), sin ESP32; drivers CH34x/FTDI presentes; core ESP32 3.3.12 instalado; arduino-cli ausente.
+**Salida:** `spec/HARDWARE_INVENTORY.md`.
+
+### Fase 2 — Requisitos 🟡
+
+**Objetivo:** convertir el enunciado en requisitos verificables.
+**Hecho:** RF-01…RF-18, NFR-01…NFR-10, restricciones y pendientes de contraste.
+**Pendiente:** validar contra la guía docente; priorizar con el estudiante.
+
+### Fase 3 — Especificación funcional y técnica 🟡
+
+**Objetivo:** brief, alcance, criterios de éxito, glosario.
+**Hecho:** `PROJECT_BRIEF.md`, `REQUIREMENTS.md`.
+**Pendiente:** revisión del estudiante.
+
+### Fase 4 — Arquitectura y diseño 🟡
+
+**Objetivo:** componentes, interfaces, estados, protocolo, gemelo digital.
+**Hecho:** `ARCHITECTURE.md`, `DECISIONS.md`.
+**Pendiente:** confirmar placa para fijar pines y configuración de cámara.
+
+### Fase 5 — Implementación incremental ⬜
+
+Orden propuesto (cada paso con prueba):
+
+1. **Infraestructura Python**: `.venv`, `requirements.txt`, paquete base, configuración, logging.
+2. **Fuente de frames**: `WebcamSource` (simulación) + `FileSource`; `Esp32CamClient` cuando exista placa.
+3. **Visión**: `FaceDetector` Haar + anotación.
+4. **Reconocimiento**: dataset, entrenamiento LBPH, inferencia y umbral.
+5. **Decisión y gemelo**: `DecisionEngine`, `TwinState`, `EventLog`.
+6. **Comunicación**: `DeviceClient` HTTP + watchdog + reintentos.
+7. **API/UI**: FastAPI, `/api/twin`, `/api/events`, `/video`, UI estática.
+8. **Firmware ESP32-CAM**: cámara, Wi-Fi, `/stream`, `/capture`, `/api/status`, `/api/control`, LED.
+9. **Firmware auxiliar** (opcional): solo si aporta a la demo.
+10. **Scripts**: compile, flash, monitor con validaciones.
+
+### Fase 6 — Compilación y pruebas ⬜
+
+- Instalar `arduino-cli` portable en `tools/`.
+- Compilar `esp32cam` y archivar log + `.bin`.
+- Ejecutar `pytest` unitario e integración.
+- Cobertura mínima objetivo: 70 % en módulos de decisión/estado.
+
+### Fase 7 — Carga controlada ⛔
+
+**Bloqueada hasta:** confirmar el modelo físico de la placa (fotos), resolver el fallo de cámara (`0x20004`) y completar el respaldo de la flash.
+**Pasos:** preflight → `detect_ports -RequireSingle` → verificar firmware → flash → monitor serial.
+
+### Fase 8 — Pruebas físicas ⛔
+
+- CA-01…CA-06, CA-10, CA-11 con hardware.
+- CA-07…CA-09, CA-12…CA-13 con simulación y luego hardware.
+- Evidencias en `evidence/acceptance/`.
+
+### Fase 9 — Documentación y entrega ⬜
+
+- `docs/INSTALLATION.md`, `docs/USER_GUIDE.md`, `docs/TROUBLESHOOTING.md`, `docs/FINAL_PRESENTATION.md`.
+- Guion de 5 minutos.
+- Informe de limitaciones y trabajo futuro.
+- `TRACEABILITY_MATRIX.md` completo.
+
+---
+
+## 3. Hitos
+
+| Hito | Criterio | Fecha objetivo |
+|---|---|---|
+| M0 — Línea base | Auditoría + specs v0.1 | 2026-11-07 ✅ |
+| M1 — Pipeline simulado | Detección + reconocimiento + UI con webcam | Semana 1 |
+| M2 — Firmware compilado | `.bin` + log | Semana 2 |
+| M3 — Hardware validado | CA-01…CA-06 | Semana 2–3 |
+| M4 — Control bidireccional | CA-10, CA-11, CA-14 | Semana 3 |
+| M5 — Validación facial | CA-08, CA-09 con métricas | Semana 3–4 |
+| M6 — Entrega | Documentación + sustentación | Semana 4 |
+
+> Las fechas son relativas; se ajustan al calendario académico real cuando el estudiante lo confirme.
+
+---
+
+## 4. Dependencias y bloqueos
+
+| Dependencia | Necesaria para | Estado |
+|---|---|---|
+| ESP32-CAM conectada e identificada | Fases 6–8 | ✅ ESP32-D0WD-V3, COM11 |
+| Cámara funcional | CA-05/06, demo | ⛔ fallo `0x20004` |
+| Fotografías de las placas | Identificación del modelo | ⛔ |
+| Guía docente | Requisitos definitivos | ⛔ |
+| `arduino-cli` portable | Compilación/carga | ⬜ (instalable) |
+| Red Wi-Fi operativa | Streaming | ⚠️ Wi-Fi del PC sin conexión; Ethernet OK |
+
+---
+
+## 5. Próximos comandos recomendados
+
+```powershell
+# 1. Revisar el estado actual
+Get-Content .\evidence\environment\INITIAL_ENVIRONMENT_AUDIT.md
+
+# 2. Reconectar la ESP32-CAM y volver a detectar
+.\scripts\detect_ports.ps1 -Probe
+
+# 3. Preflight
+.\scripts\run_preflight.ps1
+
+# 4. (Tras aprobar el diagnóstico) crear venv e instalar dependencias
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+---
+
+## 6. Criterio de avance
+
+No se avanza de fase si:
+
+- hay un `FAIL` abierto en el preflight,
+- falta evidencia de la fase anterior,
+- la identidad del dispositivo a flashear es ambigua,
+- un requisito `MUST` no tiene criterio de verificación.

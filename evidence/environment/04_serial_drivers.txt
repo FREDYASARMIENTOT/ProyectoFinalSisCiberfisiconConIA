@@ -1,0 +1,9 @@
+# Controladores de puerto serie instalados - 2026-11-07 20:55:48 -05:00
+
+
+Published  Original     Provider
+---------  --------     --------
+oem66.inf  ch341ser.inf 
+oem67.inf  ch343ser.inf 
+oem106.inf ftdibus.inf  
+oem107.inf ftdiport.inf

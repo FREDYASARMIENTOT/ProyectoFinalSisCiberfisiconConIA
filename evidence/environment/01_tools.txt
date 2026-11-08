@@ -1,0 +1,34 @@
+# Herramientas CLI - 2026-11-07 20:55:48 -05:00
+
+
+Tool        Found Path                                                                            Version
+----        ----- ----                                                                            -------
+python       True C:\Python314\python.exe                                                         Python 3.14.0
+py           True C:\WINDOWS\py.exe                                                               Python 3.14.0
+pip          True C:\Python314\Scripts\pip.exe                                                    pip 25.2 from C:\Python314\Lib\site-packages\pip (python 3.14)
+git          True D:\Program Files\Git\cmd\git.exe                                                git version 2.56.0.windows.4
+code         True D:\Users\fredya.sarmiento\AppData\Local\Programs\Microsoft VS Code\bin\code.cmd 1.145.2
+arduino-cli False                                                                                 NOT FOUND
+pio         False                                                                                 NOT FOUND
+esptool     False                                                                                 NOT FOUND
+node         True D:\Program Files\nodejs\node.exe                                                v24.11.1
+npm          True D:\Program Files\nodejs\npm.ps1                                                 11.6.2
+ffmpeg      False                                                                                 NOT FOUND
+choco        True C:\ProgramData\chocolatey\bin\choco.exe                                         2.5.1
+winget      False                                                                                 NOT FOUND
+
+# Rutas resueltas
+
+python         : C:\Python314\python.exe
+py             : C:\WINDOWS\py.exe
+pip            : C:\Python314\Scripts\pip.exe
+git            : D:\Program Files\Git\cmd\git.exe
+code           : D:\Users\fredya.sarmiento\AppData\Local\Programs\Microsoft VS Code\bin\code.cmd
+arduino-cli    : NO DISPONIBLE
+pio            : NO DISPONIBLE
+esptool        : NO DISPONIBLE
+node           : D:\Program Files\nodejs\node.exe
+npm            : D:\Program Files\nodejs\npm.ps1
+ffmpeg         : NO DISPONIBLE
+choco          : C:\ProgramData\chocolatey\bin\choco.exe
+winget         : NO DISPONIBLE

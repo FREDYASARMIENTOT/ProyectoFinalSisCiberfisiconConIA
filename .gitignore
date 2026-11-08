@@ -1,0 +1,53 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secretos y configuración local
+config/secrets.h
+config/secrets.py
+.env
+.env.*
+!.env.example
+
+# Datos biométricos y modelos (privacidad)
+datasets/
+dataset/
+models/*.yml
+models/*.yaml
+models/*.npz
+models/*.pkl
+!models/README.md
+
+# Herramientas portátiles (binarios descargados)
+tools/arduino-cli/
+tools/*.zip
+tools/*.tar.gz
+
+# Registros y evidencias voluminosas
+logs/*.log
+logs/*.jsonl
+evidence/**/*.mp4
+evidence/firmware/_chunks_*/
+
+# Sistema operativo y editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Build
+dist/
+build/
+*.bin
+!evidence/**/*.bin

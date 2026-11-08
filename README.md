@@ -1,0 +1,102 @@
+# Gemelo Digital de Reconocimiento y Seguimiento Facial con ESP32-CAM
+
+Prototipo académico de sistema ciberfísico: **ESP32-CAM → Wi-Fi → Python/OpenCV → decisión → actuación física → gemelo digital en la web**.
+
+| Campo | Valor |
+|---|---|
+| Asignatura | Sistemas Ciberfísicos — Maestría en Ingeniería, Ciencia y Tecnología, Universidad del Rosario |
+| Autor | Fredy Alejandro Sarmiento Torres |
+| Estado | **Fase 0–1 completada** (diagnóstico) · Fase 2–4 en curso |
+| Documento de auditoría | [`evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md`](evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md) |
+
+> ⚠️ **Estado del hardware (2026-11-07 21:10):** la ESP32-CAM **sí está conectada** en `COM11` (FTDI FT232R). Se identificó como **ESP32-D0WD-V3 rev 3.1**, 4 MB flash, PSRAM OK, MAC `20:50:0d:8d:0e:14`. La **cámara falla al inicializar** con el firmware actual (`0x20004`). No se ha escrito nada en la flash. Ver [`spec/HARDWARE_INVENTORY.md`](spec/HARDWARE_INVENTORY.md) y [`evidence/firmware/`](evidence/firmware/).
+
+---
+
+## 1. Qué hace el sistema
+
+```
+ESP32-CAM ──MJPEG/HTTP──▶ Python (Haar + LBPH) ──decisión──▶ HTTP JSON ──▶ ESP32-CAM
+    ▲                                                                        │
+    └──────────────────────── telemetría / ACK ◀─────────────────────────────┘
+                                    │
+                              Gemelo digital + UI web
+```
+
+- **Captura**: ESP32-CAM con cámara OV2640 (u otro sensor identificado).
+- **Detección**: Haar Cascade en el PC.
+- **Reconocimiento**: LBPH con umbral explícito (`AUTHORIZED` / `UNKNOWN`).
+- **Actuación**: LED (y servo si el hardware se confirma), con **ACK físico**.
+- **Gemelo digital**: estado esperado vs. confirmado, latencia, eventos.
+- **Tolerancia a fallos**: watchdog, reconexión y registro.
+
+## 2. Estructura
+
+```text
+├── spec/            # SDD: brief, requisitos, arquitectura, riesgos, trazabilidad
+├── firmware/        # esp32cam/ y esp32_devkit_aux/
+├── python/          # camera, vision, recognition, communication, twin, app
+├── models/          # modelo LBPH entrenado (datos autorizados)
+├── tests/           # unit/, integration/, hardware/
+├── scripts/         # inventory, detect_ports, run_preflight, compile, flash, monitor
+├── evidence/        # environment/, compilation/, firmware/, camera/, acceptance/
+├── references/      # material original del docente/estudiante (sin alterar)
+├── docs/            # instalación, guía de usuario, troubleshooting, sustentación
+├── config/          # configuración y ejemplos de secretos
+└── tools/           # arduino-cli portable (no versionado)
+```
+
+## 3. Inicio rápido
+
+```powershell
+# 1) Inventario y diagnóstico (ya ejecutados; reproducibles)
+.\scripts\inventory.ps1
+.\scripts\detect_ports.ps1 -Probe
+.\scripts\run_preflight.ps1
+
+# 2) Entorno Python
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 3) Firmware (scripts previstos para la fase 5/7; aún no creados)
+# .\scripts\compile_firmware.ps1 -Target esp32cam
+# .\scripts\flash_firmware.ps1   -Target esp32cam -Port COMx -ConfirmBoard
+
+# 4) Aplicación (fase 5)
+# .\.venv\Scripts\python.exe -m python.app.main
+```
+
+> `COMx` se sustituye por el puerto **realmente detectado** (`COM11` en la auditoría del 2026-11-07, pero puede cambiar). No hay valor por defecto. Los scripts de compilación/carga se crearán y probarán en las fases 5–7.
+
+## 4. Documentación
+
+| Documento | Contenido |
+|---|---|
+| [`spec/PROJECT_BRIEF.md`](spec/PROJECT_BRIEF.md) | Problema, objetivos, alcance |
+| [`spec/REQUIREMENTS.md`](spec/REQUIREMENTS.md) | RF/NFR verificables |
+| [`spec/ARCHITECTURE.md`](spec/ARCHITECTURE.md) | Componentes, protocolo, estados |
+| [`spec/HARDWARE_INVENTORY.md`](spec/HARDWARE_INVENTORY.md) | Hardware real y brechas |
+| [`spec/ACCEPTANCE_TESTS.md`](spec/ACCEPTANCE_TESTS.md) | CA-01…CA-14 |
+| [`spec/DECISIONS.md`](spec/DECISIONS.md) | ADR |
+| [`spec/IMPLEMENTATION_PLAN.md`](spec/IMPLEMENTATION_PLAN.md) | Fases 0–9 |
+| [`spec/TRACEABILITY_MATRIX.md`](spec/TRACEABILITY_MATRIX.md) | Requisito → prueba → evidencia |
+| [`spec/RISKS.md`](spec/RISKS.md) | Registro de riesgos |
+
+## 5. Seguridad y privacidad
+
+- Uso exclusivamente académico; **no** es autenticación biométrica de alta seguridad.
+- Sin credenciales en el repositorio (`config/secrets.h` y `.env` están ignorados).
+- Sin exposición a Internet: solo LAN local.
+- El dataset facial se almacena localmente y no se versiona.
+- Un rostro no reconocido produce una respuesta segura (`UNKNOWN`).
+
+## 6. Evidencias
+
+Cada fase deja evidencia verificable en [`evidence/`](evidence/). Ver el índice en [`evidence/README.md`](evidence/README.md).
+
+## 7. Limitaciones conocidas
+
+- LBPH es sensible a iluminación, pose y oclusión.
+- La ESP32-CAM clásica no tiene USB nativo: requiere adaptador y modo bootloader.
+- El servo no debe alimentarse desde el regulador de 3.3 V.
+- La guía docente no está disponible todavía; hay requisitos marcados `PENDIENTE DE CONTRASTE`.

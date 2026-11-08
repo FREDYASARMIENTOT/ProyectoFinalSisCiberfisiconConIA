@@ -1,0 +1,17 @@
+# Red - 2026-11-07 20:55:48 -05:00
+
+# Adaptadores activos
+
+Name     InterfaceDescription                     LinkSpeed
+----     --------------------                     ---------
+Ethernet Intel(R) Ethernet Connection (18) I219-V 1 Gbps
+
+# Direcciones IPv4
+
+InterfaceAlias             IPAddress       PrefixLength
+--------------             ---------       ------------
+Ethernet 2                 169.254.190.158           16
+Conexión de área local* 10 169.254.89.56             16
+Ethernet                   192.168.1.36              24
+Conexión de área local* 9  169.254.53.77             16
+Wi-Fi                      169.254.149.215           16

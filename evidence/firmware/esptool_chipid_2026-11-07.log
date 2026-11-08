@@ -1,0 +1,17 @@
+esptool v5.6.0
+Serial port COM11:
+Connecting....
+Connected to ESP32 on COM11:
+Chip type:          ESP32-D0WD-V3 (revision v3.1)
+Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
+Crystal frequency:  40MHz
+MAC:                20:50:0d:8d:0e:14
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+
+WARNING: ESP32 has no chip ID. Reading MAC address instead.
+MAC:                20:50:0d:8d:0e:14
+
+Hard resetting via RTS pin...

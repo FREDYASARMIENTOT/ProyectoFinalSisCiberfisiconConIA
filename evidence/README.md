@@ -1,0 +1,61 @@
+# Evidence — Índice de evidencias
+
+Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia incluye fecha, comando ejecutado y resultado.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `environment/` | Inventario, puertos, drivers, preflight, auditoría inicial |
+| `compilation/` | Logs de compilación y artefactos `.bin` |
+| `firmware/` | Logs de carga y arranque serial |
+| `camera/` | Capturas JPEG y métricas de streaming |
+| `acceptance/` | Evidencias CA-01…CA-14 |
+
+## Índice actual
+
+### Entorno (2026-11-07)
+
+| Archivo | Qué demuestra |
+|---|---|
+| `environment/INITIAL_ENVIRONMENT_AUDIT.md` | Auditoría completa de la fase 0–1 |
+| `environment/00_system.txt` | SO, CPU, RAM, PowerShell |
+| `environment/01_tools.txt` | Herramientas CLI disponibles/faltantes |
+| `environment/02_serial_ports.txt` | Puertos serie y PnP |
+| `environment/03_usb_devices.txt` | Dispositivos USB presentes |
+| `environment/04_serial_drivers.txt` | Drivers USB-UART instalados |
+| `environment/05_arduino_toolchain.txt` | Arduino15 y core ESP32 3.3.12 |
+| `environment/06_python_env.txt` | Paquetes Python |
+| `environment/07_network.txt` | Red e IPv4 |
+| `environment/08_disks.txt` | Espacio en disco |
+| `environment/09_summary.txt` / `.json` | Resumen legible por máquina |
+| `environment/10_port_detection.txt` / `.json` | Detección de COM11 (FTDI) |
+| `environment/11_preflight.txt` | Preflight (PASS/WARN/BLOCKED) |
+| `environment/pdf_pages/` | Render del PDF de Tao et al. para inspección |
+
+### Firmware / hardware (2026-11-07)
+
+| Archivo | Qué demuestra |
+|---|---|
+| `firmware/COM11_boot_full_2026-11-07.log` | Arranque completo: ESP-IDF 4.1, 4 MB, PSRAM OK, particiones |
+| `firmware/COM11_boot_2026-11-07.log` / `.raw` | Primeras capturas del log |
+| `firmware/esptool_chipid_2026-11-07.log` | ESP32-D0WD-V3 rev 3.1, MAC |
+| `firmware/esptool_flashid_2026-11-07.log` | Flash 4 MB, DIO 40 MHz |
+| `firmware/esptool_readflash_*.log` | Intentos de respaldo de la flash |
+| `firmware/original_flash_backup_2026-11-07.bin` | Respaldo íntegro de la flash original (si el proceso termina) |
+| `firmware/COM11_camera_error.txt` | (por crear) análisis del error `0x20004` |
+
+## Convención de nombres
+
+```
+CA-07_deteccion_2026-11-07T2100.png
+compile_esp32cam_2026-11-07T2130.log
+flash_esp32cam_COM5_2026-11-07T2140.log
+```
+
+## Reglas
+
+1. No se editan evidencias; se añaden nuevas con timestamp.
+2. Los resultados `BLOCKED` se registran con su causa.
+3. No se simulan pruebas físicas.
+4. Las capturas con rostros son datos personales: no se publican fuera del repositorio local.
