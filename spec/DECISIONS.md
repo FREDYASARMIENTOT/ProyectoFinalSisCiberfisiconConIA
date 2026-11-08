@@ -343,3 +343,33 @@
 **Decisión.** El script **no se modifica ni se ejecuta** en esta fase. Se propone corregirlo (D1–D7) y añadir un modo `-VerifyOnly` que valide los 13 bloques contra un manifiesto inmutable sin abrir COM11. Cualquier cambio requiere autorización.
 
 **Consecuencias.** El respaldo queda pausado en 13/64. No se declara “respaldo verificado” hasta completar los 64 bloques y verificar tamaño, SHA-256, cabecera, particiones y relectura.
+
+---
+
+## D-028 — Configuración de Arduino IDE para compilar (sin subir)
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** La IDE 1.8.19 está instalada (paquete Store 1.8.57.0). Su `preferences.txt` guardaba `board=nano` y `serial.port=COM9`; se corrigió con respaldo.
+
+**Decisión.** Para compilar el sketch de diagnóstico se usa:
+- Placa **ESP32 Dev Module** (`esp32:esp32:esp32`), no `esp32cam` hasta confirmar el modelo.
+- Flash Size **4MB (32Mb)**, Flash Mode **DIO**, Flash Frequency **40MHz**.
+- PSRAM **Enabled**, Partition Scheme **Huge APP (3MB No OTA/1MB SPIFFS)**.
+- Upload Speed **115200**, CPU **240MHz**, Core Debug **None**, Erase Flash **Disabled**.
+- Puerto **COM11**.
+- Solo **Verify/Compile**; **no Upload**, **no Monitor Serie**, **no Erase**, **no Burn Bootloader**.
+
+**Consecuencias.** La compilación del 22:13 fue exitosa (372 749 bytes, 11 %). El binario quedó en `evidence/compilation/arduino_ide_build_2026-11-07/`, sin flashear. Cualquier carga sigue prohibida hasta autorización y respaldo 64/64.
+
+---
+
+## D-029 — El sketch de Arduino Nano es un proyecto distinto
+
+**Fecha:** 2026-11-07 · **Estado:** ACEPTADA
+
+**Contexto.** El sketchbook contiene `monitoreo_temperatura_sleep_nano` (Arduino Nano) y la IDE lo tenía como último sketch abierto.
+
+**Decisión.** No abrir, compilar ni subir el sketch de Nano en esta fase. El único sketch de trabajo es `firmware/esp32cam_diag/esp32cam_diag.ino`.
+
+**Consecuencias.** Se evita confundir placas y puertos. El sketch de Nano queda intacto. El primer `Ctrl+R` compiló por error una ventana vacía `sketch_nov07a`; se detectó y se repitió sobre el sketch correcto.

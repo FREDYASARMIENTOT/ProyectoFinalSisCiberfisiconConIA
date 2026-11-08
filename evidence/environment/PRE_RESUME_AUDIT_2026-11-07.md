@@ -118,11 +118,13 @@ No hay evidencia para afirmar que la cámara esté dañada ni que la placa sea A
 |---|---|
 | Arduino CLI | 1.5.1 portátil en `tools/arduino-cli/` |
 | Core ESP32 | 3.3.12 |
-| Arduino IDE | **NO instalado / no localizado** (no hay `arduino-ide.exe` ni comando `arduino-ide`) |
+| Arduino IDE | **Microsoft Store 1.8.57.0 (IDE 1.8.19)**; `preferences.txt` guarda `board=nano` y `serial.port=COM9`; core 3.3.12 |
 | Sketch de diagnóstico | Compilado: `build/esp32cam_diag/esp32cam_diag.ino.bin` (372 672 bytes) |
 | Copia archivada | `evidence/compilation/esp32cam_diag_2026-11-07.bin` |
 | ¿Flasheado? | **No**: no hay rastros de `write-flash`/`erase_flash`; el arranque sigue mostrando el firmware original |
-| `monitoreo_temperatura_sleep_nano` | No localizado en `D:\Proyectos` ni `Documents`; no se tocó |
+| `monitoreo_temperatura_sleep_nano` | Localizado en el sketchbook (`...\Documentos\Arduino`); es un proyecto **Arduino Nano**, no se tocó |
+
+> **Corrección 22:10.** La búsqueda inicial no encontró `arduino.exe` porque la IDE está instalada como paquete de Microsoft Store dentro de `WindowsApps`. La IDE **sí está instalada** (1.8.57.0, IDE 1.8.19), con datos en `Documents\ArduinoData`; su `preferences.txt` guarda `board=nano` y `serial.port=COM9`. Ver `ARDUINO_IDE_AUDIT_2026-11-07.md`.
 
 ## 7. `spawn UNKNOWN`
 

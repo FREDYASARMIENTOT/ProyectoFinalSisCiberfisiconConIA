@@ -184,7 +184,7 @@ Se realizó una auditoría **pasiva** (sin abrir COM11, sin `esptool`, sin reini
 | Parciales/duplicados | Ninguno; ningún bloque constante |
 | COM11 | Presente, problem code 0, driver 2.12.36.20; 12 s de sondeo pasivo estable |
 | Script `backup_flash.ps1` | **No cumple todas las garantías**: reanuda por tamaño (no por hash), no verifica MAC del chip, borra el archivo final si existe y regenera el manifiesto |
-| Arduino IDE | **No instalado/no localizado**; sí están el core 3.3.12 y Arduino CLI 1.5.1 |
+| Arduino IDE | **Microsoft Store 1.8.57.0 (IDE 1.8.19)**; `preferences.txt` guarda `board=nano` y `serial.port=COM9`; core 3.3.12 y CLI 1.5.1 disponibles |
 | `spawn UNKNOWN` | Sin crash dumps ni eventos; Python y COM11 funcionan; no hubo impacto en la placa |
 | Decisión | **No se reanuda el respaldo ni se modifica el script** hasta autorización y corrección de D1–D7 |
 

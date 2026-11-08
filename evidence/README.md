@@ -34,6 +34,7 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `environment/USB_DROPOUT_2026-11-07.md` | Dos desconexiones USB y estado del respaldo (13/64) |
 | `environment/RECOVERY_REPORT_2026-11-07.md` | Auditoría de recuperación tras el cierre de DSH |
 | `environment/PRE_RESUME_AUDIT_2026-11-07.md` | Auditoría pasiva de bloques, script, COM11 y herramientas (22:00) |
+| `environment/ARDUINO_IDE_AUDIT_2026-11-07.md` | Auditoría de Arduino IDE 1.8.19 y sesión de compilación supervisada |
 | `environment/flash_backup/` | Bloques de 64 KB, manifiesto, sesión y (cuando complete) el binario de 4 MB |
 | `environment/pdf_pages/` | Render del PDF de Tao et al. para inspección |
 
@@ -49,6 +50,17 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `firmware/esptool_readflash_*.log` | Intentos de respaldo (fallidos por límite de lectura) |
 | `firmware/chunk_5A000.bin` | Prueba de lectura estable de 64 KB |
 | `firmware/COM11_camera_error.txt` | (por crear) análisis del error `0x20004` |
+
+### Compilación en Arduino IDE (2026-11-07 22:13)
+
+| Archivo | Qué demuestra |
+|---|---|
+| `compilation/arduino_ide_build_2026-11-07/` | `.bin`, bootloader, particiones y `build.options.json` de la IDE |
+| `compilation/arduino_ide_compile_success_2026-11-07.png` | “Compilado” + barra de configuración de la IDE |
+| `compilation/arduino_ide_config_ok_2026-11-07.png` | Configuración antes de compilar |
+| `compilation/arduino_ide_tools_menu_2026-11-07.png` | Menú Herramientas de la IDE |
+| `compilation/arduino_ide_port_com11b_2026-11-07.png` | Puerto COM11 seleccionado |
+| `compilation/COMPILE_DIAG_2026-11-07.md` | Compilación previa con Arduino CLI |
 
 ## Convención de nombres
 

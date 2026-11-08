@@ -199,7 +199,7 @@ En `references/` se preservaron:
 | ESP32 DevKit | `NOT DETECTED` |
 | Respaldo de flash | `INCOMPLETO` (13/64 bloques) |
 | Prueba de 3 arranques | `NOT EXECUTED` (`spawn UNKNOWN`) |
-| Arduino IDE | `NOT INSTALLED` (core 3.3.12 + CLI 1.5.1 sí) |
+| Arduino IDE | **Microsoft Store 1.8.57.0 (IDE 1.8.19)**; preferencias guardadas `board=nano`, `serial.port=COM9` |
 
 ## 11. Eventos recientes y bloqueos (2026-11-07 21:20–21:45)
 
@@ -278,6 +278,32 @@ Informe: `evidence/environment/PRE_RESUME_AUDIT_2026-11-07.md`.
 | Archivo final 4 MB | No existe |
 | COM11 | Presente; problem code 0; driver 2.12.36.20; última llegada 21:27:30; 12 s de sondeo pasivo estable |
 | Script | Defectos D1–D7: reanuda por tamaño, no verifica hash/MAC, borra el final existente y regenera el manifiesto |
-| Arduino IDE | No instalado/no localizado; core y CLI sí |
+| Arduino IDE | Microsoft Store 1.8.57.0 (IDE 1.8.19); `preferences.txt` guarda `board=nano` y `serial.port=COM9`; core 3.3.12 y CLI 1.5.1 disponibles |
 | `spawn UNKNOWN` | Sin crash dumps ni eventos; Python y COM11 funcionan |
 | Decisión | No reanudar ni modificar el script hasta autorización |
+
+### 11.8 Auditoría de Arduino IDE (22:10)
+
+Informe: `evidence/environment/ARDUINO_IDE_AUDIT_2026-11-07.md`.
+
+- IDE 1.8.19 (paquete Store 1.8.57.0), datos en `Documents\ArduinoData`.
+- Perfil **ESP32 Dev Module** (`esp32:esp32:esp32`) disponible.
+- **Discrepancia inicial:** `preferences.txt` guardaba `board=nano` y `serial.port=COM9`; se corrigió en la sesión de las 22:13 (ver §11.9).
+- Core 3.3.12; sketch de diagnóstico compilado con CLI, no flasheado.
+- El sketch `monitoreo_temperatura_sleep_nano` es de Arduino Nano y no se tocó.
+
+### 11.9 Sesión supervisada de Arduino IDE (22:05–22:13)
+
+| Acción | Resultado |
+|---|---|
+| IDE abierta (Store 1.8.57.0 / IDE 1.8.19) | Visible |
+| Sketch abierto | `firmware/esp32cam_diag/esp32cam_diag.ino` |
+| Puerto | **COM11** seleccionado (no abierto) |
+| Configuración | ESP32 Dev Module · 4 MB · DIO · 40 MHz · PSRAM Enabled · Huge APP · 240 MHz · 115200 · Erase Disabled |
+| Compilación (`Ctrl+R`) | **PASS**: “Compilado”, 372 749 bytes (11 %), 34 092 bytes globales (10 %) |
+| Binario | `evidence/compilation/arduino_ide_build_2026-11-07/esp32cam_diag.ino.bin` (372 896 bytes) |
+| SHA-256 del binario | `8BF06B85996488607CDDB3F00AD3F899A8EA4B1BE5FD0E897F6595CCF9796126` |
+| Upload / Monitor / Erase / Burn | **No ejecutados** |
+| Evidencia | `evidence/compilation/arduino_ide_compile_success_2026-11-07.png` |
+
+> El primer `Ctrl+R` compiló por error `sketch_nov07a` (ventana vacía). Se cerró esa ventana y el segundo intento compiló el sketch correcto. Solo `arduino_build_134500` es válido.

@@ -47,8 +47,12 @@
 | P-11 | Tres capturas de arranque para OV3660 | `NOT EXECUTED` (`spawn UNKNOWN`) | `evidence/environment/RECOVERY_REPORT_2026-11-07.md` |
 | P-12 | Auditoría pasiva de los 13 bloques | `PASS` (13/13 hashes, offsets consecutivos, sin duplicados, final ausente) | `evidence/environment/PRE_RESUME_AUDIT_2026-11-07.md` |
 | P-13 | Auditoría del script de respaldo | `FAIL` (D1–D7: sin hash/MAC, borra el final, regenera manifiesto) | `PRE_RESUME_AUDIT_2026-11-07.md` §3 |
-| P-14 | Arduino IDE instalado | `NOT FOUND` (core 3.3.12 + CLI 1.5.1 sí) | `PRE_RESUME_AUDIT_2026-11-07.md` §6 |
+| P-14 | Arduino IDE localizada | `PASS` (Microsoft Store 1.8.57.0 / IDE 1.8.19) | `ARDUINO_IDE_AUDIT_2026-11-07.md` |
 | P-15 | COM11 sin abrir el puerto | `PASS` (problem code 0; 12 s estable) | `PRE_RESUME_AUDIT_2026-11-07.md` §4 |
+| P-16 | Perfil ESP32 Dev Module disponible | `PASS` (`esp32:esp32:esp32`) | `ARDUINO_IDE_AUDIT_2026-11-07.md` §4 |
+| P-17 | Configuración de compilación en la IDE | `PASS` (4 MB, DIO, 40 MHz, PSRAM, Huge APP, 115200, COM11) | `arduino_ide_compile_success_2026-11-07.png` |
+| P-18 | Compilación del sketch de diagnóstico en la IDE | `PASS` (“Compilado”, 372 749 bytes, 11 %) | `evidence/compilation/arduino_ide_build_2026-11-07/` |
+| P-19 | Upload / Monitor / Erase / Burn | `NOT EXECUTED` (correcto) | Sin procesos esptool/avrdude |
 
 ## 2. Procedimientos detallados
 
@@ -173,4 +177,8 @@
 | 2026-11-07 21:36 | Tres capturas de arranque | `NOT EXECUTED` | `RECOVERY_REPORT_2026-11-07.md` | `spawn UNKNOWN`; sin archivos |
 | 2026-11-07 22:00 | Auditoría pasiva de bloques | `PASS` | `PRE_RESUME_AUDIT_2026-11-07.md` | 13/13 hashes, offsets OK |
 | 2026-11-07 22:00 | Auditoría del script | `FAIL` | `PRE_RESUME_AUDIT_2026-11-07.md` §3 | D1–D7; no se modifica |
-| 2026-11-07 22:00 | Arduino IDE | `NOT FOUND` | `PRE_RESUME_AUDIT_2026-11-07.md` §6 | Core + CLI sí |
+| 2026-11-07 22:00 | Arduino IDE | `NOT FOUND` | `PRE_RESUME_AUDIT_2026-11-07.md` §6 | Búsqueda inicial; corregido a las 22:10 |
+| 2026-11-07 22:10 | Arduino IDE localizada | `PASS` | `ARDUINO_IDE_AUDIT_2026-11-07.md` | Store 1.8.57.0 / IDE 1.8.19 |
+| 2026-11-07 22:13 | Configuración IDE | `PASS` | `arduino_ide_compile_success_2026-11-07.png` | 4 MB, DIO, 40 MHz, PSRAM, Huge APP, 115200, COM11 |
+| 2026-11-07 22:13 | Compilación IDE | `PASS` | `arduino_ide_build_2026-11-07/` | “Compilado”, 372 749 bytes (11 %) |
+| 2026-11-07 22:13 | Upload/Monitor/Erase/Burn | `NOT EXECUTED` | Sin procesos esptool/avrdude | La placa no se tocó |

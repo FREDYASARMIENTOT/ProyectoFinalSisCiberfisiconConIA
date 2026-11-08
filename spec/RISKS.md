@@ -36,6 +36,7 @@
 | R-21 | Cierre inesperado de DSH durante comandos (`spawn UNKNOWN`) | 3 | 3 | 9 | Comandos cortos, salida a archivo, auditoría de recuperación; no reinstalar DSH sin diagnóstico | Abierto |
 | R-22 | El script de respaldo reanuda por tamaño, no por hash; puede reutilizar un bloque corrupto y “bendecirlo” en un nuevo manifiesto | 3 | 4 | 12 | Comparar SHA-256 contra manifiesto inmutable; rechazar y releer bloques corruptos; añadir `-VerifyOnly` | Abierto |
 | R-23 | El script borra el archivo final si existe y puede sobrescribir bloques sin `-Resume` | 2 | 4 | 8 | Abortar si existe el final o los bloques; conservar copia `.bak`; exigir `-Force` explícito | Abierto |
+| R-24 | La IDE guarda `board=nano` y `serial.port=COM9`; un Upload accidental podría apuntar al dispositivo equivocado | 3 | 3 | 9 | Verificar `Herramientas > Placa/Puerto` antes de compilar; usar solo **Verify**, no Upload; no abrir el Monitor Serie | Abierto |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 
