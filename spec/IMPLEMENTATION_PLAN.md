@@ -39,7 +39,7 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 ### Fase 1 — Inventario de hardware y software ✅
 
 **Objetivo:** identificar dispositivos, puertos, drivers y brechas.
-**Hallazgo:** solo COM11 (FTDI), sin ESP32; drivers CH34x/FTDI presentes; core ESP32 3.3.12 instalado; arduino-cli ausente.
+**Hallazgo:** ESP32-CAM en COM11 (FTDI FT232R), identificada como ESP32-D0WD-V3 rev 3.1 (4 MB, PSRAM OK); la cámara falla con `0x20004`; drivers CH34x/FTDI presentes; core ESP32 3.3.12 instalado; arduino-cli ausente.
 **Salida:** `spec/HARDWARE_INVENTORY.md`.
 
 ### Fase 2 — Requisitos 🟡

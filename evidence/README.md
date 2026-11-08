@@ -59,3 +59,15 @@ flash_esp32cam_COM5_2026-11-07T2140.log
 2. Los resultados `BLOCKED` se registran con su causa.
 3. No se simulan pruebas físicas.
 4. Las capturas con rostros son datos personales: no se publican fuera del repositorio local.
+
+## Integridad
+
+`evidence/MANIFEST.sha256` contiene el SHA-256 de cada evidencia. Verificar con:
+
+```powershell
+Get-Content evidence\MANIFEST.sha256 | ForEach-Object {
+    $h, $p = $_ -split '  ', 2
+    $actual = (Get-FileHash (Join-Path $PWD $p) -Algorithm SHA256).Hash
+    "{0}  {1}" -f $(if ($actual -eq $h) { 'OK ' } else { 'BAD' }), $p
+}
+```
