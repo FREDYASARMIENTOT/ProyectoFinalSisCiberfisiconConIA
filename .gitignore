@@ -66,3 +66,9 @@ build/
 
 # Diagnóstico USB local con identificadores de hardware
 evidence/usb_diagnostic/2026*/
+
+# Fotografias faciales nunca en evidencias versionadas (P2-RESOURCE-04)
+evidence/camera/*.jpg
+evidence/camera/*.jpeg
+evidence/**/face_capture_*.jpg
+

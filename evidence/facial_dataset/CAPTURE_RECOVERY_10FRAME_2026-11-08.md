@@ -11,7 +11,7 @@
 | Mutex de instancia | ✅ activo |
 | UI de captura | Abrió en F01; cerró por frames corruptos |
 | Fotos nuevas aceptadas | **0** al cierre de este informe |
-| Decisión de componentes | **COMPRAR FUENTE 5V** (primera prueba) |
+| Decisión de componentes | **Suspendida**: ver `NO COMPRAR / MEDIR` en `RESOURCE_DIAGNOSTIC_REPORT.md` |
 
 ---
 
@@ -100,7 +100,7 @@ Se filtró el verbose para no imprimir binario y se añadió resincronización, 
 
 ## 6. Decisión de componentes
 
-**`COMPRAR FUENTE 5V`** como primera y única compra justificada ahora.
+**Decisión revisada (P2-RESOURCE-04): `NO COMPRAR / MEDIR`.** La compra de fuente 5 V propuesta en este informe queda suspendida: el diagnóstico diferencial descartó host y GUI, pero no midió el framebuffer/heap del ESP32 ni la alimentación.
 
 No comprar todavía:
 

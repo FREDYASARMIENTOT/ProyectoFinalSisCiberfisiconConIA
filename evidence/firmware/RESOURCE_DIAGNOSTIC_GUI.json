@@ -1,0 +1,87 @@
+{
+  "mode": "gui",
+  "port": "COM11",
+  "started": "2026-11-08T20:26:25-05:00",
+  "pid": 31156,
+  "init": true,
+  "ready": true,
+  "frames": [
+    {
+      "seq": 1,
+      "in_waiting_before": 0,
+      "mem_before": {
+        "rss_bytes": 53628928,
+        "peak_working_set_bytes": 53628928,
+        "private_bytes": 572092416,
+        "pagefile_bytes": 572092416,
+        "handles": 385,
+        "threads_python": 1
+      },
+      "traced_before": [
+        938,
+        1821
+      ],
+      "status": "FAIL",
+      "error": "Timeout leyendo JPEG: 16668/16904 bytes",
+      "meta": null,
+      "status_lines": [
+        "FRAME 16904 640x480 fmt=4",
+        "JPEG_BEGIN 16904"
+      ],
+      "read_calls": 22,
+      "elapsed_s": 20.566,
+      "in_waiting_after": 0,
+      "leftover_len": 0,
+      "leftover_printable": "",
+      "leftover_has_jpeg_end": false,
+      "leftover_has_frame": false,
+      "mem_after": {
+        "rss_bytes": 53669888,
+        "peak_working_set_bytes": 53669888,
+        "private_bytes": 572092416,
+        "pagefile_bytes": 572092416,
+        "handles": 385,
+        "threads_python": 1
+      },
+      "traced_after": [
+        30107,
+        50769
+      ]
+    }
+  ],
+  "error": null,
+  "system_before": {
+    "memory_load_pct": 87,
+    "total_phys_bytes": 33630437376,
+    "avail_phys_bytes": 4213895168,
+    "avail_pagefile_bytes": 2402480128
+  },
+  "process_before": {
+    "rss_bytes": 44634112,
+    "peak_working_set_bytes": 44634112,
+    "private_bytes": 569769984,
+    "pagefile_bytes": 569769984,
+    "handles": 303,
+    "threads_python": 1
+  },
+  "tracemalloc": {
+    "current": 12748,
+    "peak": 50769
+  },
+  "valid": 0,
+  "process_after": {
+    "rss_bytes": 53669888,
+    "peak_working_set_bytes": 53669888,
+    "private_bytes": 572092416,
+    "pagefile_bytes": 572092416,
+    "handles": 385,
+    "threads_python": 1
+  },
+  "system_after": {
+    "memory_load_pct": 87,
+    "total_phys_bytes": 33630437376,
+    "avail_phys_bytes": 4170846208,
+    "avail_pagefile_bytes": 2371706880
+  },
+  "finished": "2026-11-08T20:26:49-05:00"
+}

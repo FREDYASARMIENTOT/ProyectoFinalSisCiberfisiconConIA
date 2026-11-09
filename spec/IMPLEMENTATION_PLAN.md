@@ -36,7 +36,7 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
 > **P2-RECOVERY-TRAIN (2026-11-08 19:58):** recuperación SCCB+PWDN compilada en IDE (`967D…B3DE`), cargada y verificada a las 20:00. **1.er boot:** `ESP_OK`, PID `0x3660`, JPEG 16 928 B 640×480. **2.º boot:** `CAMARA NO INICIALIZADA`; no estable. Entrenamiento piloto LBPH ejecutado con 1 imagen (`ACC39B36…EC749`), sin validación independiente. La captura definitiva sigue bloqueada.
 
-> **P2-FINAL-RECOVERY (2026-11-08 20:12):** corregida concurrencia COM11 con mutex y parser JPEG; **10/10 frames** 640×480 en validación. La UI abrió, pero el preview produjo frames de 38–59 KB sin EOI y se cerró; **0/65**. Decisión: **COMPRAR FUENTE 5V** como primera prueba; no cámara/placa todavía.
+> **P2-FINAL-RECOVERY (2026-11-08 20:12):** corregida concurrencia COM11 con mutex y parser JPEG; **10/10 frames** 640×480 en validación. La UI abrió, pero el preview produjo frames de 38–59 KB sin EOI y se cerró; **0/65**. Decisión posterior (P2-RESOURCE-04): **NO COMPRAR / MEDIR**. La recomendación previa de comprar fuente 5 V queda **suspendida** hasta medir framebuffer y heap/PSRAM del ESP32 con `firmware/esp32cam_mem_diag/` (no cargado; requiere autorización app-only).
 
 ---
 

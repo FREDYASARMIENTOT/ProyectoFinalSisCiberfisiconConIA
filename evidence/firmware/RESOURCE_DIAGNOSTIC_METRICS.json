@@ -1,0 +1,192 @@
+{
+  "generated": "2026-11-08T20:27:58-05:00",
+  "firmware": {
+    "name": "esp32cam_capture_recovery",
+    "sha256": "967D2B09337BE1B9F2C60F408016BFF899AB01A351D5D66388E56E849210B3DE",
+    "reflashed_during_test": false
+  },
+  "headless": {
+    "mode": "headless",
+    "port": "COM11",
+    "started": "2026-11-08T20:25:33-05:00",
+    "pid": 8352,
+    "init": true,
+    "ready": true,
+    "frames": [
+      {
+        "seq": 1,
+        "in_waiting_before": 0,
+        "mem_before": {
+          "rss_bytes": 44707840,
+          "peak_working_set_bytes": 44707840,
+          "private_bytes": 569937920,
+          "pagefile_bytes": 569937920,
+          "handles": 303,
+          "threads_python": 1
+        },
+        "traced_before": [
+          208,
+          928
+        ],
+        "status": "FAIL",
+        "error": "Frame JPEG inválido: 34998/34998 bytes, SOI=ffd8 EOI=888f",
+        "meta": {
+          "declared": 34998,
+          "received": 34998,
+          "soi": "ffd8",
+          "eoi": "888f",
+          "jpeg_ok": false
+        },
+        "read_calls": 4,
+        "elapsed_s": 2.95,
+        "in_waiting_after": 32,
+        "mem_after": {
+          "rss_bytes": 44826624,
+          "peak_working_set_bytes": 44826624,
+          "private_bytes": 569937920,
+          "pagefile_bytes": 569937920,
+          "handles": 303,
+          "threads_python": 1
+        },
+        "traced_after": [
+          43241,
+          93140
+        ]
+      }
+    ],
+    "error": null,
+    "system_before": {
+      "memory_load_pct": 86,
+      "total_phys_bytes": 33630437376,
+      "avail_phys_bytes": 4655190016,
+      "avail_pagefile_bytes": 2913943552
+    },
+    "process_before": {
+      "rss_bytes": 44670976,
+      "peak_working_set_bytes": 44670976,
+      "private_bytes": 569937920,
+      "pagefile_bytes": 569937920,
+      "handles": 303,
+      "threads_python": 1
+    },
+    "tracemalloc": {
+      "current": 7896,
+      "peak": 93140
+    },
+    "valid": 0,
+    "process_after": {
+      "rss_bytes": 44826624,
+      "peak_working_set_bytes": 44826624,
+      "private_bytes": 569937920,
+      "pagefile_bytes": 569937920,
+      "handles": 303,
+      "threads_python": 1
+    },
+    "system_after": {
+      "memory_load_pct": 86,
+      "total_phys_bytes": 33630437376,
+      "avail_phys_bytes": 4464304128,
+      "avail_pagefile_bytes": 2597683200
+    },
+    "finished": "2026-11-08T20:25:39-05:00"
+  },
+  "gui": {
+    "mode": "gui",
+    "port": "COM11",
+    "started": "2026-11-08T20:26:25-05:00",
+    "pid": 31156,
+    "init": true,
+    "ready": true,
+    "frames": [
+      {
+        "seq": 1,
+        "in_waiting_before": 0,
+        "mem_before": {
+          "rss_bytes": 53628928,
+          "peak_working_set_bytes": 53628928,
+          "private_bytes": 572092416,
+          "pagefile_bytes": 572092416,
+          "handles": 385,
+          "threads_python": 1
+        },
+        "traced_before": [
+          938,
+          1821
+        ],
+        "status": "FAIL",
+        "error": "Timeout leyendo JPEG: 16668/16904 bytes",
+        "meta": null,
+        "status_lines": [
+          "FRAME 16904 640x480 fmt=4",
+          "JPEG_BEGIN 16904"
+        ],
+        "read_calls": 22,
+        "elapsed_s": 20.566,
+        "in_waiting_after": 0,
+        "leftover_len": 0,
+        "leftover_printable": "",
+        "leftover_has_jpeg_end": false,
+        "leftover_has_frame": false,
+        "mem_after": {
+          "rss_bytes": 53669888,
+          "peak_working_set_bytes": 53669888,
+          "private_bytes": 572092416,
+          "pagefile_bytes": 572092416,
+          "handles": 385,
+          "threads_python": 1
+        },
+        "traced_after": [
+          30107,
+          50769
+        ]
+      }
+    ],
+    "error": null,
+    "system_before": {
+      "memory_load_pct": 87,
+      "total_phys_bytes": 33630437376,
+      "avail_phys_bytes": 4213895168,
+      "avail_pagefile_bytes": 2402480128
+    },
+    "process_before": {
+      "rss_bytes": 44634112,
+      "peak_working_set_bytes": 44634112,
+      "private_bytes": 569769984,
+      "pagefile_bytes": 569769984,
+      "handles": 303,
+      "threads_python": 1
+    },
+    "tracemalloc": {
+      "current": 12748,
+      "peak": 50769
+    },
+    "valid": 0,
+    "process_after": {
+      "rss_bytes": 53669888,
+      "peak_working_set_bytes": 53669888,
+      "private_bytes": 572092416,
+      "pagefile_bytes": 572092416,
+      "handles": 385,
+      "threads_python": 1
+    },
+    "system_after": {
+      "memory_load_pct": 87,
+      "total_phys_bytes": 33630437376,
+      "avail_phys_bytes": 4170846208,
+      "avail_pagefile_bytes": 2371706880
+    },
+    "finished": "2026-11-08T20:26:49-05:00"
+  },
+  "summary": {
+    "headless_valid": 0,
+    "headless_frames": 1,
+    "gui_valid": 0,
+    "gui_frames": 1,
+    "headless_first_error": "Frame JPEG inválido: 34998/34998 bytes, SOI=ffd8 EOI=888f",
+    "gui_first_error": "Timeout leyendo JPEG: 16668/16904 bytes",
+    "network_used": false,
+    "host_memory_growth_evidence": false,
+    "esp32_heap_measured": false,
+    "decision": "NO COMPRAR / MEDIR"
+  }
+}

@@ -194,6 +194,11 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | REC-05 | Init VGA | ✅ PASS (10/10) |
 | REC-06 | JPEG | ✅ PASS (10/10; aviso no bloqueante) |
 | REC-07 | Interfaz | ⚠️ PARTIAL (abrió; frames corruptos) |
+| RES-01 | `RESOURCE_DIAGNOSTIC_REPORT.md` | ✅ PASS (diagnóstico diferencial) |
+| RES-02 | `GUI_VS_HEADLESS_COMPARISON.md` | ✅ PASS (headless y GUI fallan en frame 1) |
+| RES-03 | Crecimiento RSS/Private/handles | ✅ PASS (sin crecimiento sostenido) |
+| RES-04 | Heap/PSRAM ESP32 | ⛔ NOT MEASURED (requiere sketch autorizado) |
+| RES-05 | Red en ruta de captura | ✅ PASS (no usada) |
 | TR-01 | Metadata 1 foto | ✅ PASS |
 | TR-02 | YuNet | ✅ PASS |
 | TR-03 | `LBPH_PILOT_REPORT.md` | ✅ PASS |

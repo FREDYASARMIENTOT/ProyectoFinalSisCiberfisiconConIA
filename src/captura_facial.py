@@ -180,6 +180,9 @@ class SerialCamera:
         self.timeout = timeout
         self.verbose = verbose
         self.ser: serial.Serial | None = None
+        self.read_count = 0
+        self.last_frame_meta: dict | None = None
+        self.last_status_lines: list[str] = []
 
     def open(self) -> None:
         available = [p.device for p in list_ports.comports()]
@@ -216,6 +219,7 @@ class SerialCamera:
             if time.time() > deadline:
                 raise CameraError(f"Timeout leyendo JPEG: {len(buf)}/{size} bytes")
             chunk = self.ser.read(size - len(buf))
+            self.read_count += 1
             if chunk:
                 buf.extend(chunk)
         return bytes(buf)
@@ -233,11 +237,16 @@ class SerialCamera:
 
     def read_frame(self) -> bytes:
         assert self.ser is not None
+        self.last_status_lines = []
         deadline = time.time() + self.timeout
         while time.time() < deadline:
             line = self.ser.readline()
+            self.read_count += 1
             if not line:
                 continue
+            if b"FRAME " in line or b"JPEG_BEGIN" in line or b"JPEG_END" in line:
+                if len(self.last_status_lines) < 20:
+                    self.last_status_lines.append(line.decode("utf-8", "replace").strip())
             if self.verbose:
                 text = line.decode("utf-8", "replace").strip()
                 if text and len(text) < 200 and "\ufffd" not in text and all(
@@ -250,6 +259,13 @@ class SerialCamera:
                 if size <= 0 or size > MAX_JPEG:
                     raise CameraError(f"Tamaño JPEG inválido: {size}")
                 data = self._read_exact(size)
+                self.last_frame_meta = {
+                    "declared": size,
+                    "received": len(data),
+                    "soi": data[:2].hex(),
+                    "eoi": data[-2:].hex(),
+                    "jpeg_ok": data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"),
+                }
                 if not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
                     # Vaciar el resto del frame para no desincronizar el próximo P.
                     self._consume_tail(0.5)
@@ -264,6 +280,9 @@ class SerialCamera:
         raise CameraError("Timeout esperando JPEG_BEGIN")
 
     def frame(self, command: str = "P", legacy_reset: bool = False) -> bytes:
+        self.read_count = 0
+        self.last_frame_meta = None
+        self.last_status_lines = []
         attempts = 1 if legacy_reset else 3
         last: FrameCorrupt | None = None
         for attempt in range(attempts):

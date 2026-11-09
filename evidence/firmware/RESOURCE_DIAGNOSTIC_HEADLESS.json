@@ -1,0 +1,85 @@
+{
+  "mode": "headless",
+  "port": "COM11",
+  "started": "2026-11-08T20:25:33-05:00",
+  "pid": 8352,
+  "init": true,
+  "ready": true,
+  "frames": [
+    {
+      "seq": 1,
+      "in_waiting_before": 0,
+      "mem_before": {
+        "rss_bytes": 44707840,
+        "peak_working_set_bytes": 44707840,
+        "private_bytes": 569937920,
+        "pagefile_bytes": 569937920,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_before": [
+        208,
+        928
+      ],
+      "status": "FAIL",
+      "error": "Frame JPEG inválido: 34998/34998 bytes, SOI=ffd8 EOI=888f",
+      "meta": {
+        "declared": 34998,
+        "received": 34998,
+        "soi": "ffd8",
+        "eoi": "888f",
+        "jpeg_ok": false
+      },
+      "read_calls": 4,
+      "elapsed_s": 2.95,
+      "in_waiting_after": 32,
+      "mem_after": {
+        "rss_bytes": 44826624,
+        "peak_working_set_bytes": 44826624,
+        "private_bytes": 569937920,
+        "pagefile_bytes": 569937920,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_after": [
+        43241,
+        93140
+      ]
+    }
+  ],
+  "error": null,
+  "system_before": {
+    "memory_load_pct": 86,
+    "total_phys_bytes": 33630437376,
+    "avail_phys_bytes": 4655190016,
+    "avail_pagefile_bytes": 2913943552
+  },
+  "process_before": {
+    "rss_bytes": 44670976,
+    "peak_working_set_bytes": 44670976,
+    "private_bytes": 569937920,
+    "pagefile_bytes": 569937920,
+    "handles": 303,
+    "threads_python": 1
+  },
+  "tracemalloc": {
+    "current": 7896,
+    "peak": 93140
+  },
+  "valid": 0,
+  "process_after": {
+    "rss_bytes": 44826624,
+    "peak_working_set_bytes": 44826624,
+    "private_bytes": 569937920,
+    "pagefile_bytes": 569937920,
+    "handles": 303,
+    "threads_python": 1
+  },
+  "system_after": {
+    "memory_load_pct": 86,
+    "total_phys_bytes": 33630437376,
+    "avail_phys_bytes": 4464304128,
+    "avail_pagefile_bytes": 2597683200
+  },
+  "finished": "2026-11-08T20:25:39-05:00"
+}
