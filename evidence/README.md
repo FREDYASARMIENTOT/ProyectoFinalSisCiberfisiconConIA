@@ -75,6 +75,7 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `facial_dataset/PHASE2_READINESS_2026-11-08.md` | Infraestructura Fase 2, piloto y firmware |
 | `facial_dataset/pilot_distribution.json` | Distribución del piloto (1 imagen) |
 | `firmware/CAMERA_INIT_INTERMITTENT_2026-11-08.md` | Fallo I2C/SCCB intermitente y pasos físicos |
+| `firmware/USB_NOT_ENUMERATED_2026-11-08.md` | Sin COM/FTDI: cable/adaptador/puerto |
 | `firmware/COM11_capture_ctrl_boot_success_2026-11-08.log` | Arranque con READY/PID/frame |
 | `network/WIFI_AUDIT_2026-11-08.md` | Auditoría P3: COM11, red, herramientas y bloqueos |
 | `compilation/COMPILE_CAPTURE_CTRL_IDE_2026-11-08.md` | Compilación IDE y limitación de Upload |
