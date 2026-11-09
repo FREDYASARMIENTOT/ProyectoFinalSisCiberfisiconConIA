@@ -48,6 +48,7 @@
 | R-33 | Timeout/desconexión durante captura serial | 3 | 3 | 9 | `--check`, timeout, `--legacy-reset` como respaldo, detener y conservar | Abierto |
 | R-34 | Dataset desbalanceado o con casi-duplicados | 2 | 3 | 6 | Split por sesión+pose; aHash; 3–5 por pose; revisar distribución | Mitigado |
 | R-35 | **Upload estándar de Arduino IDE escribe bootloader/particiones**, no solo app0 | 4 | 4 | 16 | Compilar/exportar en IDE y escribir solo `0x10000` con operación auxiliar; no pulsar Subir | Mitigado (pendiente autorización) |
+| R-36 | **FTDI no enumerado**: sin COM no hay diagnóstico ni captura | 3 | 4 | 12 | Cable de datos, puerto directo, LED, Administrador de dispositivos; no reinstalar driver a ciegas | Mitigado (COM11 recuperado) |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 

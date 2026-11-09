@@ -28,6 +28,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
 > **Fase 1 del encargo de recuperación (2026-11-08):** ✅ **COMPLETA para VGA**. Respaldo **64/64** (4 MB, SHA-256 `254D91B5…61ADA`); cámara OV3660 inicializa y entrega frames **640×480**; foto del usuario capturada. Limitaciones: UXGA no retested, modelo comercial no confirmado, warning SCCB aislado.
 
+> **P3.1 USB (2026-11-08 19:30):** COM11/FTDI recuperado (`VID_0403/PID_6001`, driver firmado). La lectura serial responde, pero la cámara falla con `0xffffffff`/SCCB. Wi-Fi, captura y LBPH quedan bloqueados hasta estabilizar la cámara.
+
 ---
 
 ## 2. Plan por fases

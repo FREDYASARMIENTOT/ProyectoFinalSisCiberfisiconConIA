@@ -106,6 +106,21 @@
 | P2-13 | Demostración visual | ⏳ NOT TESTED |
 | P2-14 | Trazabilidad y documentación | ⚠️ PARTIAL |
 
+### 1.5 Recuperación USB/FTDI (P3.1)
+
+| ID | Criterio | Estado |
+|---|---|---|
+| USB-01 | Windows detecta FTDI | ✅ PASS |
+| USB-02 | VID/PID real | ✅ PASS (`0403/6001`) |
+| USB-03 | Estado del controlador | ✅ PASS (FTDI 2.12.36.20 firmado) |
+| USB-04 | Virtual COM Port | ✅ PASS (COM11) |
+| USB-05 | Arduino IDE muestra COM | ✅ PASS |
+| USB-06 | Número COM exacto | ✅ PASS (COM11) |
+| USB-07 | Lectura serial controlada | ✅ Comunicación; ❌ cámara |
+| USB-08 | Sin modificar firmware/flash | ✅ PASS |
+| USB-09 | Sin tocar FFC energizada | ✅ PASS |
+| USB-10 | Resultados documentados | ✅ PASS |
+
 ## 2. Procedimientos detallados
 
 ### CA-01 / CA-02 — Reconocimiento USB y puerto COM

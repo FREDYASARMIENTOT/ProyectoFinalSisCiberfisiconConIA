@@ -60,3 +60,6 @@ dist/
 build/
 *.bin
 !evidence/**/*.bin
+
+# Diagnóstico USB local con identificadores de hardware
+evidence/usb_diagnostic/2026*/

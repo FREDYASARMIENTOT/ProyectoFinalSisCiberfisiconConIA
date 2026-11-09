@@ -137,3 +137,18 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | P2-12 | Métricas | ⏳ NOT TESTED |
 | P2-13 | Demo visual | ⏳ NOT TESTED |
 | P2-14 | `PHASE2_READINESS_2026-11-08.md` | ⚠️ PARTIAL |
+
+## 9. USB/FTDI (P3.1)
+
+| ID | Evidencia | Estado |
+|---|---|---|
+| USB-01 | `USB_RECOVERY_2026-11-08.md` | ✅ PASS |
+| USB-02 | VID_0403/PID_6001 | ✅ PASS |
+| USB-03 | Driver FTDI firmado | ✅ PASS |
+| USB-04 | COM11 | ✅ PASS |
+| USB-05 | Arduino IDE COM11 | ✅ PASS |
+| USB-06 | COM11 | ✅ PASS |
+| USB-07 | Lectura serial | ✅ USB; ❌ cámara |
+| USB-08 | Sin flasheo | ✅ PASS |
+| USB-09 | Sin tocar FFC | ✅ PASS |
+| USB-10 | Informe | ✅ PASS |
