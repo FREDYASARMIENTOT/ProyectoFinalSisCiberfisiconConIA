@@ -8,7 +8,8 @@
 | Binario IDE | `esp32cam_capture_recovery.ino.bin` (374 016 bytes) |
 | SHA-256 | `967D2B09337BE1B9F2C60F408016BFF899AB01A351D5D66388E56E849210B3DE` |
 | Offset previsto | `0x10000` (solo app) |
-| Estado | ❌ **No flasheado**; requiere autorización |
+| Estado | ✅ **Cargado y verificado** (2026-11-08 20:00) |
+| Resultado | ⚠️ **Intermitente**: 1.er boot `ESP_OK` + JPEG; 2.º boot falló |
 
 ## 1. Cambio de software
 
@@ -40,24 +41,29 @@ El protocolo `P`/`C`/`S` se conserva.
 | P/C/S | Sí | Sí |
 | Config cámara | VGA/JPEG/PSRAM | Idéntica |
 
-## 3. Escritura propuesta (NO ejecutada)
+## 3. Escritura ejecutada (2026-11-08 20:00)
 
 ```powershell
-.\.venv\Scripts\python.exe -m esptool --chip esp32 --port COM11 `
-  write-flash 0x10000 `
+.\.venv\Scripts\python.exe -m esptool --chip esp32 --port COM11 --baud 115200 `
+  write-flash --flash-mode dio --flash-size 4MB --flash-freq 40m 0x10000 `
   evidence\compilation\esp32cam_capture_recovery_2026-11-08.bin
 ```
 
-- Sin `erase_flash`.
-- Sin bootloader ni tabla de particiones.
+- ✅ Escritura correcta: 374 016 bytes, 215 137 comprimidos.
+- ✅ `Hash of data verified.`
+- Rango borrado/escrito: `0x10000–0x6bfff` (solo región de app).
+- Sin `erase_flash`, sin bootloader ni tabla de particiones.
 - Recuperación: `original_app0_2026-11-07.bin` o el binario `capture_ctrl` (B707) si se necesita volver.
 
-## 4. Prueba prevista
+## 4. Resultado de la prueba
 
-1. Escribir app-only.
-2. Una sola lectura: `esp_camera_init(VGA) -> ESP_OK`, `READY`, PID `0x3660`.
-3. Si funciona, una sola `P` y verificar JPEG 640×480 en memoria.
-4. Si falla, detenerse y conservar el log; no reiniciar repetidamente.
+1. **1.er boot:** `SCCB: power-cycle`, `9 SCL + STOP`, `esp_camera_init -> ESP_OK`, PID `0x3660`, `READY`.
+2. **JPEG:** 16 928 bytes, SOI/EOI válidos, OpenCV 640×480.
+3. **2.º boot controlado:** `CAMARA NO INICIALIZADA`; **no estable**.
+4. La app de captura abrió, recibió 4 previews y falló con `frame no tiene cabecera/fin JPEG válidos`; no se capturaron fotos.
+5. No se hicieron más reinicios.
+
+Detalle: `OV3660_RECOVERY_INTERMITTENT_2026-11-08.md`.
 
 ## 5. Evidencia
 

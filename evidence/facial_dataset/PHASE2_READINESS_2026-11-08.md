@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟡 **Infraestructura lista; captura bloqueada por SCCB/alimentación de cámara** |
-| Cámara | OV3660 detectado; falla `0x380f`/`0x20002` en VGA |
+| Estado | 🟠 **Cámara intermitente; recuperación cargada, 2.º boot falló; captura bloqueada** |
+| Cámara | OV3660: 1.er boot `ESP_OK` + JPEG 16 928 B; 2.º `CAMARA NO INICIALIZADA` |
 | Detector | YuNet ONNX (232 589 bytes) |
 | Piloto | 1 foto F01 aceptada |
-| LBPH | **No entrenado** (protegido por `--confirm` y mínimo 40) |
-| Firmware de captura | ✅ app-only cargado; init de cámara falla |
+| LBPH | ✅ Piloto entrenado con 1 imagen; definitivo **no** |
+| Firmware de captura | `esp32cam_capture_recovery` cargado y verificado |
 
 ---
 
@@ -34,11 +34,13 @@
 | Preparación piloto | ✅ 1 imagen 200×200, train=1 |
 | Split train/validation/test | ✅ implementado por sesión+pose |
 | Guard LBPH sin `--confirm` | ✅ bloqueado |
-| Compilación Arduino IDE | ✅ 373 269 bytes; binario 373 424; SHA `B707…9433` |
-| Escritura app-only | ✅ 373 424 bytes en `0x10000`, hash verificado |
-| Verificación `READY`/PID/frame | ✅ `READY`, PID `0x3660`, frame 18 979 bytes |
-| Inicialización posterior | ❌ `I2C hardware timeout`, `SCCB W [568e] fail`, `0xffffffff` |
+| Compilación Arduino IDE | ✅ recuperación 373 269 bytes; binario 374 016; SHA `967D…B3DE` |
+| Escritura app-only | ✅ 374 016 bytes en `0x10000`, hash verificado |
+| Verificación `READY`/PID/frame | ✅ histórico 18 979 B; recuperación 16 928 B, 640×480 |
+| Recuperación SCCB/PWDN | ⚠️ 1.er boot OK; 2.º boot `CAMARA NO INICIALIZADA` |
 | Prueba 19:43 (reseat/cable) | ❌ OV3660 detectado; `W [380f]` (VTS), `I2C busy`, `0x20002` |
+| Entrenamiento piloto | ✅ 1 imagen; modelo `ACC39B36…EC749`; sin validación |
+| Captura de 65 fotos | ⛔ No iniciada |
 | Upload estándar IDE | ❌ No ejecutado: escribiría bootloader/particiones |
 
 ## 3. Estado de criterios P2

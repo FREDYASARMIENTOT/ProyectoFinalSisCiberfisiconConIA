@@ -161,11 +161,11 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | HW-02 | Medición 5 V | ⏳ PENDING |
 | HW-03 | Medición 3V3 | ⏳ PENDING |
 | HW-04 | Inspección FFC | ⏳ PENDING |
-| HW-05 | `esp_camera_init` | ⏳ PENDING |
-| HW-06 | PID | ⏳ PENDING |
-| HW-07 | Frame | ⏳ PENDING |
-| HW-08 | 640×480 | ⏳ PENDING |
-| HW-09 | SCCB | ⏳ PENDING |
+| HW-05 | `esp_camera_init` | ⚠️ PARTIAL (intermitente) |
+| HW-06 | PID | ✅ PASS (1.er boot) |
+| HW-07 | Frame | ✅ PASS (16 928 B) |
+| HW-08 | 640×480 | ✅ PASS |
+| HW-09 | SCCB | ⚠️ PARTIAL (no estable) |
 | HW-10 | `OV3660_HARDWARE_STABILIZATION_REPORT.md` | ⚠️ PARTIAL |
 
 ## 11. Diagnóstico eléctrico/SCCB OV3660 (P2-HW-DIAG-03)
@@ -190,10 +190,10 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | REC-01 | COM11/UART | ✅ PASS |
 | REC-02 | Diff de configuraciones | ✅ PASS |
 | REC-03 | `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md` | ✅ PASS |
-| REC-04 | `COMPILE_RECOVERY_IDE_2026-11-08.md` | ⚠️ PARTIAL (no cargada) |
-| REC-05 | Init VGA | ⏳ PENDING |
-| REC-06 | JPEG | ⏳ PENDING |
-| REC-07 | Interfaz | ⛔ BLOCKED |
+| REC-04 | `COMPILE_RECOVERY_IDE_2026-11-08.md` | ✅ PASS (cargada) |
+| REC-05 | Init VGA | ⚠️ PARTIAL (intermitente) |
+| REC-06 | JPEG | ✅ PASS (16 928 B) |
+| REC-07 | Interfaz | ⛔ BLOCKED (abrió; preview falló) |
 | TR-01 | Metadata 1 foto | ✅ PASS |
 | TR-02 | YuNet | ✅ PASS |
 | TR-03 | `LBPH_PILOT_REPORT.md` | ✅ PASS |

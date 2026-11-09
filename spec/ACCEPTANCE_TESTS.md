@@ -129,11 +129,11 @@
 | HW-02 | Alimentación 5 V verificada | ⏳ PENDING |
 | HW-03 | Alimentación 3V3 verificada | ⏳ PENDING |
 | HW-04 | FFC inspeccionada/asentada | ⏳ PENDING |
-| HW-05 | Init VGA `ESP_OK` | ⏳ PENDING |
-| HW-06 | PID `0x3660` | ⏳ PENDING |
-| HW-07 | Frame JPEG completo | ⏳ PENDING |
-| HW-08 | 640×480 decodificado | ⏳ PENDING |
-| HW-09 | Sin SCCB/I2C | ⏳ PENDING |
+| HW-05 | Init VGA `ESP_OK` | ⚠️ PARTIAL (1.er boot OK; 2.º falló) |
+| HW-06 | PID `0x3660` | ✅ PASS (1.er boot) |
+| HW-07 | Frame JPEG completo | ✅ PASS (16 928 B) |
+| HW-08 | 640×480 decodificado | ✅ PASS |
+| HW-09 | Sin SCCB/I2C | ⚠️ PARTIAL (no estable) |
 | HW-10 | Evidencia | ⚠️ PARTIAL |
 
 ### 1.7 Diagnóstico eléctrico/SCCB OV3660 (P2-HW-DIAG-03)
@@ -158,10 +158,10 @@
 | REC-01 | COM11/UART operativos | ✅ PASS |
 | REC-02 | Configuración histórica comparada | ✅ PASS |
 | REC-03 | Causa SCCB investigada | ✅ PASS (`0x380f` VTS, bus busy) |
-| REC-04 | Recuperación software intentada con evidencia | ⚠️ PARTIAL (corrección compilada, **no cargada**) |
-| REC-05 | OV3660 inicializa en VGA | ⏳ PENDING |
-| REC-06 | Frame JPEG completo | ⏳ PENDING |
-| REC-07 | Interfaz de captura funcionando | ⛔ BLOCKED |
+| REC-04 | Recuperación software intentada con evidencia | ✅ PASS (cargada; resultado intermitente) |
+| REC-05 | OV3660 inicializa en VGA | ⚠️ PARTIAL (1.er boot OK; 2.º falló) |
+| REC-06 | Frame JPEG completo | ✅ PASS (16 928 B) |
+| REC-07 | Interfaz de captura funcionando | ⛔ BLOCKED (abrió, falló preview) |
 | TR-01 | Dataset existente auditado | ✅ PASS (1 foto) |
 | TR-02 | YuNet validado | ✅ PASS |
 | TR-03 | Entrenamiento piloto ejecutado | ✅ PASS (1 imagen) |

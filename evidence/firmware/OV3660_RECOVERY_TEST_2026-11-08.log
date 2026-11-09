@@ -1,0 +1,26 @@
+RESULT {'ready': True, 'init_ok': True, 'frame_ok': True, 'jpg_size': 16928, 'shape': (640, 480)}
+000
+I (86) boot:  2 app0             OTA app          00 10 00010000 00300000
+I (94) boot:  3 spiffs           Unknown data     01 82 00310000 000f0000
+I (101) boot: End of partition table
+I (106) boot_comm: chip revision: 3, min. application chip revision: 0
+I (113) esp_image: segment 0: paddr=0x00010020 vaddr=0x3f400020 size=0x1313c ( 78140) map
+I (151) esp_image: segment 1: paddr=0x00023164 vaddr=0x3ffbdb60 size=0x0677c ( 26492) load
+I (163) esp_image: segment 2: paddr=0x000298e8 vaddr=0x40080000 size=0x06730 ( 26416) load
+I (174) esp_image: segment 3: paddr=0x00030020 vaddr=0x400d0020 size=0x30500 (197888) map
+I (250) esp_image: segment 4: paddr=0x00060528 vaddr=0x40086730 size=0x0af88 ( 44936) load
+I (270) esp_image: segment 5: paddr=0x0006b4b8 vaddr=0x50000200 size=0x00020 (    32) load
+I (281) boot: Loaded app from partition at offset 0x10000
+I (281) boot: Disabling RNG early entropy source...
+E (753) esp_core_dump�xlash: No core dump partition found!
+E (753) esp_core_dump_flash: No core dump partition found!
+=== ESP32-CAM CAPTURE RECOVERY (VGA) ===
+Chip: ESP32-D0WD-V3 rev 301
+Flash: 4194304 | PSRAM: 1 (4194304)
+SCCB: power-cycle del sensor
+SCCB: recuperacion de bus (9 SCL + STOP)
+esp_camera_init(VGA) -> 0x0 (ESP_OK)
+Sensor: PID=0x3660 VER=0x00
+READY
+FRAME 16928 640x480 fmt=4
+JPEG_BEGIN 16928

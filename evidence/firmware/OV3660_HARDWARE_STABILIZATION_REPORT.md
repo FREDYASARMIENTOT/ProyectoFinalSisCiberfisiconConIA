@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟡 **Auditoría completada; intervención física pendiente** |
-| Git | `017691d` + log de prueba sin commitear |
+| Estado | 🟠 **Recuperación cargada; 1.er boot OK, 2.º falló: no estable** |
+| Git | `7a3aa92` + evidencia de ejecución |
 | USB/FTDI | ✅ COM11, `VID_0403/PID_6001`, driver FTDI firmado, problema 0 |
-| Firmware | `esp32cam_capture_ctrl`, app-only en `0x10000` |
-| Binario | 373 424 bytes, SHA-256 `B707…9433` |
-| Cámara | ❌ Último intento `0x20002` en VTS (`0x380f`) |
-| Acciones de hardware | Reseat FFC/cable reportado por el usuario; **sin mediciones** |
+| Firmware | `esp32cam_capture_recovery`, app-only en `0x10000` |
+| Binario | 374 016 bytes, SHA-256 `967D…B3DE` |
+| Cámara | ⚠️ Intermitente: `ESP_OK` + JPEG 16 928 B; luego `CAMARA NO INICIALIZADA` |
+| Acciones de hardware | Sin cambios; sin mediciones |
 
 ---
 
@@ -73,6 +73,18 @@ CAMARA NO INICIALIZADA
 - Log: `evidence/firmware/OV3660_STABILIZATION_TEST_2026-11-08.log` (SHA-256 `A33BB980…6818`).
 
 Los logs crudos tienen líneas duplicadas por la lectura por bloques; se conservan como evidencia, no se corrigen.
+
+### 1.6 Recuperación SCCB cargada (20:00)
+
+Se cargó `esp32cam_capture_recovery` (374 016 B, SHA `967D…B3DE`) solo en `0x10000`; escritura verificada.
+
+**Primer arranque:** `SCCB: power-cycle`, `9 SCL + STOP`, `esp_camera_init -> ESP_OK`, PID `0x3660`, `READY`, JPEG 16 928 B 640×480 válido.
+
+**Segundo arranque controlado:** `CAMARA NO INICIALIZADA`; sin READY.
+
+La app de captura abrió, recibió 4 frames de preview y falló con `frame no tiene cabecera/fin JPEG válidos`; no se inició la captura. **No se hicieron más reinicios.**
+
+Detalle: `OV3660_RECOVERY_INTERMITTENT_2026-11-08.md`.
 
 ## 2. Hechos vs. hipótesis
 
@@ -143,13 +155,13 @@ Los logs crudos tienen líneas duplicadas por la lectura por bloques; se conserv
 | HW-02 | 5 V verificado | ⏳ PENDIENTE |
 | HW-03 | 3V3 verificado | ⏳ PENDIENTE |
 | HW-04 | FFC inspeccionada/asentada | ⚠️ PARTIAL (reseat reportado; sin foto) |
-| HW-05 | Init VGA ESP_OK | ❌ FAIL (`0x20002`) |
-| HW-06 | PID 0x3660 | ⚠️ PARTIAL (driver OV3660; PID no impreso) |
-| HW-07 | Frame JPEG | ⏳ PENDIENTE |
-| HW-08 | 640×480 decodificado | ⏳ PENDIENTE |
-| HW-09 | Sin SCCB/I2C | ❌ FAIL (`W [380f]`, bus busy) |
+| HW-05 | Init VGA ESP_OK | ⚠️ PARTIAL (1.er boot OK; 2.º falló) |
+| HW-06 | PID 0x3660 | ✅ PASS (1.er boot) |
+| HW-07 | Frame JPEG | ✅ PASS (16 928 B) |
+| HW-08 | 640×480 decodificado | ✅ PASS |
+| HW-09 | Sin SCCB/I2C | ⚠️ PARTIAL (no estable) |
 | HW-10 | Evidencia | ⚠️ PARCIAL (este informe + log) |
 
 ## 5. Próximo paso
 
-No reiniciar ni abrir COM11 todavía. Identificar placa/FTDI/alimentación con fotos y confirmar instrumentos; luego preparar mediciones seguras. Ver `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md`.
+No reiniciar en bucle ni abrir COM11 de nuevo. La recuperación por software **no estabilizó** la cámara. Se requiere evidencia eléctrica/contacto (5 V/3V3, FFC, continuidad) antes de otra prueba; la captura de 65 fotos queda bloqueada. Ver `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md`.

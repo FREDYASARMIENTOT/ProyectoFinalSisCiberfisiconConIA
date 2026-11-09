@@ -87,6 +87,8 @@ Solo agrega un `loop()` que espera `P`/`C` y reutiliza la captura ya validada. N
 
 > **19:58:** recuperación SCCB+PWDN compilada (`967D…B3DE`), pendiente de autorización app-only. Entrenamiento piloto LBPH ejecutado con **1 imagen** (`ACC39B36…EC749`); sin validación independiente. La captura de 65 fotos sigue bloqueada.
 
+> **20:00:** recuperación cargada y verificada. **1.er boot:** `ESP_OK`, PID `0x3660`, JPEG 16 928 B 640×480. **2.º boot:** `CAMARA NO INICIALIZADA`. La UI abrió, pero falló el preview. No se capturaron fotos; no se declara estable.
+
 ## 3. Poses guiadas
 
 | Código | Posición | Expresión | Luz |

@@ -82,7 +82,9 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `facial_dataset/LBPH_PILOT_REPORT.md` | Entrenamiento piloto LBPH con 1 imagen; sin validación |
 | `facial_dataset/lbph_pilot_report.json` | Parámetros, hash y limitaciones del piloto |
 | `compilation/COMPILE_RECOVERY_IDE_2026-11-08.md` | Compilación IDE de recuperación SCCB/PWDN |
-| `compilation/esp32cam_capture_recovery_2026-11-08.bin` | Binario app-only de recuperación (no flasheado) |
+| `compilation/esp32cam_capture_recovery_2026-11-08.bin` | Binario app-only cargado y verificado |
+| `firmware/OV3660_RECOVERY_TEST_2026-11-08.log` | 1.er boot: `ESP_OK`, PID, JPEG 16 928 B |
+| `firmware/OV3660_RECOVERY_INTERMITTENT_2026-11-08.md` | Recuperación intermitente; 2.º boot falló |
 | `firmware/OV3660_STABILIZATION_TEST_2026-11-08.log` | Prueba única: `0x20002` en VTS |
 | `firmware/COM11_capture_ctrl_boot_success_2026-11-08.log` | Arranque con READY/PID/frame |
 | `network/WIFI_AUDIT_2026-11-08.md` | Auditoría P3: COM11, red, herramientas y bloqueos |
