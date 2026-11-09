@@ -78,6 +78,8 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `firmware/USB_NOT_ENUMERATED_2026-11-08.md` | Sin COM/FTDI: cable/adaptador/puerto |
 | `environment/USB_RECOVERY_2026-11-08.md` | USB/FTDI recuperado (COM11); cámara aún falla |
 | `firmware/OV3660_HARDWARE_STABILIZATION_REPORT.md` | Auditoría y procedimiento de estabilización OV3660 |
+| `firmware/OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md` | Análisis `0x380f`/VTS, configuración y plan eléctrico |
+| `firmware/OV3660_STABILIZATION_TEST_2026-11-08.log` | Prueba única: `0x20002` en VTS |
 | `firmware/COM11_capture_ctrl_boot_success_2026-11-08.log` | Arranque con READY/PID/frame |
 | `network/WIFI_AUDIT_2026-11-08.md` | Auditoría P3: COM11, red, herramientas y bloqueos |
 | `compilation/COMPILE_CAPTURE_CTRL_IDE_2026-11-08.md` | Compilación IDE y limitación de Upload |

@@ -3,12 +3,12 @@
 | Campo | Valor |
 |---|---|
 | Estado | 🟡 **Auditoría completada; intervención física pendiente** |
-| Git | `eee9882`, árbol limpio |
+| Git | `017691d` + log de prueba sin commitear |
 | USB/FTDI | ✅ COM11, `VID_0403/PID_6001`, driver FTDI firmado, problema 0 |
 | Firmware | `esp32cam_capture_ctrl`, app-only en `0x10000` |
 | Binario | 373 424 bytes, SHA-256 `B707…9433` |
-| Cámara | ❌ SCCB/I²C intermitente; último intento `0xffffffff` |
-| Acciones de hardware | **Ninguna todavía** |
+| Cámara | ❌ Último intento `0x20002` en VTS (`0x380f`) |
+| Acciones de hardware | Reseat FFC/cable reportado por el usuario; **sin mediciones** |
 
 ---
 
@@ -56,6 +56,21 @@ CAMARA NO INICIALIZADA
 ```
 
 **Último intento:** `sccb-ng: W [583a]=15 fail`, `esp_camera_init -> 0xffffffff`.
+
+### 1.5 Prueba única tras reseat/cable (19:43)
+
+```
+I2C bus is still busy but software timeout detected
+sccb-ng: W [380f]=0f fail
+ov3660: Setting framesize to: 640x480 failed
+esp_camera_init(VGA) -> 0x20002
+CAMARA NO INICIALIZADA
+```
+
+- El driver **sí reconoce OV3660** y llega a `set_framesize`.
+- Falla el byte bajo de `Y_TOTAL_SIZE` (`0x380f`, VTS).
+- No se envió `P`; no hay frame nuevo.
+- Log: `evidence/firmware/OV3660_STABILIZATION_TEST_2026-11-08.log` (SHA-256 `A33BB980…6818`).
 
 Los logs crudos tienen líneas duplicadas por la lectura por bloques; se conservan como evidencia, no se corrigen.
 
@@ -127,14 +142,14 @@ Los logs crudos tienen líneas duplicadas por la lectura por bloques; se conserv
 | HW-01 | FTDI COM11 | ✅ PASS |
 | HW-02 | 5 V verificado | ⏳ PENDIENTE |
 | HW-03 | 3V3 verificado | ⏳ PENDIENTE |
-| HW-04 | FFC inspeccionada/asentada | ⏳ PENDIENTE |
-| HW-05 | Init VGA ESP_OK | ⏳ PENDIENTE |
-| HW-06 | PID 0x3660 | ⏳ PENDIENTE |
+| HW-04 | FFC inspeccionada/asentada | ⚠️ PARTIAL (reseat reportado; sin foto) |
+| HW-05 | Init VGA ESP_OK | ❌ FAIL (`0x20002`) |
+| HW-06 | PID 0x3660 | ⚠️ PARTIAL (driver OV3660; PID no impreso) |
 | HW-07 | Frame JPEG | ⏳ PENDIENTE |
 | HW-08 | 640×480 decodificado | ⏳ PENDIENTE |
-| HW-09 | Sin SCCB/I2C | ⏳ PENDIENTE |
-| HW-10 | Evidencia | ⚠️ PARCIAL (este informe) |
+| HW-09 | Sin SCCB/I2C | ❌ FAIL (`W [380f]`, bus busy) |
+| HW-10 | Evidencia | ⚠️ PARCIAL (este informe + log) |
 
 ## 5. Próximo paso
 
-Realizar **solo** B1–B5 con la placa apagada y escribir `listo`. No abrir COM11 ni reiniciar antes de esa confirmación.
+No reiniciar ni abrir COM11 todavía. Identificar placa/FTDI/alimentación con fotos y confirmar instrumentos; luego preparar mediciones seguras. Ver `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md`.

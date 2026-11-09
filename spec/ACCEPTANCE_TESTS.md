@@ -136,6 +136,21 @@
 | HW-09 | Sin SCCB/I2C | ⏳ PENDING |
 | HW-10 | Evidencia | ⚠️ PARTIAL |
 
+### 1.7 Diagnóstico eléctrico/SCCB OV3660 (P2-HW-DIAG-03)
+
+| ID | Criterio | Estado |
+|---|---|---|
+| EDIAG-01 | Modelo de placa identificado | ⛔ PENDING |
+| EDIAG-02 | FTDI identificado | ⚠️ PARTIAL |
+| EDIAG-03 | Esquema de alimentación | ⛔ PENDING |
+| EDIAG-04 | Puntos seguros de medición | ⛔ PENDING |
+| EDIAG-05 | 5 V medido | ⛔ NOT TESTED |
+| EDIAG-06 | 3V3 medido | ⛔ NOT TESTED |
+| EDIAG-07 | SCCB comparado con referencia | ✅ PASS (config idéntica) |
+| EDIAG-08 | Causa probable | ⛔ PENDING |
+| EDIAG-09 | Prueba correctiva autorizada | ⛔ PENDING |
+| EDIAG-10 | Init VGA comprobada | ❌ FAIL (`0x20002`) |
+
 ## 2. Procedimientos detallados
 
 ### CA-01 / CA-02 — Reconocimiento USB y puerto COM

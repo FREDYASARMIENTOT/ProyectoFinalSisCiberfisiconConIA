@@ -32,6 +32,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
 > **P2-HARDWARE (2026-11-08 19:38):** auditoría de solo lectura completada; la causa sigue sin determinarse. Se espera reseat FFC/verificación de alimentación y una sola lectura. No se flashea ni se captura.
 
+> **P2-HW-DIAG-03 (2026-11-08 19:48):** prueba única: el driver detecta OV3660 pero falla `Y_TOTAL_SIZE_L` (`0x380f`) con `I2C bus busy`; `esp_camera_init -> 0x20002`. Configuración idéntica a la funcional. Faltan fotos de placa/FTDI, esquema de alimentación e instrumentos para medir 5 V/3V3.
+
 ---
 
 ## 2. Plan por fases

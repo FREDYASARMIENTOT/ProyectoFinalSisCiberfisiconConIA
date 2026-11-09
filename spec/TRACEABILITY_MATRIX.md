@@ -167,3 +167,18 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | HW-08 | 640×480 | ⏳ PENDING |
 | HW-09 | SCCB | ⏳ PENDING |
 | HW-10 | `OV3660_HARDWARE_STABILIZATION_REPORT.md` | ⚠️ PARTIAL |
+
+## 11. Diagnóstico eléctrico/SCCB OV3660 (P2-HW-DIAG-03)
+
+| ID | Evidencia | Estado |
+|---|---|---|
+| EDIAG-01 | `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md` | ⛔ PENDING |
+| EDIAG-02 | FT232R; modelo físico | ⚠️ PARTIAL |
+| EDIAG-03 | Esquema de alimentación | ⛔ PENDING |
+| EDIAG-04 | Puntos de medición | ⛔ PENDING |
+| EDIAG-05 | 5 V | ⛔ NOT TESTED |
+| EDIAG-06 | 3V3 | ⛔ NOT TESTED |
+| EDIAG-07 | Config idéntica | ✅ PASS |
+| EDIAG-08 | Causa | ⛔ PENDING |
+| EDIAG-09 | Prueba correctiva | ⛔ PENDING |
+| EDIAG-10 | Init VGA | ❌ FAIL |

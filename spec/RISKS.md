@@ -49,7 +49,7 @@
 | R-34 | Dataset desbalanceado o con casi-duplicados | 2 | 3 | 6 | Split por sesión+pose; aHash; 3–5 por pose; revisar distribución | Mitigado |
 | R-35 | **Upload estándar de Arduino IDE escribe bootloader/particiones**, no solo app0 | 4 | 4 | 16 | Compilar/exportar en IDE y escribir solo `0x10000` con operación auxiliar; no pulsar Subir | Mitigado (pendiente autorización) |
 | R-36 | **FTDI no enumerado**: sin COM no hay diagnóstico ni captura | 3 | 4 | 12 | Cable de datos, puerto directo, LED, Administrador de dispositivos; no reinstalar driver a ciegas | Mitigado (COM11 recuperado) |
-| R-37 | **OV3660 falla intermitentemente en SCCB/I2C** aun con USB estable | 4 | 4 | 16 | Reseatar FFC con placa apagada, verificar 5 V/3V3 y cable; una sola lectura; no cambiar pinout | Abierto |
+| R-37 | **OV3660 falla intermitentemente en SCCB/I2C** aun con USB estable | 4 | 4 | 16 | Reseatar FFC con placa apagada, verificar 5 V/3V3 y cable; una sola lectura; no cambiar pinout | **Abierto**: detecta OV3660 pero falla VTS `0x380f`; sin mediciones |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 

@@ -83,6 +83,8 @@ Solo agrega un `loop()` que espera `P`/`C` y reutiliza la captura ya validada. N
 4. No hacer reinicios repetidos; avisar para **una sola** verificación.
 5. No borrar flash ni tocar bootloader/particiones.
 
+> **Prueba única 19:43:** el driver reconoce OV3660, pero falla el byte bajo de VTS (`0x380f`) con `I2C bus busy`; `esp_camera_init -> 0x20002`. No hay frame. Se requiere diagnóstico eléctrico/SCCB antes de capturar. Ver `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md`.
+
 ## 3. Poses guiadas
 
 | Código | Posición | Expresión | Luz |

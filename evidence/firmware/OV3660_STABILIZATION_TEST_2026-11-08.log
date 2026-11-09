@@ -1,0 +1,95 @@
+RESULT {'ready': False, 'init_ok': False, 'frame': None, 'jpg_size': None, 'shape': None}
+oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002oot:  1 otadata          OTA data         01 00 0000e000 00002000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      000
+I (86) boot:  2 app0             OTA app      dr=0x000298a8 vaddr=0x40080000 size=0x06770 ( 26480) loaddr=0x000298a8 vaddr=0x40080000 size=0x06770 ( 26480) loaddr=0x000298a8 vaddr=0x40080000 size=0x06770 ( 26480) loaddr=0x000298a8 vaddr=0x40080000 size=0x06770 ( 26480) load
+I (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0xI (174) esp_image: segment 3: paddr=0x00030020 vaddr=0x400d0020 size=0x302e8 (197352) map
+I (250) esp_image: segment 4: paddr=0x00060310 vaddr=0x40086770 size=0x0af48 ( 44872) load
+I (270) esp_image: segment 5: paddr=0x0006b260 vaddr=0x50000200 size=0x00020 (    32) load
+I (280) boot: Loaded app from partition at offset 0x10000
+I (280) boot: Disabling RNG early entropy source...
+E (753) esp_core_dump�fX+͡: No core dump partition found!
+E (753) esp_core_dump_flash: No core dump partition found!
+=== ESP32-CAM CAPTURE CTRL (VGA) ===
+Chip: ESP32-D0WD-V3 rev 301
+Flash: 4194304 | PSRAM: 1 (4194304)
+E (2576) i2c.master: I2C bus is still busy but software timeout detected
+E (2576) sccb-ng: W [380f]=0f fail
+E (2576) ov3660: Setting framesize to: 640x480 failed
+E (2579) camera: Failed to set frame size
+esp_camera_init(VGA) -> 0x20002 (ERROR)
+CAMARA NO INICIALIZADA

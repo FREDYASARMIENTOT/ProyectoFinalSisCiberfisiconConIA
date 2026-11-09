@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟡 **Infraestructura lista; captura bloqueada por inicialización intermitente de cámara** |
-| Cámara | OV3660 VGA 640×480, COM11 |
+| Estado | 🟡 **Infraestructura lista; captura bloqueada por SCCB/alimentación de cámara** |
+| Cámara | OV3660 detectado; falla `0x380f`/`0x20002` en VGA |
 | Detector | YuNet ONNX (232 589 bytes) |
 | Piloto | 1 foto F01 aceptada |
 | LBPH | **No entrenado** (protegido por `--confirm` y mínimo 40) |
-| Firmware de captura | ✅ Compilado en Arduino IDE; ⛔ **no cargado** (Upload IDE tocaría bootloader/particiones) |
+| Firmware de captura | ✅ app-only cargado; init de cámara falla |
 
 ---
 
@@ -38,6 +38,7 @@
 | Escritura app-only | ✅ 373 424 bytes en `0x10000`, hash verificado |
 | Verificación `READY`/PID/frame | ✅ `READY`, PID `0x3660`, frame 18 979 bytes |
 | Inicialización posterior | ❌ `I2C hardware timeout`, `SCCB W [568e] fail`, `0xffffffff` |
+| Prueba 19:43 (reseat/cable) | ❌ OV3660 detectado; `W [380f]` (VTS), `I2C busy`, `0x20002` |
 | Upload estándar IDE | ❌ No ejecutado: escribiría bootloader/particiones |
 
 ## 3. Estado de criterios P2
