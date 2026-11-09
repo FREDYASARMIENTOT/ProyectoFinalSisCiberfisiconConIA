@@ -121,6 +121,21 @@
 | USB-09 | Sin tocar FFC energizada | ✅ PASS |
 | USB-10 | Resultados documentados | ✅ PASS |
 
+### 1.6 Estabilización OV3660 (P2-HARDWARE)
+
+| ID | Criterio | Estado |
+|---|---|---|
+| HW-01 | FTDI COM11 | ✅ PASS |
+| HW-02 | Alimentación 5 V verificada | ⏳ PENDING |
+| HW-03 | Alimentación 3V3 verificada | ⏳ PENDING |
+| HW-04 | FFC inspeccionada/asentada | ⏳ PENDING |
+| HW-05 | Init VGA `ESP_OK` | ⏳ PENDING |
+| HW-06 | PID `0x3660` | ⏳ PENDING |
+| HW-07 | Frame JPEG completo | ⏳ PENDING |
+| HW-08 | 640×480 decodificado | ⏳ PENDING |
+| HW-09 | Sin SCCB/I2C | ⏳ PENDING |
+| HW-10 | Evidencia | ⚠️ PARTIAL |
+
 ## 2. Procedimientos detallados
 
 ### CA-01 / CA-02 — Reconocimiento USB y puerto COM

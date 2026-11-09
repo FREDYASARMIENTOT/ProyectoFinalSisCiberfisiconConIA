@@ -30,6 +30,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
 > **P3.1 USB (2026-11-08 19:30):** COM11/FTDI recuperado (`VID_0403/PID_6001`, driver firmado). La lectura serial responde, pero la cámara falla con `0xffffffff`/SCCB. Wi-Fi, captura y LBPH quedan bloqueados hasta estabilizar la cámara.
 
+> **P2-HARDWARE (2026-11-08 19:38):** auditoría de solo lectura completada; la causa sigue sin determinarse. Se espera reseat FFC/verificación de alimentación y una sola lectura. No se flashea ni se captura.
+
 ---
 
 ## 2. Plan por fases

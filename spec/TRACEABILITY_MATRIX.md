@@ -152,3 +152,18 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | USB-08 | Sin flasheo | ✅ PASS |
 | USB-09 | Sin tocar FFC | ✅ PASS |
 | USB-10 | Informe | ✅ PASS |
+
+## 10. Estabilización OV3660 (P2-HARDWARE)
+
+| ID | Evidencia | Estado |
+|---|---|---|
+| HW-01 | `USB_RECOVERY_2026-11-08.md` | ✅ PASS |
+| HW-02 | Medición 5 V | ⏳ PENDING |
+| HW-03 | Medición 3V3 | ⏳ PENDING |
+| HW-04 | Inspección FFC | ⏳ PENDING |
+| HW-05 | `esp_camera_init` | ⏳ PENDING |
+| HW-06 | PID | ⏳ PENDING |
+| HW-07 | Frame | ⏳ PENDING |
+| HW-08 | 640×480 | ⏳ PENDING |
+| HW-09 | SCCB | ⏳ PENDING |
+| HW-10 | `OV3660_HARDWARE_STABILIZATION_REPORT.md` | ⚠️ PARTIAL |
