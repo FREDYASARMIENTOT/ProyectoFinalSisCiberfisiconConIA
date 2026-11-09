@@ -372,24 +372,24 @@ def draw_overlay(
     quality: QualityResult,
     accepted_count: int,
     target: int,
-    paused: bool = False,
+    phase: str = "CAPTURA",
+    hint: str = "Pulsa C para capturar",
 ) -> np.ndarray:
     out = frame.copy()
     band = out.copy()
-    cv2.rectangle(band, (0, 0), (out.shape[1], 174), (0, 0, 0), -1)
-    cv2.addWeighted(band, 0.55, out, 0.45, 0, out)
+    cv2.rectangle(band, (0, 0), (out.shape[1], 176), (0, 0, 0), -1)
+    cv2.addWeighted(band, 0.60, out, 0.40, 0, out)
     if quality.face_detected and quality.box:
         b = quality.box
         color = (0, 200, 0) if quality.accepted else (0, 140, 255)
         cv2.rectangle(out, (b["x"], b["y"]), (b["x"] + b["w"], b["y"] + b["h"]), color, 2)
     lines = [
-        f"{pose['code']}  {pose['description']}",
+        f"{pose['code']} | {pose['description']}",
+        f"{phase}: {hint}",
         pose["instruction"],
-        f"Aceptadas: {accepted_count}/{target} | c=capturar  p=pausa  v=revisar",
-        "n=siguiente  r=repetir pose  s=saltar  f=finalizar  q=salir",
+        f"Aceptadas {accepted_count}/{target} | ENTER=empezar  C=capturar",
+        "N=siguiente  R=repetir pose  S=saltar  V=revisar  F=finalizar  Q=salir",
     ]
-    if paused:
-        lines.append("PAUSA: pulsa p para continuar")
     if quality.face_detected:
         lines.append(
             f"Calidad {quality.face_quality:.0f}/100 | brillo {quality.brightness:.0f} | nitidez {quality.sharpness:.0f}"
@@ -397,14 +397,14 @@ def draw_overlay(
         lines.append(quality_message(quality))
     else:
         lines.append(quality_message(quality))
-    y = 24
+    y = 22
     for i, text in enumerate(lines):
         text = _ascii(text)
-        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.52 if i < 2 else 0.44,
+        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.46 if i < 2 else 0.40,
                     (0, 0, 0), 2, cv2.LINE_AA)
-        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.52 if i < 2 else 0.44,
+        cv2.putText(out, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.46 if i < 2 else 0.40,
                     (255, 255, 255), 1, cv2.LINE_AA)
-        y += 26
+        y += 24
     return out
 
 
@@ -502,6 +502,47 @@ def run_session(args: argparse.Namespace) -> int:
                 continue
 
             quit_requested = False
+            skip_pose = False
+            print("\n  PREPARACION: acomodate y pulsa ENTER cuando estes listo.")
+            while not quit_requested:
+                frame_bytes = cam.frame("P", legacy_reset=args.legacy_reset)
+                image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
+                if image is None:
+                    raise CameraError("JPEG no decodificable")
+                quality = detector.evaluate(
+                    image,
+                    min_face_width=args.min_face_width,
+                    min_brightness=args.min_brightness,
+                    max_brightness=args.max_brightness,
+                    min_sharpness=args.min_sharpness,
+                    duplicate_distance=args.duplicate_distance,
+                    recent_hashes=tuple(session.recent_hashes),
+                )
+                view = draw_overlay(image, pose, quality, accepted, target,
+                                    phase="PREPARACION", hint="Pulsa ENTER cuando estes listo")
+                cv2.imshow(window_name, view)
+                key = cv2.waitKey(30) & 0xFF
+                if key in (ord("q"), ord("f")):
+                    quit_requested = True
+                    break
+                if key == ord("v"):
+                    review_images(session.saved_paths)
+                    continue
+                if key in (ord("n"), ord("s")):
+                    skip_pose = True
+                    break
+                if key in (13, 32):
+                    print("  Listo. Captura con C; N para terminar esta pose.")
+                    break
+                if key == ord("c"):
+                    print("  Primero pulsa ENTER para empezar la pose.")
+            if quit_requested:
+                print("Sesion interrumpida por el usuario.")
+                break
+            if skip_pose:
+                print(f"  {pose['code']} saltada.")
+                continue
+
             paused = False
             while accepted < target and not quit_requested:
                 frame_bytes = cam.frame("P", legacy_reset=args.legacy_reset)
@@ -517,7 +558,9 @@ def run_session(args: argparse.Namespace) -> int:
                     duplicate_distance=args.duplicate_distance,
                     recent_hashes=tuple(session.recent_hashes),
                 )
-                view = draw_overlay(image, pose, quality, accepted, target, paused)
+                phase = "PAUSA" if paused else "CAPTURA"
+                hint = "Pulsa P para continuar" if paused else "Pulsa C para capturar"
+                view = draw_overlay(image, pose, quality, accepted, target, phase=phase, hint=hint)
                 cv2.imshow(window_name, view)
                 key = cv2.waitKey(30) & 0xFF
                 if key == ord("q"):
@@ -562,7 +605,25 @@ def run_session(args: argparse.Namespace) -> int:
                         per_pose[pose["code"]]["rejected"] += 1
                         print(f"  [{seq}] RECHAZADA: {cap.quality.rejection_reason} {cap.row['filename']}")
             if quit_requested:
-                print("Sesión interrumpida por el usuario.")
+                print("Sesion interrumpida por el usuario.")
+                break
+
+            # Pausa de fin de pose: no avanza hasta que el usuario lo autorice.
+            while not quit_requested:
+                view = draw_overlay(image, pose, quality, accepted, target,
+                                    phase="POSE COMPLETADA", hint="Pulsa ENTER para continuar")
+                cv2.imshow(window_name, view)
+                key = cv2.waitKey(30) & 0xFF
+                if key in (13, 32, ord("n")):
+                    break
+                if key == ord("v"):
+                    review_images(session.saved_paths)
+                    continue
+                if key in (ord("q"), ord("f")):
+                    quit_requested = True
+                    break
+            if quit_requested:
+                print("Sesion interrumpida por el usuario.")
                 break
     finally:
         cam.close()

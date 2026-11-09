@@ -145,7 +145,9 @@ El JPEG original **nunca se altera**. Los aceptados van a `originales/`; los rec
 .\.venv\Scripts\python.exe src\entrenar_lbph.py --confirm
 ```
 
-Teclas en la ventana: `c` capturar, `p` pausa/reanudar, `v` revisar, `n` siguiente pose, `r` repetir pose, `s` saltar, `f` finalizar, `q` salir.
+Cada pose se detiene en **PREPARACION**: acomoda rostro/luz y pulsa **Enter**; luego captura con **C**. Al terminar, la app se detiene en **POSE COMPLETADA** y no avanza hasta que pulses **Enter**. Esto permite revisar la instrucción y controlar el ritmo.
+
+Teclas en la ventana: `Enter` empezar/continuar, `c` capturar, `p` pausa/reanudar, `v` revisar, `n` terminar/siguiente, `r` repetir pose, `s` saltar, `f` finalizar, `q` salir.
 
 ## 6. Privacidad
 
