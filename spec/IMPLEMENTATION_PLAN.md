@@ -34,6 +34,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
 > **P2-HW-DIAG-03 (2026-11-08 19:48):** prueba única: el driver detecta OV3660 pero falla `Y_TOTAL_SIZE_L` (`0x380f`) con `I2C bus busy`; `esp_camera_init -> 0x20002`. Configuración idéntica a la funcional. Faltan fotos de placa/FTDI, esquema de alimentación e instrumentos para medir 5 V/3V3.
 
+> **P2-RECOVERY-TRAIN (2026-11-08 19:58):** recuperación SCCB+PWDN compilada en IDE (`967D…B3DE`), **no cargada**. Entrenamiento piloto LBPH ejecutado con 1 imagen (`ACC39B36…EC749`), sin validación independiente. La captura definitiva queda bloqueada hasta probar la recuperación.
+
 ---
 
 ## 2. Plan por fases

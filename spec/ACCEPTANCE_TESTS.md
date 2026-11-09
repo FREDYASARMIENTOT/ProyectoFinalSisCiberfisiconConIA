@@ -151,6 +151,28 @@
 | EDIAG-09 | Prueba correctiva autorizada | ⛔ PENDING |
 | EDIAG-10 | Init VGA comprobada | ❌ FAIL (`0x20002`) |
 
+### 1.8 Recuperación, captura y entrenamiento (P2-RECOVERY-TRAIN)
+
+| ID | Criterio | Estado |
+|---|---|---|
+| REC-01 | COM11/UART operativos | ✅ PASS |
+| REC-02 | Configuración histórica comparada | ✅ PASS |
+| REC-03 | Causa SCCB investigada | ✅ PASS (`0x380f` VTS, bus busy) |
+| REC-04 | Recuperación software intentada con evidencia | ⚠️ PARTIAL (corrección compilada, **no cargada**) |
+| REC-05 | OV3660 inicializa en VGA | ⏳ PENDING |
+| REC-06 | Frame JPEG completo | ⏳ PENDING |
+| REC-07 | Interfaz de captura funcionando | ⛔ BLOCKED |
+| TR-01 | Dataset existente auditado | ✅ PASS (1 foto) |
+| TR-02 | YuNet validado | ✅ PASS |
+| TR-03 | Entrenamiento piloto ejecutado | ✅ PASS (1 imagen) |
+| TR-04 | Modelo piloto preservado | ✅ PASS (ignorado por Git) |
+| TR-05 | Captura guiada iniciada | ⛔ BLOCKED |
+| TR-06 | 65 fotografías aceptadas | ⛔ BLOCKED |
+| TR-07 | Dataset train/validation/test | ⚠️ PARTIAL (solo train=1) |
+| TR-08 | LBPH definitivo | ⛔ BLOCKED |
+| TR-09 | Inferencia independiente | ⛔ BLOCKED |
+| TR-10 | Informes y hashes | ⚠️ PARTIAL |
+
 ## 2. Procedimientos detallados
 
 ### CA-01 / CA-02 — Reconocimiento USB y puerto COM

@@ -182,3 +182,25 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | EDIAG-08 | Causa | ⛔ PENDING |
 | EDIAG-09 | Prueba correctiva | ⛔ PENDING |
 | EDIAG-10 | Init VGA | ❌ FAIL |
+
+## 12. Recuperación y entrenamiento (P2-RECOVERY-TRAIN)
+
+| ID | Evidencia | Estado |
+|---|---|---|
+| REC-01 | COM11/UART | ✅ PASS |
+| REC-02 | Diff de configuraciones | ✅ PASS |
+| REC-03 | `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md` | ✅ PASS |
+| REC-04 | `COMPILE_RECOVERY_IDE_2026-11-08.md` | ⚠️ PARTIAL (no cargada) |
+| REC-05 | Init VGA | ⏳ PENDING |
+| REC-06 | JPEG | ⏳ PENDING |
+| REC-07 | Interfaz | ⛔ BLOCKED |
+| TR-01 | Metadata 1 foto | ✅ PASS |
+| TR-02 | YuNet | ✅ PASS |
+| TR-03 | `LBPH_PILOT_REPORT.md` | ✅ PASS |
+| TR-04 | Modelo piloto | ✅ PASS |
+| TR-05 | Captura 13 poses | ⛔ BLOCKED |
+| TR-06 | 65 fotos | ⛔ BLOCKED |
+| TR-07 | Split | ⚠️ PARTIAL |
+| TR-08 | LBPH final | ⛔ BLOCKED |
+| TR-09 | Inferencia | ⛔ BLOCKED |
+| TR-10 | Informes/hashes | ⚠️ PARTIAL |

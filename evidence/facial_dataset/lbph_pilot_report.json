@@ -1,0 +1,34 @@
+{
+  "mode": "pilot",
+  "pilot": true,
+  "train_samples": 1,
+  "validation_samples": 0,
+  "test_samples": 0,
+  "labels": [
+    1
+  ],
+  "params": {
+    "radius": 1,
+    "neighbors": 8,
+    "grid_x": 8,
+    "grid_y": 8,
+    "threshold": null
+  },
+  "accuracy_validation": null,
+  "mean_confidence": null,
+  "confusions": {},
+  "errors": [],
+  "accuracy_test": null,
+  "mean_confidence_test": null,
+  "confusions_test": {},
+  "errors_test": [],
+  "self_prediction": {
+    "label": 1,
+    "confidence": 0.0,
+    "note": "predicción sobre la misma imagen de entrenamiento; NO es validación"
+  },
+  "evaluation": "NO_INDEPENDENT_DATA",
+  "model_path": "modelos\\lbph\\piloto\\modelo_lbph_piloto_20261108_195508.yml",
+  "model_sha256": "ACC39B36BC244DEABD6DE77BECCC6A06D8D20A4DEAA73DBC61D825C159FEC749",
+  "manifest": "Fotografias\\dataset\\dataset_manifest.csv"
+}

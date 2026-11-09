@@ -34,6 +34,8 @@ Fotografias/**
 !Fotografias/README.md
 modelos/lbph/*.yml
 modelos/lbph/*.yaml
+modelos/lbph/**/*.yml
+modelos/lbph/**/*.yaml
 
 # Herramientas portátiles (binarios descargados)
 tools/arduino-cli/
