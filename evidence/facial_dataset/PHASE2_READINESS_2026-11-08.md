@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟠 **Cámara intermitente; recuperación cargada, 2.º boot falló; captura bloqueada** |
-| Cámara | OV3660: 1.er boot `ESP_OK` + JPEG 16 928 B; 2.º `CAMARA NO INICIALIZADA` |
+| Estado | 🟠 **UI abrió; frames corruptos bajo preview; 0/65 nuevas** |
+| Cámara | 10/10 frames sin UI; bajo UI aparecieron frames 38–59 KB sin EOI |
 | Detector | YuNet ONNX (232 589 bytes) |
 | Piloto | 1 foto F01 aceptada |
 | LBPH | ✅ Piloto entrenado con 1 imagen; definitivo **no** |
@@ -40,7 +40,9 @@
 | Recuperación SCCB/PWDN | ⚠️ 1.er boot OK; 2.º boot `CAMARA NO INICIALIZADA` |
 | Prueba 19:43 (reseat/cable) | ❌ OV3660 detectado; `W [380f]` (VTS), `I2C busy`, `0x20002` |
 | Entrenamiento piloto | ✅ 1 imagen; modelo `ACC39B36…EC749`; sin validación |
-| Captura de 65 fotos | ⛔ No iniciada |
+| Concurrencia COM11 | ✅ mutex de instancia única + log PID/estado |
+| Validación 10 frames | ✅ 10/10, 640×480; aviso OpenCV no bloqueante |
+| Captura de 65 fotos | ⛔ 0/65; UI cerró por frames corruptos |
 | Upload estándar IDE | ❌ No ejecutado: escribiría bootloader/particiones |
 
 ## 3. Estado de criterios P2

@@ -85,6 +85,8 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `compilation/esp32cam_capture_recovery_2026-11-08.bin` | Binario app-only cargado y verificado |
 | `firmware/OV3660_RECOVERY_TEST_2026-11-08.log` | 1.er boot: `ESP_OK`, PID, JPEG 16 928 B |
 | `firmware/OV3660_RECOVERY_INTERMITTENT_2026-11-08.md` | Recuperación intermitente; 2.º boot falló |
+| `firmware/OV3660_10FRAME_VALIDATION_2026-11-08.json` | 10/10 frames, 640×480, mutex |
+| `facial_dataset/CAPTURE_RECOVERY_10FRAME_2026-11-08.md` | Concurrencia, parser, 10 frames y decisión NO COMPRAR |
 | `firmware/OV3660_STABILIZATION_TEST_2026-11-08.log` | Prueba única: `0x20002` en VTS |
 | `firmware/COM11_capture_ctrl_boot_success_2026-11-08.log` | Arranque con READY/PID/frame |
 | `network/WIFI_AUDIT_2026-11-08.md` | Auditoría P3: COM11, red, herramientas y bloqueos |

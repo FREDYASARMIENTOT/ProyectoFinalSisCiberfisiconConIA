@@ -159,15 +159,15 @@
 | REC-02 | Configuración histórica comparada | ✅ PASS |
 | REC-03 | Causa SCCB investigada | ✅ PASS (`0x380f` VTS, bus busy) |
 | REC-04 | Recuperación software intentada con evidencia | ✅ PASS (cargada; resultado intermitente) |
-| REC-05 | OV3660 inicializa en VGA | ⚠️ PARTIAL (1.er boot OK; 2.º falló) |
-| REC-06 | Frame JPEG completo | ✅ PASS (16 928 B) |
-| REC-07 | Interfaz de captura funcionando | ⛔ BLOCKED (abrió, falló preview) |
+| REC-05 | OV3660 inicializa en VGA | ✅ PASS (10/10 frames) |
+| REC-06 | Frame JPEG completo | ✅ PASS (10/10; aviso OpenCV no bloqueante) |
+| REC-07 | Interfaz de captura funcionando | ⚠️ PARTIAL (abrió; frames corruptos) |
 | TR-01 | Dataset existente auditado | ✅ PASS (1 foto) |
 | TR-02 | YuNet validado | ✅ PASS |
 | TR-03 | Entrenamiento piloto ejecutado | ✅ PASS (1 imagen) |
 | TR-04 | Modelo piloto preservado | ✅ PASS (ignorado por Git) |
-| TR-05 | Captura guiada iniciada | ⛔ BLOCKED |
-| TR-06 | 65 fotografías aceptadas | ⛔ BLOCKED |
+| TR-05 | Captura guiada iniciada | ⚠️ PARTIAL (F01; 0 fotos) |
+| TR-06 | 65 fotografías aceptadas | ⏳ 0/65 |
 | TR-07 | Dataset train/validation/test | ⚠️ PARTIAL (solo train=1) |
 | TR-08 | LBPH definitivo | ⛔ BLOCKED |
 | TR-09 | Inferencia independiente | ⛔ BLOCKED |

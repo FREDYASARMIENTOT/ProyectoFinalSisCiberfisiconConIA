@@ -45,6 +45,7 @@ tools/*.tar.gz
 # Registros y evidencias voluminosas
 logs/*.log
 logs/*.jsonl
+logs/*.json
 evidence/**/*.mp4
 evidence/firmware/_chunks_*/
 

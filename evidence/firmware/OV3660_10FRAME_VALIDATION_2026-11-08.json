@@ -1,0 +1,177 @@
+{
+  "port": "COM11",
+  "started": "2026-11-08T20:10:35-05:00",
+  "init": true,
+  "pid": "0x3660",
+  "frames": [
+    {
+      "seq": 1,
+      "declared": 14926,
+      "received": 14926,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.727
+    },
+    {
+      "seq": 2,
+      "declared": 14855,
+      "received": 14855,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.614
+    },
+    {
+      "seq": 3,
+      "declared": 14814,
+      "received": 14814,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.611
+    },
+    {
+      "seq": 4,
+      "declared": 15740,
+      "received": 15740,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.7
+    },
+    {
+      "seq": 5,
+      "declared": 17058,
+      "received": 17058,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.805
+    },
+    {
+      "seq": 6,
+      "declared": 16989,
+      "received": 16989,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.794
+    },
+    {
+      "seq": 7,
+      "declared": 16934,
+      "received": 16934,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.867
+    },
+    {
+      "seq": 8,
+      "declared": 15667,
+      "received": 15667,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.69
+    },
+    {
+      "seq": 9,
+      "declared": 16826,
+      "received": 16826,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 2.15
+    },
+    {
+      "seq": 10,
+      "declared": 16907,
+      "received": 16907,
+      "soi": "ffd8",
+      "eoi": "ffd9",
+      "jpeg_ok": true,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "recv_s": 1.807
+    }
+  ],
+  "error": null,
+  "ready": true,
+  "boot": [
+    "000",
+    "I (86) boot:  2 app0             OTA app          00 10 00010000 00300000",
+    "I (94) boot:  3 spiffs           Unknown data     01 82 00310000 000f0000",
+    "I (101) boot: End of partition table",
+    "I (106) boot_comm: chip revision: 3, min. application chip revision: 0",
+    "I (113) esp_image: segment 0: paddr=0x00010020 vaddr=0x3f400020 size=0x1313c ( 78140) map",
+    "I (151) esp_image: segment 1: paddr=0x00023164 vaddr=0x3ffbdb60 size=0x0677c ( 26492) load",
+    "I (163) esp_image: segment 2: paddr=0x000298e8 vaddr=0x40080000 size=0x06730 ( 26416) load",
+    "I (174) esp_image: segment 3: paddr=0x00030020 vaddr=0x400d0020 size=0x30500 (197888) map",
+    "I (250) esp_image: segment 4: paddr=0x00060528 vaddr=0x40086730 size=0x0af88 ( 44936) load",
+    "I (270) esp_image: segment 5: paddr=0x0006b4b8 vaddr=0x50000200 size=0x00020 (    32) load",
+    "I (281) boot: Loaded app from partition at offset 0x10000",
+    "I (281) boot: Disabling RNG early entropy source...",
+    "E (753) esp_core_dump�xlash: No core dump partition found!",
+    "E (753) esp_core_dump_flash: No core dump partition found!",
+    "=== ESP32-CAM CAPTURE RECOVERY (VGA) ===",
+    "Chip: ESP32-D0WD-V3 rev 301",
+    "Flash: 4194304 | PSRAM: 1 (4194304)",
+    "SCCB: power-cycle del sensor",
+    "SCCB: recuperacion de bus (9 SCL + STOP)",
+    "esp_camera_init(VGA) -> 0x0 (ESP_OK)",
+    "Sensor: PID=0x3660 VER=0x00",
+    "READY"
+  ],
+  "valid_frames": 10,
+  "finished": "2026-11-08T20:10:56-05:00"
+}

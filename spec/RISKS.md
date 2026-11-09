@@ -49,7 +49,8 @@
 | R-34 | Dataset desbalanceado o con casi-duplicados | 2 | 3 | 6 | Split por sesión+pose; aHash; 3–5 por pose; revisar distribución | Mitigado |
 | R-35 | **Upload estándar de Arduino IDE escribe bootloader/particiones**, no solo app0 | 4 | 4 | 16 | Compilar/exportar en IDE y escribir solo `0x10000` con operación auxiliar; no pulsar Subir | Mitigado (pendiente autorización) |
 | R-36 | **FTDI no enumerado**: sin COM no hay diagnóstico ni captura | 3 | 4 | 12 | Cable de datos, puerto directo, LED, Administrador de dispositivos; no reinstalar driver a ciegas | Mitigado (COM11 recuperado) |
-| R-37 | **OV3660 falla intermitentemente en SCCB/I2C** aun con USB estable | 4 | 4 | 16 | Reseatar FFC con placa apagada, verificar 5 V/3V3 y cable; una sola lectura; no cambiar pinout | **Abierto**: recuperación cargada; 1.er boot OK, 2.º falló; no estable |
+| R-37 | **OV3660 falla intermitentemente en SCCB/I2C** aun con USB estable | 4 | 4 | 16 | Reseatar FFC con placa apagada, verificar 5 V/3V3 y cable; una sola lectura; no cambiar pinout | **Parcial**: 10/10 validación; corrupción bajo UI; falta fuente 5 V |
+| R-38 | **Dos procesos Python compiten por COM11** y corrompen frames | 3 | 4 | 12 | Mutex nombrado `Local\SisCiberfisicoCaptura_COM11`, log PID/estado, pruebas de bloqueo | Mitigado (verificado) |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 

@@ -89,6 +89,8 @@ Solo agrega un `loop()` que espera `P`/`C` y reutiliza la captura ya validada. N
 
 > **20:00:** recuperación cargada y verificada. **1.er boot:** `ESP_OK`, PID `0x3660`, JPEG 16 928 B 640×480. **2.º boot:** `CAMARA NO INICIALIZADA`. La UI abrió, pero falló el preview. No se capturaron fotos; no se declara estable.
 
+> **20:12:** mutex/instancia única y parser corregidos; **10/10 frames** 640×480 en validación. UI abierta en F01, pero el preview produjo frames de 38–59 KB con SOI sin EOI y la app se cerró; **0/65**. Primera acción recomendada: fuente 5 V regulada, no cambiar cámara/placa.
+
 ## 3. Poses guiadas
 
 | Código | Posición | Expresión | Luz |

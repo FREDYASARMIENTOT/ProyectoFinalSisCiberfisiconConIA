@@ -2,16 +2,16 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟠 **Recuperación cargada; 1.er boot OK, 2.º falló; mediciones pendientes** |
-| Git | `7a3aa92` + evidencia de ejecución |
+| Estado | 🟢 **Sesión estable 10/10; sin mediciones; NO COMPRAR por ahora** |
+| Git | `7f46ba9` + evidencia 20:12 |
 | Placa | Modelo **no confirmado** |
 | FTDI | FT232R genérico; modelo físico **no confirmado** |
 | Alimentación | Esquema **no documentado** |
 | Multímetro/fuente | **No confirmado** si el usuario dispone |
-| Cámara | OV3660: `ESP_OK` una vez; luego `CAMARA NO INICIALIZADA` |
+| Cámara | OV3660: 10/10 frames 640×480 en sesión |
 | Acciones eléctricas | **Ninguna** |
 
-> **Actualización 20:00:** se cargó la recuperación SCCB/PWDN. 1.er boot: `ESP_OK`, PID `0x3660`, JPEG 16 928 B 640×480. 2.º boot: `CAMARA NO INICIALIZADA`. La recuperación por software **no estabilizó** la cámara; la causa eléctrica/contacto sigue sin medir.
+> **Actualización 20:12:** tras corregir concurrencia COM11 y parser, **10/10 frames válidos** 640×480 y UI en captura F01. No hay evidencia de fuente insuficiente ni de componente defectuoso; decisión **NO COMPRAR**. Si la captura falla, la primera prueba es una fuente 5 V regulada, no comprar cámara/placa.
 
 ---
 

@@ -14,8 +14,11 @@ No entrena LBPH. No envía imágenes a Internet.
 from __future__ import annotations
 
 import argparse
+import atexit
 import csv
+import ctypes
 import json
+import os
 import re
 import sys
 import time
@@ -111,6 +114,65 @@ class CameraError(RuntimeError):
     pass
 
 
+class FrameCorrupt(CameraError):
+    pass
+
+
+class CaptureInstance:
+    """Mutex nombrado de Windows: una sola captura puede usar COM11."""
+
+    ERROR_ALREADY_EXISTS = 183
+
+    def __init__(self, port: str):
+        self.port = port
+        self.name = f"Local\\SisCiberfisicoCaptura_{port}"
+        self.handle = None
+        self.released = False
+        self.log_path = Path("logs") / "capture_instance.json"
+        self.started = datetime.now().astimezone().isoformat(timespec="seconds")
+
+    def acquire(self) -> None:
+        kernel32 = ctypes.windll.kernel32
+        kernel32.CreateMutexW.restype = ctypes.c_void_p
+        handle = kernel32.CreateMutexW(None, False, self.name)
+        last_error = kernel32.GetLastError()
+        if not handle:
+            raise CameraError("No se pudo crear el mutex de instancia única.")
+        if last_error == self.ERROR_ALREADY_EXISTS:
+            kernel32.CloseHandle(handle)
+            raise CameraError(f"{self.port} ya está siendo utilizado por otra instancia de captura.")
+        self.handle = handle
+        self._write_state("starting")
+        atexit.register(self.release)
+
+    def set_state(self, state: str) -> None:
+        if not self.released:
+            self._write_state(state)
+
+    def _write_state(self, state: str) -> None:
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "pid": os.getpid(),
+            "started": self.started,
+            "updated": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "port": self.port,
+            "state": state,
+            "mutex": self.name,
+        }
+        self.log_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    def release(self) -> None:
+        if self.released:
+            return
+        self.released = True
+        try:
+            self._write_state("closed")
+        finally:
+            if self.handle:
+                ctypes.windll.kernel32.CloseHandle(self.handle)
+                self.handle = None
+
+
 class SerialCamera:
     def __init__(self, port: str, baud: int = 115200, timeout: float = 20.0, verbose: bool = False):
         self.port = port
@@ -158,6 +220,17 @@ class SerialCamera:
                 buf.extend(chunk)
         return bytes(buf)
 
+    def _consume_tail(self, timeout: float = 1.0) -> None:
+        """Consume el JPEG_END posterior sin tocar los bytes del frame."""
+        assert self.ser is not None
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            line = self.ser.readline()
+            if not line:
+                continue
+            if b"JPEG_END" in line:
+                return
+
     def read_frame(self) -> bytes:
         assert self.ser is not None
         deadline = time.time() + self.timeout
@@ -167,7 +240,9 @@ class SerialCamera:
                 continue
             if self.verbose:
                 text = line.decode("utf-8", "replace").strip()
-                if text:
+                if text and len(text) < 200 and "\ufffd" not in text and all(
+                    ch in "\t\r\n" or 32 <= ord(ch) < 127 for ch in text
+                ):
                     print(f"[ESP32] {text}")
             m = BEGIN_RE.search(line)
             if m:
@@ -176,18 +251,38 @@ class SerialCamera:
                     raise CameraError(f"Tamaño JPEG inválido: {size}")
                 data = self._read_exact(size)
                 if not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
-                    raise CameraError("El frame no tiene cabecera/fin JPEG válidos")
+                    # Vaciar el resto del frame para no desincronizar el próximo P.
+                    self._consume_tail(0.5)
+                    raise FrameCorrupt(
+                        f"Frame JPEG inválido: {len(data)}/{size} bytes, "
+                        f"SOI={data[:2].hex()} EOI={data[-2:].hex()}"
+                    )
+                self._consume_tail(0.5)
                 return data
             if b"CAMARA NO INICIALIZADA" in line:
                 raise CameraError("La ESP32 no pudo inicializar la cámara")
         raise CameraError("Timeout esperando JPEG_BEGIN")
 
     def frame(self, command: str = "P", legacy_reset: bool = False) -> bytes:
-        if legacy_reset:
-            self.reset()
-        else:
-            self._send(command)
-        return self.read_frame()
+        attempts = 1 if legacy_reset else 3
+        last: FrameCorrupt | None = None
+        for attempt in range(attempts):
+            if legacy_reset:
+                self.reset()
+            else:
+                self._send(command)
+            try:
+                return self.read_frame()
+            except FrameCorrupt as exc:
+                last = exc
+                if self.verbose:
+                    print(f"[WARN] frame corrupto ({attempt + 1}/{attempts}): {exc}")
+                if self.ser is not None:
+                    self.ser.reset_input_buffer()
+                if attempt + 1 < attempts:
+                    time.sleep(0.05)
+        assert last is not None
+        raise last
 
     def wait_ready(self, timeout: float = 10.0) -> None:
         """Espera READY tras un reset; falla claro si la cámara no inicializa."""
@@ -444,6 +539,8 @@ def parse_poses(value: str | None) -> list[dict]:
 
 def run_session(args: argparse.Namespace) -> int:
     poses = parse_poses(args.poses)
+    instance = CaptureInstance(args.port)
+    instance.acquire()
     detector = FaceDetector(args.model)
     cam = SerialCamera(args.port, args.baud, args.timeout, args.verbose)
     session = CaptureSession(args, detector)
@@ -459,9 +556,11 @@ def run_session(args: argparse.Namespace) -> int:
         raise SystemExit("--no-window requiere --capture-now (no hay ventana para pulsar c).")
 
     cam.open()
+    instance.set_state("serial-open")
     if not args.legacy_reset:
         cam.reset()
         cam.wait_ready()
+        instance.set_state("ready")
     window_name = "Fase 2 - Captura facial (ESP32-CAM)"
     try:
         cv2.namedWindow(window_name, cv2.WINDOW_AUTOSIZE)

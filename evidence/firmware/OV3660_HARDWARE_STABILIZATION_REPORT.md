@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | 🟠 **Recuperación cargada; 1.er boot OK, 2.º falló: no estable** |
-| Git | `7a3aa92` + evidencia de ejecución |
+| Estado | 🟢 **Sesión estable: 10/10 frames; captura F01 en curso; monitorizar** |
+| Git | `7f46ba9` + evidencia 20:12 |
 | USB/FTDI | ✅ COM11, `VID_0403/PID_6001`, driver FTDI firmado, problema 0 |
 | Firmware | `esp32cam_capture_recovery`, app-only en `0x10000` |
 | Binario | 374 016 bytes, SHA-256 `967D…B3DE` |
-| Cámara | ⚠️ Intermitente: `ESP_OK` + JPEG 16 928 B; luego `CAMARA NO INICIALIZADA` |
+| Cámara | ✅ 10/10 frames 640×480; histórico intermitente |
 | Acciones de hardware | Sin cambios; sin mediciones |
 
 ---
@@ -86,6 +86,16 @@ La app de captura abrió, recibió 4 frames de preview y falló con `frame no ti
 
 Detalle: `OV3660_RECOVERY_INTERMITTENT_2026-11-08.md`.
 
+### 1.7 Corrección de concurrencia/parser y 10 frames (20:12)
+
+- Mutex `Local\SisCiberfisicoCaptura_COM11`: una sola instancia; log `logs/capture_instance.json`.
+- Parser: lectura exacta, consumo de `JPEG_END`, reintento acotado solo para frame corrupto.
+- Validación: **10/10 frames** de 14 814–17 058 B, SOI/EOI y OpenCV 640×480; sin reinicios.
+- Aviso OpenCV `premature end of data segment` en 4 frames, no bloqueante.
+- UI abierta en **F01**, 0/5 aceptadas; captura manual.
+
+Detalle: `evidence/facial_dataset/CAPTURE_RECOVERY_10FRAME_2026-11-08.md`.
+
 ## 2. Hechos vs. hipótesis
 
 | Hecho | Evidencia |
@@ -155,13 +165,13 @@ Detalle: `OV3660_RECOVERY_INTERMITTENT_2026-11-08.md`.
 | HW-02 | 5 V verificado | ⏳ PENDIENTE |
 | HW-03 | 3V3 verificado | ⏳ PENDIENTE |
 | HW-04 | FFC inspeccionada/asentada | ⚠️ PARTIAL (reseat reportado; sin foto) |
-| HW-05 | Init VGA ESP_OK | ⚠️ PARTIAL (1.er boot OK; 2.º falló) |
-| HW-06 | PID 0x3660 | ✅ PASS (1.er boot) |
-| HW-07 | Frame JPEG | ✅ PASS (16 928 B) |
+| HW-05 | Init VGA ESP_OK | ✅ PASS (10/10; histórico intermitente) |
+| HW-06 | PID 0x3660 | ✅ PASS |
+| HW-07 | Frame JPEG | ✅ PASS (10 frames) |
 | HW-08 | 640×480 decodificado | ✅ PASS |
-| HW-09 | Sin SCCB/I2C | ⚠️ PARTIAL (no estable) |
-| HW-10 | Evidencia | ⚠️ PARCIAL (este informe + log) |
+| HW-09 | Sin SCCB/I2C | ✅ PASS (sesión de 10 frames) |
+| HW-10 | Evidencia | ✅ PASS (informe + JSON) |
 
 ## 5. Próximo paso
 
-No reiniciar en bucle ni abrir COM11 de nuevo. La recuperación por software **no estabilizó** la cámara. Se requiere evidencia eléctrica/contacto (5 V/3V3, FFC, continuidad) antes de otra prueba; la captura de 65 fotos queda bloqueada. Ver `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md`.
+Continuar la captura manual de F01 (5 aceptadas) y las 13 poses. Si aparece `CAMARA NO INICIALIZADA` o falla SCCB, detener la captura y probar primero alimentación 5 V/contacto FFC; no reiniciar en bucle. Decisión provisional: **NO COMPRAR**.

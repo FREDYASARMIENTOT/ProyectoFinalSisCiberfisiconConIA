@@ -191,15 +191,15 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | REC-02 | Diff de configuraciones | ✅ PASS |
 | REC-03 | `OV3660_ELECTRICAL_DIAGNOSTIC_REPORT.md` | ✅ PASS |
 | REC-04 | `COMPILE_RECOVERY_IDE_2026-11-08.md` | ✅ PASS (cargada) |
-| REC-05 | Init VGA | ⚠️ PARTIAL (intermitente) |
-| REC-06 | JPEG | ✅ PASS (16 928 B) |
-| REC-07 | Interfaz | ⛔ BLOCKED (abrió; preview falló) |
+| REC-05 | Init VGA | ✅ PASS (10/10) |
+| REC-06 | JPEG | ✅ PASS (10/10; aviso no bloqueante) |
+| REC-07 | Interfaz | ⚠️ PARTIAL (abrió; frames corruptos) |
 | TR-01 | Metadata 1 foto | ✅ PASS |
 | TR-02 | YuNet | ✅ PASS |
 | TR-03 | `LBPH_PILOT_REPORT.md` | ✅ PASS |
 | TR-04 | Modelo piloto | ✅ PASS |
-| TR-05 | Captura 13 poses | ⛔ BLOCKED |
-| TR-06 | 65 fotos | ⛔ BLOCKED |
+| TR-05 | Captura 13 poses | ⚠️ PARTIAL (F01; 0 fotos) |
+| TR-06 | 65 fotos | ⏳ 0/65 |
 | TR-07 | Split | ⚠️ PARTIAL |
 | TR-08 | LBPH final | ⛔ BLOCKED |
 | TR-09 | Inferencia | ⛔ BLOCKED |
