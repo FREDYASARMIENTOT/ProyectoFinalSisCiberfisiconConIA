@@ -13,6 +13,7 @@ htmlcov/
 # Secretos y configuración local
 config/secrets.h
 config/secrets.py
+firmware/esp32cam_wifi/wifi_secrets.h
 .env
 .env.*
 !.env.example

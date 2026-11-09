@@ -76,6 +76,7 @@ Regla: **ninguna afirmación `PASS` sin archivo de evidencia**. Cada evidencia i
 | `facial_dataset/pilot_distribution.json` | Distribución del piloto (1 imagen) |
 | `firmware/CAMERA_INIT_INTERMITTENT_2026-11-08.md` | Fallo I2C/SCCB intermitente y pasos físicos |
 | `firmware/COM11_capture_ctrl_boot_success_2026-11-08.log` | Arranque con READY/PID/frame |
+| `network/WIFI_AUDIT_2026-11-08.md` | Auditoría P3: COM11, red, herramientas y bloqueos |
 | `compilation/COMPILE_CAPTURE_CTRL_IDE_2026-11-08.md` | Compilación IDE y limitación de Upload |
 | `compilation/arduino_ide_tools_capture_ctrl_2026-11-08.png` | Configuración IDE (PSRAM/COM11/Erase) |
 | `compilation/arduino_ide_compile_capture_ctrl_2026-11-08.png` | Resultado “Compilado” |
