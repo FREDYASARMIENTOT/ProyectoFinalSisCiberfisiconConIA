@@ -1,0 +1,243 @@
+{
+  "mode": "headless",
+  "port": "COM11",
+  "started": "2026-11-09T22:46:34-05:00",
+  "pid": 9816,
+  "init": true,
+  "ready": true,
+  "frames": [
+    {
+      "seq": 1,
+      "in_waiting_before": 0,
+      "mem_before": {
+        "rss_bytes": 44654592,
+        "peak_working_set_bytes": 44654592,
+        "private_bytes": 569864192,
+        "pagefile_bytes": 569864192,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_before": [
+        208,
+        928
+      ],
+      "meta": {
+        "declared": 18022,
+        "received": 18022,
+        "soi": "ffd8",
+        "eoi": "ffd9",
+        "jpeg_ok": true
+      },
+      "status_lines": [
+        "FRAME 18022 640x480 fmt=4",
+        "JPEG_BEGIN 18022"
+      ],
+      "read_calls": 4,
+      "transfer_s": 1.988,
+      "in_waiting_after": 0,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "status": "PASS",
+      "cpu_s": 0.0,
+      "process_s": 0.055,
+      "mem_after": {
+        "rss_bytes": 46186496,
+        "peak_working_set_bytes": 47190016,
+        "private_bytes": 570576896,
+        "pagefile_bytes": 570576896,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_after": [
+        946879,
+        947591
+      ]
+    },
+    {
+      "seq": 2,
+      "in_waiting_before": 0,
+      "mem_before": {
+        "rss_bytes": 46186496,
+        "peak_working_set_bytes": 47190016,
+        "private_bytes": 570576896,
+        "pagefile_bytes": 570576896,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_before": [
+        947191,
+        947895
+      ],
+      "meta": {
+        "declared": 18236,
+        "received": 18236,
+        "soi": "ffd8",
+        "eoi": "ffd9",
+        "jpeg_ok": true
+      },
+      "status_lines": [
+        "FRAME 18236 640x480 fmt=4",
+        "JPEG_BEGIN 18236"
+      ],
+      "read_calls": 4,
+      "transfer_s": 1.872,
+      "in_waiting_after": 0,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "status": "PASS",
+      "cpu_s": 0.0156,
+      "process_s": 0.004,
+      "mem_after": {
+        "rss_bytes": 46223360,
+        "peak_working_set_bytes": 48066560,
+        "private_bytes": 570802176,
+        "pagefile_bytes": 570802176,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_after": [
+        955517,
+        1876661
+      ]
+    },
+    {
+      "seq": 3,
+      "in_waiting_before": 0,
+      "mem_before": {
+        "rss_bytes": 46223360,
+        "peak_working_set_bytes": 48066560,
+        "private_bytes": 570802176,
+        "pagefile_bytes": 570802176,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_before": [
+        955797,
+        1876661
+      ],
+      "meta": {
+        "declared": 18587,
+        "received": 18587,
+        "soi": "ffd8",
+        "eoi": "ffd9",
+        "jpeg_ok": true
+      },
+      "status_lines": [
+        "FRAME 18587 640x480 fmt=4",
+        "JPEG_BEGIN 18587"
+      ],
+      "read_calls": 4,
+      "transfer_s": 2.044,
+      "in_waiting_after": 0,
+      "decode_ok": true,
+      "shape": [
+        640,
+        480
+      ],
+      "status": "PASS",
+      "cpu_s": 0.0156,
+      "process_s": 0.003,
+      "mem_after": {
+        "rss_bytes": 46215168,
+        "peak_working_set_bytes": 48082944,
+        "private_bytes": 570597376,
+        "pagefile_bytes": 570597376,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_after": [
+        963156,
+        1884300
+      ]
+    },
+    {
+      "seq": 4,
+      "in_waiting_before": 0,
+      "mem_before": {
+        "rss_bytes": 46215168,
+        "peak_working_set_bytes": 48082944,
+        "private_bytes": 570597376,
+        "pagefile_bytes": 570597376,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_before": [
+        963436,
+        1884300
+      ],
+      "status": "FAIL",
+      "error": "Frame JPEG inválido: 18656/18656 bytes, SOI=ffd8 EOI=005f",
+      "meta": {
+        "declared": 18656,
+        "received": 18656,
+        "soi": "ffd8",
+        "eoi": "005f",
+        "jpeg_ok": false
+      },
+      "status_lines": [
+        "FRAME 18656 640x480 fmt=4",
+        "JPEG_BEGIN 18656"
+      ],
+      "read_calls": 4,
+      "elapsed_s": 2.283,
+      "in_waiting_after": 4037,
+      "leftover_len": 4037,
+      "leftover_printable": "Z\"JQDmL&m%+-$%%0x5 0q7qI1M8![jd%CQDmL&m%+-$%%0x5 0q7qI1M8![jd%CQDmL&m%+-$%%0x5 0",
+      "leftover_has_jpeg_end": false,
+      "leftover_has_frame": false,
+      "mem_after": {
+        "rss_bytes": 46292992,
+        "peak_working_set_bytes": 48082944,
+        "private_bytes": 570671104,
+        "pagefile_bytes": 570671104,
+        "handles": 303,
+        "threads_python": 1
+      },
+      "traced_after": [
+        980548,
+        1884300
+      ]
+    }
+  ],
+  "error": null,
+  "system_before": {
+    "memory_load_pct": 88,
+    "total_phys_bytes": 33630437376,
+    "avail_phys_bytes": 3798331392,
+    "avail_pagefile_bytes": 701968384
+  },
+  "process_before": {
+    "rss_bytes": 44617728,
+    "peak_working_set_bytes": 44617728,
+    "private_bytes": 569864192,
+    "pagefile_bytes": 569864192,
+    "handles": 303,
+    "threads_python": 1
+  },
+  "tracemalloc": {
+    "current": 961673,
+    "peak": 1884300
+  },
+  "valid": 3,
+  "process_after": {
+    "rss_bytes": 46292992,
+    "peak_working_set_bytes": 48082944,
+    "private_bytes": 570671104,
+    "pagefile_bytes": 570671104,
+    "handles": 303,
+    "threads_python": 1
+  },
+  "system_after": {
+    "memory_load_pct": 88,
+    "total_phys_bytes": 33630437376,
+    "avail_phys_bytes": 3846098944,
+    "avail_pagefile_bytes": 770904064
+  },
+  "finished": "2026-11-09T22:46:46-05:00"
+}

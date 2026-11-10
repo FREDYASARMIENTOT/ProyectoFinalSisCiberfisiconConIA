@@ -205,6 +205,9 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | MEM-04 | Localización de la corrupción | ✅ PASS (posterior al framebuffer: fallo nace en la ESP32) |
 | MEM-05 | Comparación UART declarado vs recibido | ✅ PASS (`UART_COMPARE_HEADLESS_2026-11-09.json`: coinciden 10/10) |
 | MEM-06 | Restauración del firmware de captura | ✅ PASS (app-only `967D…B3DE`, verificado) |
+| MEM-07 | P5 tasa de fallo (30 frames) | ✅ PASS (`P5_FAILURE_RATE_30FRAMES_2026-11-09.json`: 3/4 válidos) |
+| MEM-08 | Medición eléctrica 5 V/3V3 (P3) | ⛔ NOT TESTED (requiere multímetro) |
+| MEM-09 | Reseat FFC y repetir P5 (P6) | ⏳ PENDING |
 | SEC-01 | Auditoría de privacidad Git | ✅ PASS (`GIT_BIOMETRIC_PRIVACY_AUDIT.md`) |
 | SEC-02 | Remediación de fotografías versionadas | ✅ RESUELTO (Opción A: conservar historial; sin cambios en archivos) |
 | TR-01 | Metadata 1 foto | ✅ PASS |

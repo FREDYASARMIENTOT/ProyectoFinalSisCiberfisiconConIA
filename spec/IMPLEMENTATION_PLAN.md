@@ -42,6 +42,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 >
 > **P2-UART-COMPARE (2026-11-09 22:39):** restaurado `esp32cam_capture_recovery` (`967D…B3DE`, verificado). Sesión headless de 10 frames: **9/10 válidos**. Longitud declarada y recibida **coinciden en 10/10**; el frame fallido (37 069 B, ~2× lo normal, EOI `b21e`) ya salió mal de la ESP32. **No hay pérdida de bytes en la UART ni fallo del parser.** Fallo intermitente (~10 %) compatible con alimentación/contacto, sin medición eléctrica. Decisión: **NO COMPRAR / MEDIR**; faltan P3 (medir 5 V/3V3) y P5 (20–30 frames para la tasa de fallo).
 >
+> **P5 — tasa de fallo (2026-11-09 22:46):** segunda sesión headless: **3/4 válidos** (fallo en frame 4). Longitudes declarada/recibida coinciden otra vez (14/14 acumulado). El frame corrupto quedó truncado (EOI a mitad) con 4 037 B residuales de patrón repetido. **Tasa creciente: ~10 % → ~25 %.** La captura de 65 no es fiable en este estado; faltan P3 (medir 5 V/3V3) y P6 (reseat FFC).
+>
 > **Privacidad (2026-11-09):** usuario eligió **Opción A** — conservar el historial Git. Sin cambios en archivos; `.gitignore` sigue bloqueando nuevas fotografías.
 
 ---

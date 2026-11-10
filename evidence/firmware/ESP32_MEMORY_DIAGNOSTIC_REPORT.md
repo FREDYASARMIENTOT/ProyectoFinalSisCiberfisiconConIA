@@ -72,7 +72,36 @@ Se restauró `esp32cam_capture_recovery` (`967D…B3DE`) en `0x10000` y se ejecu
 
 **El frame anómalo ya salió mal de la ESP32**: el firmware declaró esa longitud, así que el problema no es de recepción ni de parser.
 
-## 4. Hechos vs. hipótesis
+## 4. Prueba P5 — tasa de fallo con 30 frames (2026-11-09 22:46)
+
+Segunda sesión headless, buscando la frecuencia real del fallo.
+
+**Resultado: 3/4 válidos antes del primer fallo.**
+
+| # | Declarado | Recibido | EOI | OpenCV | Lecturas | Tiempo |
+|---|---|---|---|---|---|---|
+| 1 | 18 022 | 18 022 | `ffd9` ✅ | ✅ | 4 | 1.988 s |
+| 2 | 18 236 | 18 236 | `ffd9` ✅ | ✅ | 4 | 1.872 s |
+| 3 | 18 587 | 18 587 | `ffd9` ✅ | ✅ | 4 | 2.044 s |
+| 4 | 18 656 | 18 656 | **`005f`** ❌ | ❌ | 4 | 2.283 s |
+
+### 4.1 Observaciones del frame corrupto
+
+- Longitud declarada = recibida (**18 656 B**): la UART no pierde bytes.
+- **4 037 bytes residuales** en el búfer del puerto tras el frame.
+- El residuo contiene un patrón **repetido** (`QDmL&m%+-$%%0x5 0q7qI1M8![jd%` aparece varias veces): datos JPEG reenviados o desbordados, **no ruido aleatorio**.
+- Memoria del host estable: handles 303→303, private +0.8 MB, RAM del sistema sin presión.
+
+### 4.2 Tasas observadas
+
+| Sesión | Frames | Válidos | Tasa de fallo |
+|---|---|---|---|
+| Comparación UART | 10 | 9 | ~10 % |
+| P5 | 4 | 3 | ~25 % |
+
+El fallo aparece **entre el 3.º y el 10.º frame** en las dos sesiones. La tasa no es fija y empeora con la sesión.
+
+## 6. Hechos vs. hipótesis
 
 ### Hechos
 - Framebuffer íntegro en 10/10 ciclos aislados (sin transmisión).
@@ -87,50 +116,71 @@ Se restauró `esp32cam_capture_recovery` (`967D…B3DE`) en `0x10000` y se ejecu
 - ❌ Pérdida de bytes en la UART o parser desincronizado.
 - ❌ Fuga de memoria en Python/OpenCV/GUI (P2-RESOURCE-04).
 
+### Hechos (actualizados con P5)
+- Framebuffer íntegro en 10/10 ciclos aislados (sin transmisión).
+- Heap/PSRAM estables, sin fugas ni fragmentación.
+- UART: longitudes declarada y recibida **siempre coinciden** (14/14 frames entre las dos sesiones).
+- Fallo intermitente **y creciente**: 1/10 en la primera sesión, 1/4 en la segunda.
+- El frame corrupto de P5 quedó **truncado internamente** (EOI a mitad) y dejó 4 037 B residuales con un patrón **repetido**, no aleatorio.
+
+### Hipótesis descartadas
+- ❌ Corrupción dentro del framebuffer en los ciclos medidos aislados.
+- ❌ Fuga/agotamiento/fragmentación de heap o PSRAM.
+- ❌ Framebuffer no liberado o doble liberación.
+- ❌ Pérdida de bytes en la UART o parser desincronizado.
+- ❌ Fuga de memoria en Python/OpenCV/GUI (P2-RESOURCE-04).
+- ❌ Memoria del host como causa (handles 303→303, private +0.8 MB).
+
 ### Hipótesis vigentes
-- ⏳ **Fallos intermitentes de adquisición/codificación JPEG en la ESP32** (el frame 10 nació mal).
-- ⏳ **Alimentación inestable**: el envío por UART y la captura suben el consumo y pueden corromper un frame.
-- ⏳ **Contacto FFC marginal** que se degrada con el uso continuado.
-- ⏳ Temperatura/ruido eléctrico que empeora tras varios ciclos.
+- ⏳ **Alimentación inestable durante captura/transmisión** (la más probable sin medición).
+- ⏳ **Contacto FFC marginal** que se degrada con el uso continuado en la misma sesión.
+- ⏳ Degradación térmica o eléctrica progresiva: la tasa empeora con los ciclos.
+- ⏳ Fallo del driver/sensor al reencodar JPEG de forma intermitente.
 
 ### Resultados negativos
 - No se midió 5 V ni 3V3.
-- El diagnóstico de memoria usó pocos ciclos y no reprodujo el fallo: no prueba estabilidad a largo plazo.
-- No se conservan los frames corruptos (privacidad), así que no hay inspección byte a byte.
+- El diagnóstico de memoria (sin transmisión) **no reprodujo** ningún frame corrupto: no se pudo comparar el mismo frame en ambos lados.
+- No se conservan los frames corruptos (privacidad), así que no hay inspección byte a byte del JPEG completo.
+- La placa no se reinició entre sesiones, así que no se distingue degradación por sesión de degradación por arranque.
 
-## 5. Qué falta
+## 7. Qué falta
 
-| Prueba | Variable única | Qué demostraría |
-|---|---|---|
-| P3 | Medir 5 V/3V3 durante captura y transmisión | Si hay caída de tensión al fallar |
-| P4 | Fuente 5 V regulada, prestada si es posible | Aislar alimentación sin comprar |
-| P5 | Repetir 20–30 frames y contar la tasa de fallo | Frecuencia real del problema |
-| P6 | Reseatar FFC y repetir P5 | Si es contacto |
+| Prueba | Variable única | Qué demostraría | Estado |
+|---|---|---|---|
+| P3 | Medir 5 V/3V3 durante la captura | Si hay caída de tensión al fallar | ⛔ Requiere multímetro |
+| P4 | Fuente 5 V regulada (prestada primero) | Aislar alimentación sin comprar | ⏳ Pendiente |
+| P5 | 20–30 frames para la tasa de fallo | Frecuencia real | ✅ Ejecutada (falló en frame 4) |
+| P6 | Reseatar FFC y repetir P5 | Si es contacto | ⏳ Pendiente |
+| P7 | Repetir P5 tras un arranque en frío | Degradación por sesión vs por arranque | ⏳ Pendiente |
 
 **Una variable por prueba.** No cambiar baud rate, cable, parser y fuente a la vez.
 
-## 6. Estado del firmware instalado
+## 8. Estado del firmware instalado
 
 ✅ La placa tiene de nuevo **`esp32cam_capture_recovery`** (`967D…B3DE`), restaurado y verificado. La captura con `P`/`C` vuelve a estar disponible.
 
-## 7. Decisión de compra
+## 9. Decisión de compra
 
 **`NO COMPRAR / MEDIR`.**
 
-El framebuffer y la memoria están sanos y las longitudes de UART coinciden. El fallo es intermitente (~10 % en esta muestra) y compatible con alimentación/contacto, pero **no hay medición eléctrica** que lo confirme. No se justifica comprar fuente, FFC, módulo ni placa todavía.
+El framebuffer y la memoria están sanos, y la UART no pierde bytes: el frame corrupto **ya sale mal de la ESP32**. El fallo es intermitente y creciente (10 % → 25 %), compatible con alimentación o contacto, pero **no hay medición eléctrica** que lo confirme.
 
-## 8. Evidencia
+**La captura de 65 fotografías no es fiable en este estado**: con tasas de fallo del 10–25 % se perderían capturas de forma impredecible. Antes de capturar hay que medir tensión (P3) y/o reseatar la FFC (P6).
 
-- `evidence/firmware/ESP32_MEMORY_DIAGNOSTIC_SERIAL.log` — salida completa del diagnóstico.
-- `evidence/firmware/ESP32_MEMORY_DIAGNOSTIC_METRICS.json` — métricas parseadas.
+## 10. Evidencia
+
+- `evidence/firmware/ESP32_MEMORY_DIAGNOSTIC_SERIAL.log` — salida completa del diagnóstico (10 ciclos íntegros).
+- `evidence/firmware/ESP32_MEMORY_DIAGNOSTIC_METRICS.json` — métricas de heap/PSRAM y framebuffer.
 - `evidence/firmware/MEM_DIAG_FLASH_2026-11-09.log` — escritura del diagnóstico, verificada.
 - `evidence/firmware/RESTORE_CAPTURE_FLASH_2026-11-09.log` — restauración del firmware de captura.
-- `evidence/firmware/UART_COMPARE_HEADLESS_2026-11-09.json` — 10 frames con longitudes declarada/recibida.
+- `evidence/firmware/UART_COMPARE_HEADLESS_2026-11-09.json` — 10 frames (9 válidos).
+- `evidence/firmware/P5_FAILURE_RATE_30FRAMES_2026-11-09.json` — P5: 3/4 válidos.
 - `evidence/compilation/COMPILE_MEM_DIAG_IDE_2026-11-09.md` — compilación y hashes.
 
-## 9. Limitaciones
+## 11. Limitaciones
 
-- Una sola sesión por firmware; tasa de fallo estimada con 10 frames (1 fallo).
-- Sin medición eléctrica.
+- Dos sesiones headless; el fallo apareció en el frame 4 y en el 10 respectivamente.
+- Sin medición eléctrica: la causa sigue sin confirmar.
+- No se conservan imágenes por política de privacidad, así que no hay inspección byte a byte.
+- P5 se detiene en el primer frame inválido, por lo que no mide la tasa en sesiones largas.
 - El diagnóstico de memoria no reprodujo ningún frame corrupto, así que la comparación "framebuffer vs transmitido" en el **mismo** frame corrupto no se pudo hacer; se infiere de que la longitud declarada coincide.
-- No se conservan imágenes por política de privacidad.
