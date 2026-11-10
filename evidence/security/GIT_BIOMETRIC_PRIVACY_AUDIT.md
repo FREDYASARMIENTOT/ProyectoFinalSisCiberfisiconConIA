@@ -10,7 +10,22 @@ Sin datos biométricos en este documento: no se reproduce ni describe el conteni
 | Tags | **Ninguno** |
 | Commits con `push` en reflog | **0** |
 | Fotografías faciales versionadas | **2** |
-| Estado | ⏳ Pendiente de decisión del usuario |
+| Estado | ✅ **Decisión tomada por el usuario: Opción A** |
+
+---
+
+## 0. Decisión del usuario (2026-11-09)
+
+El usuario eligió la **Opción A — Conservar el historial actual**.
+
+- No se reescribe Git.
+- Las dos fotografías permanecen en el historial y en el estado actual.
+- Se acepta conscientemente el riesgo, dado que **no existe remoto, ni tags, ni clones conocidos**.
+- Se mantiene el bloqueo de `.gitignore` para que **no se añadan nuevas** fotografías al repositorio.
+
+Acciones ejecutadas con esta decisión: **ninguna** sobre los archivos. No se borró nada, no se reescribió nada, no se tocaron objetos ni referencias.
+
+Recomendación vigente si el repositorio se publica o comparte en el futuro: revisar esta decisión antes de añadir un remoto.
 
 ---
 
