@@ -23,7 +23,7 @@ import re
 import sys
 import time
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -42,6 +42,19 @@ except ImportError:  # ejecución como módulo: python -m src.captura_facial
 
 BEGIN_RE = re.compile(rb"JPEG_BEGIN\s+(\d+)")
 MAX_JPEG = 2 * 1024 * 1024
+
+# Los frames anómalos observados pesan ~2x la mediana de la sesión.
+SIZE_ANOMALY_RATIO = 1.8
+SIZE_WINDOW = 12
+
+
+def is_size_anomaly(size: int, recent: list[int], ratio: float = SIZE_ANOMALY_RATIO) -> bool:
+    """Detecta frames con longitud muy por encima de lo normal en la sesión."""
+    if len(recent) < 5:
+        return False
+    ordered = sorted(recent)
+    median = ordered[len(ordered) // 2]
+    return size > median * ratio
 METADATA_FIELDS = [
     "image_id",
     "filename",
@@ -116,6 +129,40 @@ class CameraError(RuntimeError):
 
 class FrameCorrupt(CameraError):
     pass
+
+
+@dataclass
+class ErrorLog:
+    """Encapsula fallos de frame sin abortar la sesión completa."""
+
+    path: Path
+    max_consecutive: int = 8
+    total: int = 0
+    consecutive: int = 0
+    by_kind: dict = field(default_factory=dict)
+
+    def record(self, kind: str, detail: str, pose_code: str, seq: int) -> int:
+        self.total += 1
+        self.consecutive += 1
+        self.by_kind[kind] = self.by_kind.get(kind, 0) + 1
+        row = {
+            "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "pose_code": pose_code,
+            "seq": seq,
+            "kind": kind,
+            "consecutive": self.consecutive,
+            "detail": detail,
+        }
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        return self.consecutive
+
+    def ok(self) -> None:
+        self.consecutive = 0
+
+    def summary(self) -> dict:
+        return {"total": self.total, "by_kind": dict(self.by_kind)}
 
 
 class CaptureInstance:
@@ -346,6 +393,8 @@ class CaptureSession:
             d.mkdir(parents=True, exist_ok=True)
         self.session_id = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.session_csv = self.session_dir / f"sesion_{self.session_id}.csv"
+        self.errors = self.session_dir / f"errores_{self.session_id}.jsonl"
+        self.recent_sizes: list[int] = []
         self.rows: list[dict] = []
         self.saved_paths: list[Path] = []
         self.recent_hashes: list[int] = []
@@ -410,6 +459,7 @@ class CaptureSession:
         self.rows.append(row)
 
     def save(self, frame_bytes: bytes, image_bgr: np.ndarray, pose: dict, seq: int) -> Captured:
+        anomaly = is_size_anomaly(len(frame_bytes), self.recent_sizes)
         quality = self.detector.evaluate(
             image_bgr,
             min_face_width=self.args.min_face_width,
@@ -419,6 +469,18 @@ class CaptureSession:
             duplicate_distance=self.args.duplicate_distance,
             recent_hashes=tuple(self.recent_hashes),
         )
+        if anomaly and quality.accepted:
+            quality = replace(
+                quality,
+                accepted=False,
+                rejection_reason="tamano_anomalo",
+                reasons=list(quality.reasons) + [
+                    f"tamano={len(frame_bytes)}B sobre la mediana de la sesion"
+                ],
+            )
+        self.recent_sizes.append(len(frame_bytes))
+        if len(self.recent_sizes) > SIZE_WINDOW:
+            self.recent_sizes.pop(0)
         target_dir = self.originals if quality.accepted else self.rejected
         path = self._unique_path(target_dir, pose["code"], seq)
         path.write_bytes(frame_bytes)
@@ -589,6 +651,7 @@ def run_session(args: argparse.Namespace) -> int:
     accepted_total = 0
     rejected_total = 0
     per_pose: dict[str, dict[str, int]] = {}
+    error_log = ErrorLog(path=session.errors, max_consecutive=args.max_consecutive_errors)
     try:
         for pose in poses:
             target = args.shots
@@ -602,10 +665,24 @@ def run_session(args: argparse.Namespace) -> int:
             if args.capture_now:
                 for _ in range(target):
                     seq += 1
-                    frame_bytes = cam.frame("C", legacy_reset=args.legacy_reset)
-                    image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
-                    if image is None:
-                        raise CameraError("JPEG no decodificable")
+                    try:
+                        frame_bytes = cam.frame("C", legacy_reset=args.legacy_reset)
+                        image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
+                        if image is None:
+                            raise FrameCorrupt("JPEG no decodificable")
+                    except CameraError as exc:
+                        kind = "frame_corrupto" if isinstance(exc, FrameCorrupt) else "camara"
+                        n = error_log.record(kind, str(exc), pose["code"], seq)
+                        seq -= 1
+                        print(f"  [ERROR {n}/{error_log.max_consecutive}] {kind}: {exc}")
+                        if n >= error_log.max_consecutive:
+                            raise CameraError(
+                                f"{n} fallos consecutivos de frame; sesión detenida. "
+                                f"Registro: {error_log.path}"
+                            ) from exc
+                        time.sleep(args.interval)
+                        continue
+                    error_log.ok()
                     cap = session.save(frame_bytes, image, pose, seq)
                     if cap.quality.accepted:
                         accepted += 1
@@ -623,10 +700,23 @@ def run_session(args: argparse.Namespace) -> int:
             skip_pose = False
             print("\n  PREPARACION: acomodate y pulsa ENTER cuando estes listo.")
             while not quit_requested:
-                frame_bytes = cam.frame("P", legacy_reset=args.legacy_reset)
-                image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
-                if image is None:
-                    raise CameraError("JPEG no decodificable")
+                try:
+                    frame_bytes = cam.frame("P", legacy_reset=args.legacy_reset)
+                    image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
+                    if image is None:
+                        raise FrameCorrupt("JPEG no decodificable")
+                except CameraError as exc:
+                    kind = "frame_corrupto" if isinstance(exc, FrameCorrupt) else "camara"
+                    n = error_log.record(kind, str(exc), pose["code"], 0)
+                    print(f"  [ERROR {n}/{error_log.max_consecutive}] preview {kind}: {exc}")
+                    if n >= error_log.max_consecutive:
+                        raise CameraError(
+                            f"{n} fallos consecutivos en preview; sesión detenida. "
+                            f"Registro: {error_log.path}"
+                        ) from exc
+                    time.sleep(0.3)
+                    continue
+                error_log.ok()
                 quality = detector.evaluate(
                     image,
                     min_face_width=args.min_face_width,
@@ -663,10 +753,23 @@ def run_session(args: argparse.Namespace) -> int:
 
             paused = False
             while accepted < target and not quit_requested:
-                frame_bytes = cam.frame("P", legacy_reset=args.legacy_reset)
-                image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
-                if image is None:
-                    raise CameraError("JPEG no decodificable")
+                try:
+                    frame_bytes = cam.frame("P", legacy_reset=args.legacy_reset)
+                    image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
+                    if image is None:
+                        raise FrameCorrupt("JPEG no decodificable")
+                except CameraError as exc:
+                    kind = "frame_corrupto" if isinstance(exc, FrameCorrupt) else "camara"
+                    n = error_log.record(kind, str(exc), pose["code"], 0)
+                    print(f"  [ERROR {n}/{error_log.max_consecutive}] preview {kind}: {exc}")
+                    if n >= error_log.max_consecutive:
+                        raise CameraError(
+                            f"{n} fallos consecutivos en preview; sesión detenida. "
+                            f"Registro: {error_log.path}"
+                        ) from exc
+                    time.sleep(0.3)
+                    continue
+                error_log.ok()
                 quality = detector.evaluate(
                     image,
                     min_face_width=args.min_face_width,
@@ -708,10 +811,23 @@ def run_session(args: argparse.Namespace) -> int:
                     continue
                 if key == ord("c"):
                     seq += 1
-                    frame_bytes = cam.frame("C", legacy_reset=args.legacy_reset)
-                    image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
-                    if image is None:
-                        raise CameraError("JPEG no decodificable")
+                    try:
+                        frame_bytes = cam.frame("C", legacy_reset=args.legacy_reset)
+                        image = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
+                        if image is None:
+                            raise FrameCorrupt("JPEG no decodificable")
+                    except CameraError as exc:
+                        kind = "frame_corrupto" if isinstance(exc, FrameCorrupt) else "camara"
+                        n = error_log.record(kind, str(exc), pose["code"], seq)
+                        seq -= 1
+                        print(f"  [ERROR {n}/{error_log.max_consecutive}] {kind}: {exc}")
+                        if n >= error_log.max_consecutive:
+                            raise CameraError(
+                                f"{n} fallos consecutivos de frame; sesión detenida. "
+                                f"Registro: {error_log.path}"
+                            ) from exc
+                        continue
+                    error_log.ok()
                     cap = session.save(frame_bytes, image, pose, seq)
                     if cap.quality.accepted:
                         accepted += 1
@@ -751,6 +867,9 @@ def run_session(args: argparse.Namespace) -> int:
     print(f"Sesión {session.session_id}: aceptadas={accepted_total}, rechazadas={rejected_total}")
     for code, counts in per_pose.items():
         print(f"  {code}: aceptadas={counts['accepted']}, rechazadas={counts['rejected']}")
+    if error_log.total:
+        print(f"Errores de frame encapsulados: {error_log.total} {error_log.by_kind}")
+        print(f"Registro de errores: {error_log.path}")
     print(f"Metadata: {session.metadata}")
     print(f"CSV de sesión: {session.session_csv}")
     return 0 if accepted_total > 0 else 2
@@ -774,6 +893,8 @@ def main() -> int:
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--list-poses", action="store_true")
     ap.add_argument("--check", action="store_true", help="Verifica puerto y detector, sin capturar")
+    ap.add_argument("--max-consecutive-errors", type=int, default=8,
+                    help="Fallos de frame consecutivos antes de detener la sesión (por defecto 8)")
     ap.add_argument("--min-face-width", type=int, default=100)
     ap.add_argument("--min-brightness", type=float, default=35.0)
     ap.add_argument("--max-brightness", type=float, default=225.0)
