@@ -46,6 +46,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 >
 > **Privacidad (2026-11-09):** usuario eligió **Opción A** — conservar el historial Git. Sin cambios en archivos; `.gitignore` sigue bloqueando nuevas fotografías.
 
+> **P2-CAPTURA-COMPLETA (2026-11-10 07:22):** UI con **botones de ratón** y auto-foco (las teclas no llegaban por pérdida de foco). **13/13 poses completadas, 86 fotos aceptadas** (objetivo 65). **10 frames corruptos rechazados** por el filtro de tamaño (42–47 KB). Dataset: **56 train / 15 validation / 15 test** por sesión+pose. **LBPH definitivo entrenado**: `modelos/lbph/modelo_lbph.yml`, SHA `B043…68DD0`, 100 % en validación y test. ⚠️ **El 100 % NO valida reconocimiento facial**: una sola identidad, sin desconocidos, umbral sin calibrar. Pendiente: P3/P6 para la causa raíz.
+
 ---
 
 ## 2. Plan por fases

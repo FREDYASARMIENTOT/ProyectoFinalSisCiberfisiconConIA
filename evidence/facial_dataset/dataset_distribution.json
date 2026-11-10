@@ -1,24 +1,94 @@
 {
   "metadata": "Fotografias\\Fredy\\metadata.csv",
-  "accepted_rows": 1,
-  "rejected_rows": 0,
-  "prepared": 1,
+  "accepted_rows": 86,
+  "rejected_rows": 10,
+  "prepared": 86,
   "skipped": [],
-  "groups": 1,
-  "validation_groups": [],
-  "test_groups": [],
+  "groups": 18,
+  "validation_groups": [
+    "20261110_070445|F01",
+    "20261110_070445|F03",
+    "20261110_070445|F05"
+  ],
+  "test_groups": [
+    "20261110_063138|F08",
+    "20261110_070445|F08",
+    "20261110_070445|F09"
+  ],
   "split_counts": {
-    "train": 1
+    "train": 56,
+    "test": 15,
+    "validation": 15
   },
   "by_pose": {
     "F01": {
       "train": 1,
+      "validation": 5,
+      "test": 0
+    },
+    "F03": {
+      "train": 5,
+      "validation": 5,
+      "test": 0
+    },
+    "F05": {
+      "train": 5,
+      "validation": 5,
+      "test": 0
+    },
+    "F06": {
+      "train": 10,
+      "validation": 0,
+      "test": 0
+    },
+    "F08": {
+      "train": 0,
+      "validation": 0,
+      "test": 10
+    },
+    "F02": {
+      "train": 5,
+      "validation": 0,
+      "test": 0
+    },
+    "F04": {
+      "train": 5,
+      "validation": 0,
+      "test": 0
+    },
+    "F07": {
+      "train": 5,
+      "validation": 0,
+      "test": 0
+    },
+    "F09": {
+      "train": 0,
+      "validation": 0,
+      "test": 5
+    },
+    "F10": {
+      "train": 5,
+      "validation": 0,
+      "test": 0
+    },
+    "F11": {
+      "train": 5,
+      "validation": 0,
+      "test": 0
+    },
+    "F12": {
+      "train": 5,
+      "validation": 0,
+      "test": 0
+    },
+    "F13": {
+      "train": 5,
       "validation": 0,
       "test": 0
     }
   },
   "min_accepted": 40,
-  "warning": "menos de min_accepted",
+  "warning": null,
   "image_size": 200,
   "equalized": true,
   "label": 1,

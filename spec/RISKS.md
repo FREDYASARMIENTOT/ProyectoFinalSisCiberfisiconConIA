@@ -51,7 +51,8 @@
 | R-36 | **FTDI no enumerado**: sin COM no hay diagnóstico ni captura | 3 | 4 | 12 | Cable de datos, puerto directo, LED, Administrador de dispositivos; no reinstalar driver a ciegas | Mitigado (COM11 recuperado) |
 | R-37 | **OV3660 falla intermitentemente en SCCB/I2C** aun con USB estable | 4 | 4 | 16 | Reseatar FFC con placa apagada, verificar 5 V/3V3 y cable; una sola lectura; no cambiar pinout | **Parcial**: 10/10 validación; corrupción bajo UI; falta fuente 5 V |
 | R-38 | **Dos procesos Python compiten por COM11** y corrompen frames | 3 | 4 | 12 | Mutex nombrado `Local\SisCiberfisicoCaptura_COM11`, log PID/estado, pruebas de bloqueo | Mitigado (verificado) |
-| R-39 | **Frames JPEG corruptos de forma intermitente y creciente** (~10 % → ~25 %) | 4 | 4 | 16 | Framebuffer y UART sanos; falta medición eléctrica (P3) y reseat FFC (P6) | **Acotado**: el frame nace mal en la ESP32; sospecha alimentación/contacto |
+| R-39 | **Frames JPEG corruptos de forma intermitente** (~10 %) | 4 | 4 | 16 | Filtro de tamaño anómalo rechaza los corruptos; falta causa raíz (P3/P6) | **Mitigado en dataset**: 10 rechazados, 86 limpios |
+| R-41 | **Reconocimiento facial no validado**: una sola identidad, umbral sin calibrar | 4 | 3 | 12 | Documentado como limitación; requiere datos autorizados de otras personas | **Abierto**: no declarar reconocimiento validado |
 | R-40 | **Fotografías faciales versionadas en Git** (`evidence/camera/`, commit `30a0850`) | 3 | 4 | 12 | `.gitignore` bloquea nuevas; auditoría en `GIT_BIOMETRIC_PRIVACY_AUDIT.md` | **Aceptado (Opción A)**: sin remotos ni tags; revisar antes de publicar |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)

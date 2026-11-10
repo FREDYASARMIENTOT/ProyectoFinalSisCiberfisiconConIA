@@ -214,9 +214,11 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | TR-02 | YuNet | ✅ PASS |
 | TR-03 | `LBPH_PILOT_REPORT.md` | ✅ PASS |
 | TR-04 | Modelo piloto | ✅ PASS |
-| TR-05 | Captura 13 poses | ⚠️ PARTIAL (F01; 0 fotos) |
-| TR-06 | 65 fotos | ⏳ 0/65 |
-| TR-07 | Split | ⚠️ PARTIAL |
-| TR-08 | LBPH final | ⛔ BLOCKED |
-| TR-09 | Inferencia | ⛔ BLOCKED |
-| TR-10 | Informes/hashes | ⚠️ PARTIAL |
+| TR-05 | Captura 13 poses | ✅ PASS (13/13 completas) |
+| TR-06 | 65 fotos | ✅ PASS (86 aceptadas) |
+| TR-07 | Split | ✅ PASS (56/15/15 por sesión+pose) |
+| TR-08 | LBPH final | ✅ PASS (`modelo_lbph.yml`, SHA `B043…68DD0`) |
+| TR-09 | Inferencia | ⚠️ PARTIAL (100 % con 1 sola identidad; sin desconocidos) |
+| TR-10 | Informes/hashes | ✅ PASS (`LBPH_FINAL_TRAINING_REPORT.md`) |
+| TR-11 | Filtro de tamaño anómalo | ✅ PASS (10 frames corruptos rechazados) |
+| TR-12 | UI con botones de ratón | ✅ PASS (clic verificado) |

@@ -1,0 +1,34 @@
+{
+  "mode": "final",
+  "pilot": false,
+  "train_samples": 56,
+  "validation_samples": 15,
+  "test_samples": 15,
+  "labels": [
+    1
+  ],
+  "params": {
+    "radius": 1,
+    "neighbors": 8,
+    "grid_x": 8,
+    "grid_y": 8,
+    "threshold": null
+  },
+  "accuracy_validation": 1.0,
+  "mean_confidence": 54.56,
+  "confusions": {
+    "1->1": 15
+  },
+  "errors": [],
+  "accuracy_test": 1.0,
+  "mean_confidence_test": 58.18,
+  "confusions_test": {
+    "1->1": 15
+  },
+  "errors_test": [],
+  "self_prediction": null,
+  "evaluation": "available",
+  "model_path": "modelos\\lbph\\modelo_lbph.yml",
+  "model_sha256": "B043DDEF6C2AC828CD1CAFC20B6BB0183F30041D36E45CB69B9F33E52DB68DD0",
+  "manifest": "Fotografias\\dataset\\dataset_manifest.csv"
+}
