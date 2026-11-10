@@ -1,9 +1,12 @@
 /*
- * Diagnóstico de memoria/PSRAM/framebuffer — NO CARGAR sin autorización.
+ * Diagnóstico de memoria, PSRAM y framebuffer — NO CARGAR sin autorización.
  *
- * No transmite JPEG ni usa Wi-Fi. Solo imprime métricas de heap/PSRAM y
- * valida el framebuffer antes de devolverlo. Misma cámara/pines/VGA que el
- * firmware de recuperación.
+ * Responde una sola pregunta: ¿el JPEG ya está corrupto DENTRO de la ESP32,
+ * antes de transmitirlo por UART?
+ *
+ * No transmite bytes JPEG ni usa Wi-Fi. Solo líneas de texto cortas.
+ * Misma cámara, pines, XCLK 20 MHz, VGA, JPEG, PSRAM y fb_count=1 que el
+ * firmware de recuperación instalado. No toca bootloader ni particiones.
  */
 
 #include "esp_camera.h"
@@ -29,25 +32,42 @@
 #define HREF_GPIO_NUM 23
 #define PCLK_GPIO_NUM 22
 
+#define DIAG_CYCLES 10
+#define CYCLE_DELAY_MS 800
+
+static uint32_t heap_free_prev = 0;
+static uint32_t psram_free_prev = 0;
+
 static void print_heap(const char *tag) {
-    Serial.printf(
-        "%s HEAP free=%u largest=%u min=%u PSRAM_FREE=%u PSRAM_LARGEST=%u PSRAM_MIN=%u STACK=%u\n",
-        tag,
-        (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
-        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
-        (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT),
-        (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
-        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM),
-        (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM),
-        (unsigned)uxTaskGetStackHighWaterMark(NULL));
+    uint32_t heap_free = (uint32_t)heap_caps_get_free_size(MALLOC_CAP_8BIT);
+    uint32_t heap_largest = (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+    uint32_t heap_min = (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT);
+    uint32_t psram_free = (uint32_t)heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+    uint32_t psram_largest = (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);
+    uint32_t psram_min = (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM);
+    uint32_t stack_free = (uint32_t)uxTaskGetStackHighWaterMark(NULL);
+
+    Serial.printf("%s HEAP_FREE=%u HEAP_LARGEST=%u HEAP_MIN=%u "
+                  "PSRAM_FREE=%u PSRAM_LARGEST=%u PSRAM_MIN=%u STACK_FREE=%u\n",
+                  tag, heap_free, heap_largest, heap_min,
+                  psram_free, psram_largest, psram_min, stack_free);
+}
+
+/* Comprueba marcadores JPEG sin copiar el buffer. */
+static bool jpeg_soi(const camera_fb_t *fb) {
+    return fb->len >= 2 && fb->buf[0] == 0xFF && fb->buf[1] == 0xD8;
+}
+
+static bool jpeg_eoi(const camera_fb_t *fb) {
+    return fb->len >= 2 && fb->buf[fb->len - 2] == 0xFF && fb->buf[fb->len - 1] == 0xD9;
 }
 
 void setup() {
     Serial.begin(115200);
     delay(1200);
     Serial.println();
-    Serial.println("=== ESP32-CAM MEM DIAG (NO CAPTURA) ===");
-    Serial.printf("Chip: %s rev %d | Flash: %u | PSRAM: %d (%u)\n",
+    Serial.println("MEM_DIAG_START");
+    Serial.printf("CHIP=%s REV=%d FLASH=%u PSRAM_FOUND=%d PSRAM_SIZE=%u\n",
                   ESP.getChipModel(), ESP.getChipRevision(),
                   (unsigned)ESP.getFlashChipSize(),
                   (int)psramFound(), (unsigned)ESP.getPsramSize());
@@ -81,33 +101,76 @@ void setup() {
     config.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
 
     esp_err_t err = esp_camera_init(&config);
-    Serial.printf("esp_camera_init(VGA) -> 0x%x (%s)\n", err, esp_err_to_name(err));
+    Serial.printf("CAMERA_INIT=0x%x (%s)\n", err, esp_err_to_name(err));
     if (err != ESP_OK) {
-        Serial.println("CAMARA NO INICIALIZADA");
+        Serial.println("CAMARA_NO_INICIALIZADA");
+        Serial.println("MEM_DIAG_END");
         return;
     }
     sensor_t *s = esp_camera_sensor_get();
-    Serial.printf("Sensor: PID=0x%02X\n", s ? s->id.PID : 0);
+    Serial.printf("SENSOR_PID=0x%02X\n", s ? s->id.PID : 0);
     print_heap("INIT");
 
-    for (int i = 1; i <= 10; i++) {
-        print_heap("BEFORE");
+    int ok_frames = 0;
+    int bad_frames = 0;
+
+    for (int i = 1; i <= DIAG_CYCLES; i++) {
+        Serial.printf("CYCLE=%d\n", i);
+
+        print_heap("BEFORE_GET");
+        heap_free_prev = (uint32_t)heap_caps_get_free_size(MALLOC_CAP_8BIT);
+        psram_free_prev = (uint32_t)heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+
         camera_fb_t *fb = esp_camera_fb_get();
         if (!fb) {
-            Serial.printf("FRAME %d FB_NULL\n", i);
-            print_heap("AFTER_NULL");
-            delay(1000);
+            Serial.printf("FB_GET=NULL\n");
+            print_heap("AFTER_GET_NULL");
+            bad_frames++;
+            delay(CYCLE_DELAY_MS);
             continue;
         }
-        Serial.printf("FRAME %d len=%u w=%u h=%u fmt=%d first=%02X%02X last=%02X%02X\n",
-                      i, (unsigned)fb->len, fb->width, fb->height, (int)fb->format,
-                      fb->len >= 2 ? fb->buf[0] : 0, fb->len >= 2 ? fb->buf[1] : 0,
+        Serial.printf("FB_GET=OK\n");
+        print_heap("AFTER_GET");
+
+        bool soi = jpeg_soi(fb);
+        bool eoi = jpeg_eoi(fb);
+        bool dims_ok = (fb->width == 640 && fb->height == 480);
+
+        Serial.printf("FB_LEN=%u W=%u H=%u FMT=%d\n",
+                      (unsigned)fb->len, (unsigned)fb->width,
+                      (unsigned)fb->height, (int)fb->format);
+        Serial.printf("JPEG_SOI=%s JPEG_EOI=%s DIMS_640x480=%s\n",
+                      soi ? "PASS" : "FAIL", eoi ? "PASS" : "FAIL",
+                      dims_ok ? "PASS" : "FAIL");
+        Serial.printf("FB_FIRST=%02X%02X FB_LAST=%02X%02X\n",
+                      fb->len >= 2 ? fb->buf[0] : 0,
+                      fb->len >= 2 ? fb->buf[1] : 0,
                       fb->len >= 2 ? fb->buf[fb->len - 2] : 0,
                       fb->len >= 2 ? fb->buf[fb->len - 1] : 0);
+
+        if (soi && eoi && dims_ok && fb->len > 0) {
+            ok_frames++;
+            Serial.println("FB_VALID=YES");
+        } else {
+            bad_frames++;
+            Serial.println("FB_VALID=NO");
+        }
+
         esp_camera_fb_return(fb);
-        print_heap("AFTER");
-        delay(1000);
+        Serial.println("FB_RETURN=CALLED");
+        print_heap("AFTER_RETURN");
+
+        uint32_t heap_now = (uint32_t)heap_caps_get_free_size(MALLOC_CAP_8BIT);
+        uint32_t psram_now = (uint32_t)heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+        Serial.printf("DELTA_HEAP_VS_BEFORE=%d DELTA_PSRAM_VS_BEFORE=%d\n",
+                      (int)heap_now - (int)heap_free_prev,
+                      (int)psram_now - (int)psram_free_prev);
+
+        delay(CYCLE_DELAY_MS);
     }
+
+    Serial.printf("SUMMARY OK_FRAMES=%d BAD_FRAMES=%d\n", ok_frames, bad_frames);
+    print_heap("FINAL");
     Serial.println("MEM_DIAG_END");
 }
 
