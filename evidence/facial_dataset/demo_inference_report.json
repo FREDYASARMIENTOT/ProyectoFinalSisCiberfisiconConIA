@@ -1,0 +1,24 @@
+{
+  "generated": "2026-11-10T07:32:26-05:00",
+  "model": "modelos\\lbph\\modelo_lbph.yml",
+  "model_sha256": "B043DDEF6C2AC828CD1CAFC20B6BB0183F30041D36E45CB69B9F33E52DB68DD0",
+  "threshold": 75.0,
+  "identities": {
+    "1": "Fredy"
+  },
+  "frames_ok": 0,
+  "frames_corrupt": 0,
+  "frames_with_face": 0,
+  "verdicts": {
+    "conocido": 0,
+    "desconocido": 0,
+    "sin_rostro": 0
+  },
+  "distance_min": null,
+  "distance_max": null,
+  "distance_mean": null,
+  "latency_ms_mean": null,
+  "latency_ms_min": null,
+  "latency_ms_max": null,
+  "limitation": "Una sola identidad: el modelo siempre predice esa clase. No hay validacion multiclase ni rechazo de desconocidos calibrado."
+}
