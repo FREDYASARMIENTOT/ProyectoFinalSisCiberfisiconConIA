@@ -563,8 +563,7 @@ def draw_overlay(
         f"{pose['code']} | {pose['description']}",
         f"{phase}: {hint}",
         pose["instruction"],
-        f"Aceptadas {accepted_count}/{target} | ENTER=empezar  C=capturar",
-        "N=siguiente  R=repetir pose  S=saltar  V=revisar  F=finalizar  Q=salir",
+        f"Aceptadas {accepted_count}/{target}",
     ]
     if quality.face_detected:
         lines.append(
@@ -584,28 +583,145 @@ def draw_overlay(
     return out
 
 
-def review_images(paths: list[Path]) -> None:
+# --- Botones con ratón (la ventana de OpenCV pierde el foco del teclado) ---
+
+BUTTON_H = 40
+BUTTON_GAP = 8
+BUTTON_ROWS = (484, 532)
+CANVAS_H = 586
+BUTTON_FONT = 0.42
+
+
+def _button_width(label: str) -> int:
+    """Ancho real del texto con la fuente usada, más margen."""
+    (tw, _), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, BUTTON_FONT, 1)
+    return tw + 20
+
+
+@dataclass
+class UiButton:
+    key: str
+    label: str
+    x: int
+    y: int
+    w: int
+    h: int
+
+    def hit(self, px: int, py: int) -> bool:
+        return self.x <= px <= self.x + self.w and self.y <= py <= self.y + self.h
+
+
+def build_buttons(phase: str, width: int = 640) -> list[UiButton]:
+    """Botones según la fase, repartidos en filas si no caben."""
+    if phase == "PREPARACION":
+        specs = [("start", "EMPEZAR POSE"), ("skip", "SALTAR"), ("finish", "FINALIZAR"), ("quit", "SALIR")]
+    elif phase == "COMPLETADA":
+        specs = [("next", "SIGUIENTE POSE"), ("repeat", "REPETIR POSE"), ("review", "REVISAR"), ("quit", "SALIR")]
+    else:
+        specs = [("capture", "CAPTURAR"), ("next", "SIGUIENTE POSE"), ("repeat", "REPETIR"),
+                 ("review", "REVISAR"), ("finish", "FINALIZAR"), ("quit", "SALIR")]
+    buttons: list[UiButton] = []
+    row = 0
+    x = 8
+    for key, label in specs:
+        w = _button_width(label)
+        if x + w > width - 8 and x > 8:
+            row += 1
+            x = 8
+        y = BUTTON_ROWS[min(row, len(BUTTON_ROWS) - 1)]
+        buttons.append(UiButton(key, label, x, y, w, BUTTON_H))
+        x += w + BUTTON_GAP
+    return buttons
+
+
+def draw_buttons(frame: np.ndarray, buttons: list[UiButton], hover: str | None = None) -> np.ndarray:
+    out = frame
+    for b in buttons:
+        base = (70, 130, 60) if b.key in ("capture", "start", "next") else (95, 95, 95)
+        if b.key in ("quit", "finish"):
+            base = (60, 60, 170)
+        color = tuple(min(255, int(c * 1.35)) for c in base) if hover == b.key else base
+        cv2.rectangle(out, (b.x, b.y), (b.x + b.w, b.y + b.h), color, -1)
+        cv2.rectangle(out, (b.x, b.y), (b.x + b.w, b.y + b.h), (255, 255, 255), 1)
+        size = cv2.getTextSize(b.label, cv2.FONT_HERSHEY_SIMPLEX, BUTTON_FONT, 1)[0]
+        tx = b.x + max(4, (b.w - size[0]) // 2)
+        ty = b.y + (b.h + size[1]) // 2
+        cv2.putText(out, b.label, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, BUTTON_FONT, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(out, b.label, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, BUTTON_FONT, (255, 255, 255), 1, cv2.LINE_AA)
+    return out
+
+
+def show_frame(window: str, view: np.ndarray, buttons: list[UiButton], state: dict, delay: int = 30) -> int:
+    """Muestra el frame con botones y devuelve la acción: tecla ASCII o clave de botón."""
+    draw_buttons(view, buttons, state.get("hover"))
+    cv2.imshow(window, view)
+    return cv2.waitKey(delay) & 0xFF
+
+
+def focus_window(title: str) -> None:
+    """Trae la ventana de OpenCV al frente (evita que pierda foco y teclas)."""
+    try:
+        hwnd = ctypes.windll.user32.FindWindowW(None, title)
+        if hwnd:
+            ctypes.windll.user32.SetForegroundWindow(hwnd)
+    except Exception:
+        pass
+
+
+def install_mouse(window: str, buttons_ref: dict, state: dict) -> None:
+    """Registra el clic de ratón sobre los botones."""
+
+    def on_mouse(event, x, y, flags, param):
+        buttons = buttons_ref.get("list", [])
+        state["hover"] = None
+        for b in buttons:
+            if b.hit(x, y):
+                state["hover"] = b.key
+                break
+        if event == cv2.EVENT_LBUTTONDOWN:
+            for b in buttons:
+                if b.hit(x, y):
+                    state["click"] = b.key
+                    print(f"[UI] clic en {b.label}")
+                    break
+
+    cv2.setMouseCallback(window, on_mouse)
+
+
+def review_images(paths: list[Path], window: str = "Revision Fase 2 (n/b=q)") -> None:
+    """Revisión rápida: avanza sola cada 2 s y también acepta teclas/clic.
+
+    No bloquea: si el teclado no llega (ventana sin foco), cierra igual.
+    """
     if not paths:
         print("No hay imagenes para revisar.")
         return
     idx = 0
-    while True:
+    deadline = time.time() + 2.0 * len(paths) + 5
+    while time.time() < deadline:
         path = paths[idx]
         img = cv2.imread(str(path))
-        if img is not None:
-            cv2.putText(img, f"{idx + 1}/{len(paths)}  {path.name}", (10, 25),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 3, cv2.LINE_AA)
-            cv2.putText(img, f"{idx + 1}/{len(paths)}  {path.name}", (10, 25),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
-            cv2.imshow("Revision Fase 2 (n/b=q)", img)
-        key = cv2.waitKey(0) & 0xFF
-        if key in (ord("q"), 27):
+        if img is None:
+            print(f"No se pudo leer {path}")
             break
-        if key in (ord("n"), 83, 3):
-            idx = min(len(paths) - 1, idx + 1)
-        elif key in (ord("b"), 81, 2):
-            idx = max(0, idx - 1)
-    cv2.destroyWindow("Revision Fase 2 (n/b=q)")
+        view = cv2.resize(img, (640, 480), interpolation=cv2.INTER_AREA)
+        label = f"{idx + 1}/{len(paths)}  {path.name}"[:60]
+        cv2.putText(view, _ascii(label), (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(view, _ascii(label), (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.putText(view, "Avance automatico; cualquier tecla o clic para cerrar", (8, 460),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.45, (200, 200, 200), 1, cv2.LINE_AA)
+        canvas = cv2.copyMakeBorder(view, 0, CANVAS_H - 480, 0, 0, cv2.BORDER_CONSTANT, value=(25, 25, 25))
+        cv2.imshow(window, canvas)
+        key = cv2.waitKey(1500) & 0xFF
+        if key != 255:
+            break
+        idx += 1
+        if idx >= len(paths):
+            break
+    try:
+        cv2.destroyWindow(window)
+    except cv2.error:
+        pass
 
 
 def parse_poses(value: str | None) -> list[dict]:
@@ -643,13 +759,38 @@ def run_session(args: argparse.Namespace) -> int:
         cam.wait_ready()
         instance.set_state("ready")
     window_name = "Fase 2 - Captura facial (ESP32-CAM)"
+    buttons_ref: dict = {"list": []}
+    ui_state: dict = {"hover": None, "click": None, "last_focus": 0.0, "refocus": not args.no_refocus}
+    canvas_h = CANVAS_H
     try:
-        cv2.namedWindow(window_name, cv2.WINDOW_AUTOSIZE)
-        cv2.moveWindow(window_name, 100, 100)
+        cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+        cv2.resizeWindow(window_name, 640, CANVAS_H)
+        cv2.moveWindow(window_name, 80, 40)
+        install_mouse(window_name, buttons_ref, ui_state)
     except cv2.error:
         pass
+
+    def present(view: np.ndarray, phase: str) -> tuple[int, bool]:
+        """Muestra el frame con botones; devuelve (tecla, hubo_clic_en_botones)."""
+        buttons = build_buttons(phase)
+        buttons_ref["list"] = buttons
+        canvas = cv2.copyMakeBorder(
+            view, 0, max(0, canvas_h - view.shape[0]), 0, 0, cv2.BORDER_CONSTANT, value=(25, 25, 25)
+        )
+        draw_buttons(canvas, buttons, ui_state.get("hover"))
+        cv2.imshow(window_name, canvas)
+        now = time.time()
+        if ui_state.get("refocus", True) and now - ui_state.get("last_focus", 0) > 2.0:
+            ui_state["last_focus"] = now
+            focus_window(window_name)
+        key = cv2.waitKey(30) & 0xFF
+        clicked = ui_state.get("click")
+        ui_state["click"] = None
+        return (key, clicked)
+
     accepted_total = 0
     rejected_total = 0
+    finish_requested = False
     per_pose: dict[str, dict[str, int]] = {}
     error_log = ErrorLog(path=session.errors, max_consecutive=args.max_consecutive_errors)
     try:
@@ -698,7 +839,8 @@ def run_session(args: argparse.Namespace) -> int:
 
             quit_requested = False
             skip_pose = False
-            print("\n  PREPARACION: acomodate y pulsa ENTER cuando estes listo.")
+            repeat_pose = False
+            print("\n  PREPARACION: acomodate y usa el boton EMPEZAR POSE.")
             while not quit_requested:
                 try:
                     frame_bytes = cam.frame("P", legacy_reset=args.legacy_reset)
@@ -727,20 +869,20 @@ def run_session(args: argparse.Namespace) -> int:
                     recent_hashes=tuple(session.recent_hashes),
                 )
                 view = draw_overlay(image, pose, quality, accepted, target,
-                                    phase="PREPARACION", hint="Pulsa ENTER cuando estes listo")
-                cv2.imshow(window_name, view)
-                key = cv2.waitKey(30) & 0xFF
-                if key in (ord("q"), ord("f")):
+                                    phase="PREPARACION", hint="Clic en EMPEZAR POSE")
+                key, clicked = present(view, "PREPARACION")
+                if clicked in ("quit",) or key in (ord("q"), ord("f")):
                     quit_requested = True
                     break
-                if key == ord("v"):
-                    review_images(session.saved_paths)
-                    continue
-                if key in (ord("n"), ord("s")):
+                if clicked == "finish":
+                    quit_requested = True
+                    finish_requested = True
+                    break
+                if clicked == "skip" or key in (ord("n"), ord("s")):
                     skip_pose = True
                     break
-                if key in (13, 32):
-                    print("  Listo. Captura con C; N para terminar esta pose.")
+                if clicked == "start" or key in (13, 32):
+                    print("  Listo. Captura con el boton CAPTURAR; SIGUIENTE POSE para terminar.")
                     break
                 if key == ord("c"):
                     print("  Primero pulsa ENTER para empezar la pose.")
@@ -780,36 +922,36 @@ def run_session(args: argparse.Namespace) -> int:
                     recent_hashes=tuple(session.recent_hashes),
                 )
                 phase = "PAUSA" if paused else "CAPTURA"
-                hint = "Pulsa P para continuar" if paused else "Pulsa C para capturar"
+                hint = "En pausa" if paused else "Clic en CAPTURAR"
                 view = draw_overlay(image, pose, quality, accepted, target, phase=phase, hint=hint)
-                cv2.imshow(window_name, view)
-                key = cv2.waitKey(30) & 0xFF
-                if key == ord("q"):
+                key, clicked = present(view, phase)
+                if clicked == "quit" or key == ord("q"):
                     quit_requested = True
                     break
-                if key == ord("f"):
+                if clicked == "finish" or key == ord("f"):
                     quit_requested = True
+                    finish_requested = True
                     print("  Sesion finalizada por el usuario.")
+                    break
+                if clicked == "review" or key == ord("v"):
+                    review_images(session.saved_paths)
+                    continue
+                if clicked == "next" or key == ord("n"):
                     break
                 if key == ord("p"):
                     paused = not paused
                     print("  PAUSA" if paused else "  Reanudado")
                     continue
-                if key == ord("v"):
-                    review_images(session.saved_paths)
-                    continue
                 if paused:
                     continue
-                if key == ord("n"):
-                    break
                 if key == ord("s"):
                     print(f"  {pose['code']} saltada.")
                     break
-                if key == ord("r"):
+                if clicked == "repeat" or key == ord("r"):
                     accepted = 0
                     print("  Repetir pose: contador reiniciado.")
                     continue
-                if key == ord("c"):
+                if clicked == "capture" or key == ord("c"):
                     seq += 1
                     try:
                         frame_bytes = cam.frame("C", legacy_reset=args.legacy_reset)
@@ -845,18 +987,23 @@ def run_session(args: argparse.Namespace) -> int:
             # Pausa de fin de pose: no avanza hasta que el usuario lo autorice.
             while not quit_requested:
                 view = draw_overlay(image, pose, quality, accepted, target,
-                                    phase="POSE COMPLETADA", hint="Pulsa ENTER para continuar")
-                cv2.imshow(window_name, view)
-                key = cv2.waitKey(30) & 0xFF
-                if key in (13, 32, ord("n")):
+                                    phase="POSE COMPLETADA", hint="Elige SIGUIENTE o REPETIR")
+                key, clicked = present(view, "COMPLETADA")
+                if clicked == "next" or key in (13, 32, ord("n")):
                     break
-                if key == ord("v"):
+                if clicked == "repeat":
+                    repeat_pose = True
+                    break
+                if clicked == "review" or key == ord("v"):
                     review_images(session.saved_paths)
                     continue
-                if key in (ord("q"), ord("f")):
+                if clicked == "quit" or key in (ord("q"), ord("f")):
                     quit_requested = True
                     break
-            if quit_requested:
+            if repeat_pose and not quit_requested:
+                print("  Repetir pose solicitado.")
+                continue
+            if quit_requested or finish_requested:
                 print("Sesion interrumpida por el usuario.")
                 break
     finally:
@@ -890,6 +1037,8 @@ def main() -> int:
     ap.add_argument("--legacy-reset", action="store_true", help="Firmware one-shot: reset por frame")
     ap.add_argument("--capture-now", action="store_true", help="Captura sin ventana (requiere autorización)")
     ap.add_argument("--no-window", action="store_true", help="Sin ventana; solo con --capture-now")
+    ap.add_argument("--no-refocus", action="store_true",
+                    help="No traer la ventana al frente (util si usas otra ventana a la vez)")
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--list-poses", action="store_true")
     ap.add_argument("--check", action="store_true", help="Verifica puerto y detector, sin capturar")
