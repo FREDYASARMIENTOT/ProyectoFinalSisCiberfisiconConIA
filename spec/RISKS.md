@@ -51,7 +51,8 @@
 | R-36 | **FTDI no enumerado**: sin COM no hay diagnóstico ni captura | 3 | 4 | 12 | Cable de datos, puerto directo, LED, Administrador de dispositivos; no reinstalar driver a ciegas | Mitigado (COM11 recuperado) |
 | R-37 | **OV3660 falla intermitentemente en SCCB/I2C** aun con USB estable | 4 | 4 | 16 | Reseatar FFC con placa apagada, verificar 5 V/3V3 y cable; una sola lectura; no cambiar pinout | **Parcial**: 10/10 validación; corrupción bajo UI; falta fuente 5 V |
 | R-38 | **Dos procesos Python compiten por COM11** y corrompen frames | 3 | 4 | 12 | Mutex nombrado `Local\SisCiberfisicoCaptura_COM11`, log PID/estado, pruebas de bloqueo | Mitigado (verificado) |
-| R-39 | **Frames JPEG corruptos/truncados en el primer frame** (headless y GUI), origen no determinado | 4 | 4 | 16 | Diagnóstico diferencial (`RESOURCE_DIAGNOSTIC_REPORT.md`); descartar host; medir framebuffer/heap ESP32 con sketch no cargado | **Abierto**: host y GUI descartados; causa ESP32/UART/alimentación pendiente |
+| R-39 | **Frames JPEG corruptos/truncados en el primer frame** (headless y GUI), origen no determinado | 4 | 4 | 16 | Diagnóstico diferencial (`RESOURCE_DIAGNOSTIC_REPORT.md`); descartar host; medir framebuffer/heap ESP32 con sketch no cargado | **Acotado**: framebuffer ESP32 íntegro 10/10; causa en UART/FTDI o alimentación |
+| R-40 | **Fotografías faciales versionadas en Git** (`evidence/camera/`, commit `30a0850`) | 3 | 4 | 12 | `.gitignore` bloquea nuevas; auditoría en `GIT_BIOMETRIC_PRIVACY_AUDIT.md`; sin remotos ni tags | **Abierto**: requiere decisión A/B/C del usuario |
 
 ## 2. Riesgos prioritarios (exposición ≥ 12)
 

@@ -38,6 +38,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 
 > **P2-FINAL-RECOVERY (2026-11-08 20:12):** corregida concurrencia COM11 con mutex y parser JPEG; **10/10 frames** 640×480 en validación. La UI abrió, pero el preview produjo frames de 38–59 KB sin EOI y se cerró; **0/65**. Decisión posterior (P2-RESOURCE-04): **NO COMPRAR / MEDIR**. La recomendación previa de comprar fuente 5 V queda **suspendida** hasta medir framebuffer y heap/PSRAM del ESP32 con `firmware/esp32cam_mem_diag/` (no cargado; requiere autorización app-only).
 
+> **P2-MEMORY-DIAG-05 (2026-11-09 22:33):** cargado `esp32cam_mem_diag` (app-only `0x10000`, SHA `712C…F545`, verificado). Resultado: **10/10 framebuffers íntegros** (SOI/EOI/640×480), heap y PSRAM con delta 0 en 10 ciclos, sin fuga ni fragmentación. **La corrupción no está en la ESP32: ocurre en la transmisión UART/FTDI o en la recepción.** Pendiente: recargar el firmware de captura (autorización aparte) y comparar longitud declarada vs recibida; medir 5 V/3V3. La placa ahora tiene el diagnóstico, no el firmware de captura.
+
 ---
 
 ## 2. Plan por fases
