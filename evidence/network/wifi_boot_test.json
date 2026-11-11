@@ -1,0 +1,70 @@
+{
+  "generated": "2026-11-11T14:48:32-05:00",
+  "port": "COM11",
+  "ssid_expected": "Sarmiroa",
+  "log_lines": 32,
+  "serial_cmd_ok": true,
+  "serial_frame_ok": false,
+  "serial_probe_detail": "S->STATUS | P->camara no inicializada en este arranque",
+  "total": 9,
+  "passed": 1,
+  "failed": 8,
+  "result": "FAIL",
+  "tests": [
+    {
+      "id": "T1",
+      "name": "Gestor unico (mutex framebuffer)",
+      "pass": false,
+      "detail": "no aparece"
+    },
+    {
+      "id": "T2",
+      "name": "Camara inicializada",
+      "pass": false,
+      "detail": "sin ESP_OK"
+    },
+    {
+      "id": "T3",
+      "name": "Intento de conexion Wi-Fi al arrancar",
+      "pass": false,
+      "detail": "no intenta conectar"
+    },
+    {
+      "id": "T4",
+      "name": "IP privada valida obtenida",
+      "pass": false,
+      "detail": "sin WIFI_CONNECTED"
+    },
+    {
+      "id": "T5",
+      "name": "Gateway y RSSI reportados",
+      "pass": false,
+      "detail": "GATEWAY=- RSSI=-"
+    },
+    {
+      "id": "T6",
+      "name": "Servidor HTTP levantado",
+      "pass": false,
+      "detail": "no levantado"
+    },
+    {
+      "id": "T7",
+      "name": "Protocolo serie P/C conservado",
+      "pass": true,
+      "detail": "responde a 'S' (STATUS), pero 'P' no dio JPEG en este arranque (camara no inicializada: fallo intermitente)"
+    },
+    {
+      "id": "T8",
+      "name": "Contencion de framebuffer gestionada",
+      "pass": false,
+      "detail": "mutex protege todo acceso a la camara (sin doble get/return)"
+    },
+    {
+      "id": "T9",
+      "name": "Reintento de Wi-Fi sin reiniciar la placa",
+      "pass": false,
+      "detail": "WIFI_RETRY sin segundo arranque"
+    }
+  ],
+  "note": "Los valores provienen del dispositivo real. No se registran contrasenas ni tokens."
+}

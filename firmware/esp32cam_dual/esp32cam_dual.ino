@@ -1,0 +1,522 @@
+/*
+ * ESP32-CAM — Firmware DUAL: USB serie (P/C) + Wi-Fi HTTP (MJPEG).
+ * ================================================================
+ * SDD-P3-WIFI-01 · FASE 4: un UNICO propietario del sensor y del framebuffer.
+ *
+ * PROBLEMA QUE RESUELVE
+ * ---------------------
+ * El firmware Wi-Fi puro perdia el protocolo serie P/C: al flashearlo se
+ * perdia la inferencia por USB y, si el Wi-Fi fallaba, no quedaba ninguna
+ * fuente. Este sketch mantiene AMBAS interfaces sobre un solo gestor de
+ * camara, para que la regla "USB primero" se aplique en la webapp sin
+ * conflicto de recursos.
+ *
+ * ARQUITECTURA (requisito de FASE 4)
+ * ----------------------------------
+ *   - g_fbMutex protege TODA llamada a esp_camera_fb_get()/fb_return().
+ *   - Nadie mas llama a la API de camara: solo acquireFrame()/releaseFrame().
+ *   - El handler HTTP y el bucle serie compiten por el mismo mutex, con
+ *     timeout corto: si uno esta capturando, el otro espera o se salta el
+ *     turno (nunca hay doble get ni doble return).
+ *   - Un solo frame en vuelo a la vez => sin bloqueos del sensor ni reinicios.
+ *
+ * COMPATIBILIDAD
+ * --------------
+ *   USB  : cmd P (preview) / C (captura) / S (estado) -> JPEG_BEGIN/END
+ *   Wi-Fi: /mjpeg /stream /capture /health /api/status /api/control /control
+ *   El protocolo serie es IDENTICO al de esp32cam_capture_recovery, asi que
+ *   src/captura_facial.py y src/demo_inferencia.py siguen funcionando.
+ *
+ * Requiere config/secrets.h (no versionado).
+ */
+
+#include "esp_camera.h"
+#include "sensor.h"
+#include "esp_http_server.h"
+#include "esp_timer.h"
+#include "esp_wifi.h"
+#include "freertos/semphr.h"
+#include <WiFi.h>
+
+// --- Secretos (no versionado) --------------------------------------------
+#if __has_include("secrets.h")
+  #include "secrets.h"
+#elif __has_include("../../config/secrets.h")
+  #include "../../config/secrets.h"
+#else
+  #error "Falta config/secrets.h. Copia config/secrets.example.h y rellena tus credenciales."
+#endif
+
+#ifndef DEVICE_ID
+  #define DEVICE_ID "esp32cam"
+#endif
+#ifndef DEVICE_TOKEN
+  #define DEVICE_TOKEN ""
+#endif
+
+// --- Pinout validado (no se cambia: la camara ya funciona) ---------------
+#define PWDN_GPIO_NUM     32
+#define RESET_GPIO_NUM    -1
+#define XCLK_GPIO_NUM      0
+#define SIOD_GPIO_NUM     26
+#define SIOC_GPIO_NUM     27
+#define Y9_GPIO_NUM       35
+#define Y8_GPIO_NUM       34
+#define Y7_GPIO_NUM       39
+#define Y6_GPIO_NUM       36
+#define Y5_GPIO_NUM       21
+#define Y4_GPIO_NUM       19
+#define Y3_GPIO_NUM       18
+#define Y2_GPIO_NUM        5
+#define VSYNC_GPIO_NUM    25
+#define HREF_GPIO_NUM     23
+#define PCLK_GPIO_NUM     22
+
+#define LED_GPIO_NUM       4
+#define SERIAL_BAUD   115200
+#define WARMUP_FRAMES      4
+#define FW_VERSION   "3.0.0-dual"
+#define BOUNDARY     "frame"
+
+// Timeout para tomar el mutex de camara. Corto a proposito: si la otra
+// interfaz esta capturando, preferimos saltarnos el turno antes que bloquear.
+#define FB_MUTEX_TIMEOUT_MS 1500
+
+static sensor_t *g_sensor = nullptr;
+static SemaphoreHandle_t g_fbMutex = nullptr;
+static bool g_led = false;
+static unsigned long g_boot_ms = 0;
+static uint32_t g_frames_served = 0;   // frames entregados por HTTP
+static uint32_t g_serial_frames = 0;   // frames entregados por serie
+static uint32_t g_fb_busy_skips = 0;   // veces que se cedio el turno
+
+// =========================================================================
+//  GESTOR UNICO DE CAMARA
+// =========================================================================
+
+// Toma el mutex. Devuelve false si la otra interfaz lo tiene ocupado.
+static bool fbLock(uint32_t timeout_ms = FB_MUTEX_TIMEOUT_MS) {
+    if (g_fbMutex == nullptr) return false;
+    if (xSemaphoreTake(g_fbMutex, pdMS_TO_TICKS(timeout_ms)) == pdTRUE) return true;
+    g_fb_busy_skips++;
+    return false;
+}
+
+static void fbUnlock() {
+    if (g_fbMutex != nullptr) xSemaphoreGive(g_fbMutex);
+}
+
+// UNICO punto de acceso al framebuffer, compartido por serie y HTTP.
+// El llamador DEBE liberar con releaseFrame().
+static camera_fb_t *acquireFrame(uint32_t timeout_ms = FB_MUTEX_TIMEOUT_MS) {
+    if (g_sensor == nullptr) return nullptr;
+    if (!fbLock(timeout_ms)) return nullptr;
+    camera_fb_t *fb = esp_camera_fb_get();
+    if (fb == nullptr) {
+        fbUnlock();       // no dejamos el mutex tomado si no hubo frame
+        return nullptr;
+    }
+    return fb;
+}
+
+static void releaseFrame(camera_fb_t *fb) {
+    if (fb != nullptr) esp_camera_fb_return(fb);
+    fbUnlock();
+}
+
+// =========================================================================
+//  CAMARA: inicializacion (identica al firmware validado)
+// =========================================================================
+static void cameraPowerCycle() {
+    pinMode(PWDN_GPIO_NUM, OUTPUT);
+    digitalWrite(PWDN_GPIO_NUM, HIGH);
+    delay(20);
+    digitalWrite(PWDN_GPIO_NUM, LOW);
+    delay(200);
+}
+
+static void sccbBusRecovery() {
+    pinMode(SIOD_GPIO_NUM, INPUT_PULLUP);
+    pinMode(SIOC_GPIO_NUM, INPUT_PULLUP);
+    delay(2);
+    for (int i = 0; i < 9; i++) {
+        pinMode(SIOC_GPIO_NUM, OUTPUT_OPEN_DRAIN);
+        digitalWrite(SIOC_GPIO_NUM, LOW);
+        delayMicroseconds(5);
+        digitalWrite(SIOC_GPIO_NUM, HIGH);
+        delayMicroseconds(5);
+    }
+    pinMode(SIOD_GPIO_NUM, OUTPUT_OPEN_DRAIN);
+    digitalWrite(SIOD_GPIO_NUM, LOW);
+    delayMicroseconds(5);
+    digitalWrite(SIOC_GPIO_NUM, HIGH);
+    delayMicroseconds(5);
+    digitalWrite(SIOD_GPIO_NUM, HIGH);
+    delayMicroseconds(5);
+    pinMode(SIOD_GPIO_NUM, INPUT_PULLUP);
+    pinMode(SIOC_GPIO_NUM, INPUT_PULLUP);
+    delay(2);
+}
+
+static bool initCamera() {
+    cameraPowerCycle();
+    sccbBusRecovery();
+    delay(100);
+
+    camera_config_t config = {};
+    config.ledc_channel = LEDC_CHANNEL_0;
+    config.ledc_timer = LEDC_TIMER_0;
+    config.pin_d0 = Y2_GPIO_NUM;
+    config.pin_d1 = Y3_GPIO_NUM;
+    config.pin_d2 = Y4_GPIO_NUM;
+    config.pin_d3 = Y5_GPIO_NUM;
+    config.pin_d4 = Y6_GPIO_NUM;
+    config.pin_d5 = Y7_GPIO_NUM;
+    config.pin_d6 = Y8_GPIO_NUM;
+    config.pin_d7 = Y9_GPIO_NUM;
+    config.pin_xclk = XCLK_GPIO_NUM;
+    config.pin_pclk = PCLK_GPIO_NUM;
+    config.pin_vsync = VSYNC_GPIO_NUM;
+    config.pin_href = HREF_GPIO_NUM;
+    config.pin_sccb_sda = SIOD_GPIO_NUM;
+    config.pin_sccb_scl = SIOC_GPIO_NUM;
+    config.pin_pwdn = PWDN_GPIO_NUM;
+    config.pin_reset = RESET_GPIO_NUM;
+    config.xclk_freq_hz = 20000000;
+    config.pixel_format = PIXFORMAT_JPEG;
+    config.frame_size = FRAMESIZE_VGA;      // VGA validado; no se cambia
+    config.jpeg_quality = 12;
+    // 2 framebuffers: uno se sirve mientras el otro se llena. Sin esto el
+    // stream por Wi-Fi se entrecorta al compartir con el serie.
+    config.fb_count = psramFound() ? 2 : 1;
+    config.fb_location = psramFound() ? CAMERA_FB_IN_PSRAM : CAMERA_FB_IN_DRAM;
+    config.grab_mode = CAMERA_GRAB_LATEST;
+
+    esp_err_t err = esp_camera_init(&config);
+    Serial.printf("CAMERA_INIT=%s (0x%x)\n", esp_err_to_name(err), err);
+    if (err != ESP_OK) return false;
+    g_sensor = esp_camera_sensor_get();
+    if (g_sensor == nullptr) {
+        Serial.println("SENSOR=NULL");
+        return false;
+    }
+    Serial.printf("SENSOR_PID=0x%02X\n", g_sensor->id.PID);
+    return true;
+}
+
+static void warmup() {
+    for (int i = 0; i < WARMUP_FRAMES; i++) {
+        camera_fb_t *w = acquireFrame();
+        if (w) releaseFrame(w);
+        delay(40);
+    }
+}
+
+// =========================================================================
+//  INTERFAZ SERIE (USB) — protocolo P/C/S identico al firmware validado
+// =========================================================================
+static void serialSendFrame() {
+    if (g_sensor == nullptr) {
+        Serial.println("CAMARA NO INICIALIZADA");
+        return;
+    }
+    camera_fb_t *fb = acquireFrame();
+    if (fb == nullptr) {
+        // El HTTP la tenia ocupada: no es un fallo de camara, es contencion.
+        Serial.println("FRAME BUSY");
+        return;
+    }
+    Serial.printf("FRAME %u %dx%d fmt=%d\n",
+                  (unsigned)fb->len, fb->width, fb->height, (int)fb->format);
+    Serial.printf("JPEG_BEGIN %u\n", (unsigned)fb->len);
+    Serial.write(fb->buf, fb->len);
+    Serial.println();
+    Serial.println("JPEG_END");
+    g_serial_frames++;
+    releaseFrame(fb);
+}
+
+static void handleSerial() {
+    if (!Serial.available()) return;
+    String cmd = Serial.readStringUntil('\n');
+    cmd.trim();
+    cmd.toUpperCase();
+    if (cmd == "P" || cmd == "C") {
+        serialSendFrame();
+    } else if (cmd == "S") {
+        Serial.printf("STATUS PID=0x%02X READY=1 FW=%s HTTP=%d\n",
+                      g_sensor ? g_sensor->id.PID : 0, FW_VERSION,
+                      (WiFi.status() == WL_CONNECTED) ? 1 : 0);
+    } else if (cmd == "W") {
+        // Diagnostico de red sin exponer secretos.
+        Serial.printf("WIFI status=%d ip=%s rssi=%d heap=%u\n",
+                      (int)WiFi.status(), WiFi.localIP().toString().c_str(),
+                      WiFi.RSSI(), (unsigned)ESP.getFreeHeap());
+    } else if (cmd.length() > 0) {
+        Serial.println("CMD? P|C|S|W");
+    }
+}
+
+// =========================================================================
+//  INTERFAZ HTTP (Wi-Fi)
+// =========================================================================
+static esp_err_t streamHandler(httpd_req_t *req) {
+    static const char *hdr = "HTTP/1.1 200 OK\r\n"
+                             "Content-Type: multipart/x-mixed-replace; boundary=" BOUNDARY "\r\n"
+                             "Cache-Control: no-store\r\n"
+                             "Connection: close\r\n\r\n";
+    esp_err_t res = httpd_resp_send_chunk(req, hdr, strlen(hdr));
+    if (res != ESP_OK) return res;
+
+    char part[96];
+    while (true) {
+        camera_fb_t *fb = acquireFrame(800);   // espera corta: cede al serie
+        if (fb == nullptr) {
+            vTaskDelay(pdMS_TO_TICKS(30));
+            continue;
+        }
+        size_t hl = snprintf(part, sizeof(part),
+                             "--" BOUNDARY "\r\nContent-Type: image/jpeg\r\n"
+                             "Content-Length: %u\r\n\r\n", (unsigned)fb->len);
+        res = httpd_resp_send_chunk(req, part, hl);
+        if (res == ESP_OK) res = httpd_resp_send_chunk(req, (const char *)fb->buf, fb->len);
+        if (res == ESP_OK) res = httpd_resp_send_chunk(req, "\r\n", 2);
+        g_frames_served++;
+        releaseFrame(fb);
+        if (res != ESP_OK) break;              // cliente desconectado
+        vTaskDelay(pdMS_TO_TICKS(45));         // ~20 fps maximos
+    }
+    return ESP_OK;
+}
+
+static esp_err_t captureHandler(httpd_req_t *req) {
+    camera_fb_t *fb = acquireFrame();
+    if (fb == nullptr) {
+        httpd_resp_set_status(req, "503 Service Unavailable");
+        return httpd_resp_send(req, "camara ocupada", HTTPD_RESP_USE_STRLEN);
+    }
+    httpd_resp_set_type(req, "image/jpeg");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    esp_err_t res = httpd_resp_send(req, (const char *)fb->buf, fb->len);
+    releaseFrame(fb);
+    return res;
+}
+
+static esp_err_t healthHandler(httpd_req_t *req) {
+    httpd_resp_set_type(req, "text/plain");
+    return httpd_resp_send(req, "OK", 2);
+}
+
+static esp_err_t statusHandler(httpd_req_t *req) {
+    char json[640];
+    wifi_ap_record_t ap{};
+    int rssi = 0;
+    if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) rssi = ap.rssi;
+
+    snprintf(json, sizeof(json),
+        "{\"device_id\":\"%s\",\"firmware\":\"%s\",\"transport\":\"dual\","
+        "\"uptime_ms\":%lu,"
+        "\"wifi\":{\"rssi\":%d,\"ip\":\"%s\",\"ssid\":\"%s\",\"connected\":%s},"
+        "\"camera\":{\"initialized\":%s,\"sensor_pid\":%u,\"resolution\":\"640x480\"},"
+        "\"led\":%s,\"servo\":null,\"heap_free\":%u,"
+        "\"frames_http\":%lu,\"frames_serial\":%lu,\"fb_busy_skips\":%lu}",
+        DEVICE_ID, FW_VERSION, (unsigned long)(millis() - g_boot_ms),
+        rssi, WiFi.localIP().toString().c_str(), WiFi.SSID().c_str(),
+        (WiFi.status() == WL_CONNECTED) ? "true" : "false",
+        g_sensor ? "true" : "false", g_sensor ? (unsigned)g_sensor->id.PID : 0u,
+        g_led ? "true" : "false", (unsigned)ESP.getFreeHeap(),
+        (unsigned long)g_frames_served, (unsigned long)g_serial_frames,
+        (unsigned long)g_fb_busy_skips);
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_send(req, json, strlen(json));
+}
+
+// Control compatible con el material del docente (sin token).
+static esp_err_t controlCompatHandler(httpd_req_t *req) {
+    char query[64];
+    char value[16] = {0};
+    if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK) {
+        if (httpd_query_key_value(query, "status", value, sizeof(value)) == ESP_OK) {
+            g_led = (atoi(value) != 0);
+            digitalWrite(LED_GPIO_NUM, g_led ? LOW : HIGH);
+        }
+    }
+    httpd_resp_set_type(req, "text/plain");
+    return httpd_resp_send(req, "OK", 2);
+}
+
+// Verifica Authorization: Bearer <token> o X-Device-Token.
+// El token NUNCA viaja en la URL ni se registra en logs.
+static bool tokenOk(httpd_req_t *req) {
+    char hdr[160] = {0};
+    if (httpd_req_get_hdr_value_str(req, "Authorization", hdr, sizeof(hdr)) == ESP_OK) {
+        const char *prefix = "Bearer ";
+        if (strncmp(hdr, prefix, strlen(prefix)) == 0) {
+            if (strcmp(hdr + strlen(prefix), DEVICE_TOKEN) == 0) return true;
+        }
+    }
+    memset(hdr, 0, sizeof(hdr));
+    if (httpd_req_get_hdr_value_str(req, "X-Device-Token", hdr, sizeof(hdr)) == ESP_OK) {
+        if (strcmp(hdr, DEVICE_TOKEN) == 0) return true;
+    }
+    return false;
+}
+
+static esp_err_t controlApiHandler(httpd_req_t *req) {
+    if (!tokenOk(req)) {
+        httpd_resp_set_status(req, "401 Unauthorized");
+        httpd_resp_set_type(req, "application/json");
+        httpd_resp_set_hdr(req, "WWW-Authenticate", "Bearer");
+        return httpd_resp_send(req, "{\"error\":\"no autorizado\"}", HTTPD_RESP_USE_STRLEN);
+    }
+    char query[64];
+    char value[16] = {0};
+    if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK) {
+        if (httpd_query_key_value(query, "led", value, sizeof(value)) == ESP_OK) {
+            g_led = (atoi(value) != 0);
+            digitalWrite(LED_GPIO_NUM, g_led ? LOW : HIGH);
+        }
+        // 'angle' se acepta y se ignora (sin servo en v1).
+    }
+    char json[200];
+    snprintf(json, sizeof(json),
+        "{\"accepted\":true,\"applied\":{\"led\":%s},\"device_id\":\"%s\",\"ts\":%lu}",
+        g_led ? "true" : "false", DEVICE_ID, (unsigned long)(millis() / 1000));
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_send(req, json, strlen(json));
+}
+
+static void startServer() {
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    config.server_port = 80;
+    config.ctrl_port = 32768;
+    config.max_open_sockets = 4;      // limite de clientes simultaneos
+    config.lru_purge_enable = true;   // cierra el socket mas viejo si hace falta
+    config.recv_wait_timeout = 5;     // nombres del core 3.3.12
+    config.send_wait_timeout = 5;
+
+    httpd_handle_t server = nullptr;
+    if (httpd_start(&server, &config) != ESP_OK) {
+        Serial.println("HTTP_SERVER_FAIL");
+        return;
+    }
+    static const httpd_uri_t root = {"/", HTTP_GET, [](httpd_req_t *r) {
+        httpd_resp_set_type(r, "text/plain");
+        return httpd_resp_send(r, "ESP32-CAM dual. /mjpeg /capture /api/status",
+                               HTTPD_RESP_USE_STRLEN);
+    }, nullptr};
+    static const httpd_uri_t mjpeg = {"/mjpeg", HTTP_GET, streamHandler, nullptr};
+    static const httpd_uri_t stream = {"/stream", HTTP_GET, streamHandler, nullptr};
+    static const httpd_uri_t capture = {"/capture", HTTP_GET, captureHandler, nullptr};
+    static const httpd_uri_t health = {"/health", HTTP_GET, healthHandler, nullptr};
+    static const httpd_uri_t status = {"/api/status", HTTP_GET, statusHandler, nullptr};
+    static const httpd_uri_t apictl = {"/api/control", HTTP_GET, controlApiHandler, nullptr};
+    static const httpd_uri_t ctl = {"/control", HTTP_GET, controlCompatHandler, nullptr};
+
+    httpd_register_uri_handler(server, &root);
+    httpd_register_uri_handler(server, &mjpeg);
+    httpd_register_uri_handler(server, &stream);
+    httpd_register_uri_handler(server, &capture);
+    httpd_register_uri_handler(server, &health);
+    httpd_register_uri_handler(server, &status);
+    httpd_register_uri_handler(server, &apictl);
+    httpd_register_uri_handler(server, &ctl);
+    Serial.println("HTTP_SERVER_READY");
+}
+
+// =========================================================================
+//  WIFI: intento de conexion al arrancar
+// =========================================================================
+static void connectWifiOnce() {
+    WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);                // menos latencia en el stream
+    WiFi.setHostname(DEVICE_ID);
+
+    IPAddress ip, gw, sn;
+    if (strlen(STATIC_IP) > 0 && ip.fromString(STATIC_IP)) {
+        gw.fromString(STATIC_GATEWAY);
+        sn.fromString(STATIC_SUBNET);
+        WiFi.config(ip, gw, sn);
+    }
+
+    Serial.printf("WIFI_CONNECTING ssid=%s\n", WIFI_SSID);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+    unsigned long t0 = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 25000) {
+        delay(400);
+        Serial.print(".");
+    }
+    Serial.println();
+    if (WiFi.status() == WL_CONNECTED) {
+        Serial.println("WIFI_CONNECTED");
+        Serial.printf("SSID=%s\n", WiFi.SSID().c_str());
+        Serial.printf("IP=%s\n", WiFi.localIP().toString().c_str());
+        Serial.printf("GATEWAY=%s\n", WiFi.gatewayIP().toString().c_str());
+        Serial.printf("RSSI=%d\n", WiFi.RSSI());
+    } else {
+        Serial.printf("WIFI_FAILED status=%d\n", (int)WiFi.status());
+    }
+}
+
+// =========================================================================
+void setup() {
+    Serial.begin(SERIAL_BAUD);
+    Serial.setTimeout(100);
+    delay(800);
+    Serial.println();
+    Serial.println("=== ESP32-CAM DUAL (USB serie + Wi-Fi HTTP) ===");
+    Serial.printf("FW=%s chip=%s rev=%d\n", FW_VERSION, ESP.getChipModel(), ESP.getChipRevision());
+    Serial.printf("Flash=%u PSRAM=%d (%u)\n", (unsigned)ESP.getFlashChipSize(),
+                  (int)psramFound(), (unsigned)ESP.getPsramSize());
+    g_boot_ms = millis();
+
+    // Mutex ANTES de cualquier acceso a la camara.
+    g_fbMutex = xSemaphoreCreateMutex();
+    if (g_fbMutex == nullptr) {
+        Serial.println("MUTEX_FAIL");
+    } else {
+        Serial.println("FB_MUTEX=OK");
+    }
+
+    pinMode(LED_GPIO_NUM, OUTPUT);
+    digitalWrite(LED_GPIO_NUM, HIGH);   // apagado (activo en LOW)
+
+    if (!initCamera()) {
+        Serial.println("CAMARA NO INICIALIZADA");
+    } else {
+        warmup();
+    }
+
+    // Wi-Fi es OPCIONAL: si falla, el USB sigue funcionando.
+    connectWifiOnce();
+    if (WiFi.status() == WL_CONNECTED) {
+        startServer();
+    } else {
+        Serial.println("HTTP_SERVER_SKIPPED (sin Wi-Fi; USB sigue activo)");
+    }
+
+    Serial.println("READY");
+}
+
+void loop() {
+    // 1) ATENDER SIEMPRE EL PUERTO SERIE (esto faltaba en el firmware Wi-Fi).
+    handleSerial();
+
+    // 2) Reintento de Wi-Fi sin bloquear el serie ni reiniciar la placa.
+    static unsigned long last_check = 0;
+    static bool server_started = false;
+    if (millis() - last_check > 15000) {
+        last_check = millis();
+        if (WiFi.status() != WL_CONNECTED) {
+            Serial.println("WIFI_RETRY");
+            WiFi.disconnect();
+            WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+            server_started = false;
+        } else if (!server_started) {
+            startServer();
+            server_started = true;
+        }
+    }
+    delay(15);   // cede CPU al servidor HTTP y al serie
+}

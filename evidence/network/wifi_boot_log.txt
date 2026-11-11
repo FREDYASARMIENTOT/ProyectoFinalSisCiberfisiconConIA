@@ -1,0 +1,32 @@
+vision: 3, min. bootloader chip revision: 0
+I (41) boot.esp32: SPI Speed      : 40MHz
+I (46) boot.esp32: SPI Mode       : DIO
+I (51) boot.esp32: SPI Flash Size : 4MB
+I (55) boot: Enabling RNG early entropy source...
+I (60) boot: Partition Table:
+I (64) boot: ## Label            Usage          Type ST Offset   Length
+I (71) boot:  0 nvs              WiFi data        01 02 00009000 00005000
+I (79) boot:  1 otadata          OTA data         01 00 0000e000 00002000
+I (86) boot:  2 app0             OTA app          00 10 00010000 00300000
+I (94) boot:  3 spiffs           Unknown data     01 82 00310000 000f0000
+I (101) boot: End of partition table
+I (106) boot_comm: chip revision: 3, min. application chip revision: 0
+I (113) esp_image: segment 0: paddr=0x00010020 vaddr=0x3f400020 size=0x1313c ( 78140) map
+I (151) esp_image: segment 1: paddr=0x00023164 vaddr=0x3ffbdb60 size=0x0677c ( 26492) load
+I (163) esp_image: segment 2: paddr=0x000298e8 vaddr=0x40080000 size=0x06730 ( 26416) load
+I (174) esp_image: segment 3: paddr=0x00030020 vaddr=0x400d0020 size=0x30500 (197888) map
+I (250) esp_image: segment 4: paddr=0x00060528 vaddr=0x40086730 size=0x0af88 ( 44936) load
+I (270) esp_image: segment 5: paddr=0x0006b4b8 vaddr=0x50000200 size=0x00020 (    32) load
+I (281) boot: Loaded app from partition at offset 0x10000
+I (281) boot: Disabling RNG early entropy source...
+E (753) esp_core_dump�xlash: No core dump partition found!
+E (753) esp_core_dump_flash: No core dump partition found!
+=== ESP32-CAM CAPTURE RECOVERY (VGA) ===
+Chip: ESP32-D0WD-V3 rev 301
+Flash: 4194304 | PSRAM: 1 (4194304)
+SCCB: power-cycle del sensor
+SCCB: recuperacion de bus (9 SCL + STOP)
+E (1793) sccb-ng: W [4003]=81 fail
+E (1794) camera: Camera probe failed with error 0xffffffff(ESP_FAIL)
+esp_camera_init(VGA) -> 0xffffffff (ESP_FAIL)
+CAMARA NO INICIALIZADA
