@@ -72,3 +72,7 @@ evidence/camera/*.jpg
 evidence/camera/*.jpeg
 evidence/**/face_capture_*.jpg
 
+
+# Secretos copiados dentro de sketches
+secrets.h
+firmware/**/secrets.h

@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NAME_FULL = "Fredy Alejandro Sarmiento Torres"
 COLOR_OK = (0, 200, 0)      # verde BGR
 COLOR_NO = (0, 0, 255)      # rojo BGR
+COLOR_PAUSED = (170, 170, 170)  # gris BGR
 
 
 def load_identity_name(manifest: Path) -> str:
@@ -66,11 +67,29 @@ class InferenceState:
     source: dict = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
     events: list[dict] = field(default_factory=list)
+    # Pausa: detiene SOLO la inferencia; el video sigue fluyendo.
+    paused: bool = False
+    paused_at: str = ""
+    frames_paused: int = 0
+    # Descubrimiento de la ESP32-CAM en la red (Wi-Fi).
+    wifi_ssid: str = ""
+    device_found: bool = False
+    device_ip: str = ""
+    device_url: str = ""
+    device_detail: str = ""
+    device_checked_at: str = ""
+    device_sweep: bool = False
+    # URL Wi-Fi descubierta dinamicamente (usada como fallback sin USB).
+    wifi_url: str = ""
+    alert: str = ""
 
     def as_dict(self) -> dict:
         dists = self.distances
         return {
             "running": self.running,
+            "paused": self.paused,
+            "paused_at": self.paused_at,
+            "frames_paused": self.frames_paused,
             "face_detected": self.face_detected,
             "known": self.known,
             "identity": self.identity,
@@ -88,6 +107,16 @@ class InferenceState:
             "source": self.source,
             "notes": self.notes,
             "events": self.events[-25:],
+            "wifi_ssid": self.wifi_ssid,
+            "device": {
+                "found": self.device_found,
+                "ip": self.device_ip,
+                "url": self.device_url,
+                "detail": self.device_detail,
+                "checked_at": self.device_checked_at,
+                "sweep": self.device_sweep,
+            },
+            "alert": self.alert,
         }
 
 
@@ -100,6 +129,31 @@ def annotate(frame: np.ndarray, state: InferenceState, face) -> np.ndarray:
     band = view.copy()
     cv2.rectangle(band, (0, 0), (w, 92), (0, 0, 0), -1)
     cv2.addWeighted(band, 0.62, view, 0.38, 0, view)
+
+    if state.paused:
+        # En pausa NO se afirma ninguna identidad: el veredicto seria obsoleto.
+        # Se dibuja un recuadro gris sobre el rostro y un aviso claro.
+        if face is not None:
+            cv2.rectangle(view, (face.x, face.y),
+                          (face.x + face.w, face.y + face.h), COLOR_PAUSED, 3)
+        cv2.putText(view, "INFERENCIA EN PAUSA", (10, 150),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 5, cv2.LINE_AA)
+        cv2.putText(view, "INFERENCIA EN PAUSA", (10, 150),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, COLOR_PAUSED, 2, cv2.LINE_AA)
+        lines = [
+            f"EN PAUSA desde {state.paused_at[11:19] if state.paused_at else '-'} "
+            f"| frames omitidos {state.frames_paused}",
+            "El video sigue en vivo, pero no se reconoce a nadie.",
+            "Pulsa CONTINUAR en la web para reanudar la inferencia.",
+        ]
+        y = 24
+        for text in lines:
+            cv2.putText(view, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                        (0, 0, 0), 3, cv2.LINE_AA)
+            cv2.putText(view, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                        (230, 230, 230), 1, cv2.LINE_AA)
+            y += 26
+        return view
 
     if face is not None:
         color = COLOR_OK if state.known else COLOR_NO
@@ -142,7 +196,8 @@ class InferencePipeline:
                  model: str = "modelos/lbph/modelo_lbph.yml",
                  detector: str = "models/face_detection_yunet_2023mar.onnx",
                  manifest: str = "Fotografias/dataset/dataset_manifest.csv",
-                 preferred: str = "auto", wifi_url: str = ""):
+                 preferred: str = "auto", wifi_url: str = "",
+                 discover: bool = True, extra_hosts: list[str] | None = None):
         self.port = port
         self.threshold = threshold
         self.model_path = ROOT / model
@@ -150,6 +205,9 @@ class InferencePipeline:
         self.manifest_path = ROOT / manifest
         self.preferred = preferred
         self.wifi_url = wifi_url
+        self.discover = discover
+        self.extra_hosts = extra_hosts or []
+        self._disco_thread: threading.Thread | None = None
 
         self.state = InferenceState(threshold=threshold, identity=NAME_FULL)
         self._lock = threading.Lock()
@@ -157,6 +215,7 @@ class InferencePipeline:
         self._annotated: bytes | None = None
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
+        self._pause = threading.Event()
         self._source = None
         self._selection: FrameSourceSelection | None = None
         self._recognizer = None
@@ -169,6 +228,77 @@ class InferencePipeline:
         self._stop.clear()
         self._thread = threading.Thread(target=self._run, name="inferencia", daemon=True)
         self._thread.start()
+        if self.discover:
+            self._disco_thread = threading.Thread(target=self._discovery_loop,
+                                                  name="descubrimiento", daemon=True)
+            self._disco_thread.start()
+
+    def _discovery_loop(self) -> None:
+        """Busca la ESP32-CAM en la red y publica el resultado para la web.
+
+        Si el USB ya funciona, igualmente informa: el usuario quiere saber si la
+        placa esta en la Wi-Fi. El barrido completo solo se hace si NO hay USB.
+        """
+        from src.web.red import discover_device, wifi_ssid
+
+        with self._lock:
+            self.state.wifi_ssid = wifi_ssid()
+
+        first = True
+        while not self._stop.is_set():
+            try:
+                # Con USB activo no hace falta barrer: basta mDNS + hosts conocidos.
+                usb_ok = bool(self.state.source.get("usb_available"))
+                probe = discover_device(extra_hosts=self.extra_hosts,
+                                        sweep=(not usb_ok) or first)
+                with self._lock:
+                    self.state.device_found = probe.found
+                    self.state.device_ip = probe.ip
+                    self.state.device_url = probe.url
+                    self.state.device_detail = probe.detail
+                    self.state.device_sweep = bool(probe.candidates_tried > 2)
+                    self.state.device_checked_at = datetime.now().astimezone().isoformat(timespec="seconds")
+                    if probe.found:
+                        self.state.wifi_url = probe.url
+                        self.state.alert = ""
+                    elif not usb_ok:
+                        # Solo alertamos si NO hay ninguna fuente funcionando.
+                        self.state.alert = (
+                            f"Conecta la ESP32-CAM ahora — red Wi-Fi: {wifi_ssid()}"
+                        )
+                if probe.found and first:
+                    self._add_event("dispositivo-encontrado",
+                                    f"ESP32-CAM en {probe.ip} ({probe.how})")
+                elif first:
+                    self._add_event("dispositivo-ausente",
+                                    f"ESP32-CAM no detectada en la Wi-Fi '{wifi_ssid()}'")
+            except Exception as exc:
+                self._add_event("descubrimiento-error", f"{type(exc).__name__}: {exc}")
+            first = False
+            self._stop.wait(15.0)
+
+    def probe_now(self) -> dict:
+        """Fuerza una busqueda inmediata (usado por /api/discover)."""
+        from src.web.red import discover_device, wifi_ssid
+
+        usb_ok = bool(self.state.source.get("usb_available"))
+        probe = discover_device(extra_hosts=self.extra_hosts, sweep=not usb_ok)
+        with self._lock:
+            self.state.wifi_ssid = wifi_ssid()
+            self.state.device_found = probe.found
+            self.state.device_ip = probe.ip
+            self.state.device_url = probe.url
+            self.state.device_detail = probe.detail
+            self.state.device_sweep = bool(probe.candidates_tried > 2)
+            self.state.device_checked_at = datetime.now().astimezone().isoformat(timespec="seconds")
+            if probe.found:
+                self.state.wifi_url = probe.url
+                self.state.alert = ""
+            elif not usb_ok:
+                self.state.alert = f"Conecta la ESP32-CAM ahora — red Wi-Fi: {wifi_ssid()}"
+        self._add_event("busqueda-manual",
+                        f"encontrado={probe.found} ip={probe.ip or '-'} intentos={probe.candidates_tried}")
+        return probe.as_dict()
 
     def stop(self) -> None:
         self._stop.set()
@@ -179,6 +309,31 @@ class InferencePipeline:
     def annotated_jpeg(self) -> bytes | None:
         with self._frame_lock:
             return self._annotated
+
+    # ---- pausa / continuar -------------------------------------------------
+    def set_paused(self, paused: bool) -> bool:
+        """Pausa o reanuda la INFERENCIA. El video nunca se detiene."""
+        if paused == self._pause.is_set():
+            return self._pause.is_set()
+        if paused:
+            self._pause.set()
+            with self._lock:
+                self.state.paused = True
+                self.state.paused_at = datetime.now().astimezone().isoformat(timespec="seconds")
+            self._add_event("pausa", "inferencia pausada; el video continua")
+        else:
+            self._pause.clear()
+            with self._lock:
+                self.state.paused = False
+                self.state.paused_at = ""
+            self._add_event("continuar", "inferencia reanudada")
+        return self._pause.is_set()
+
+    def toggle_paused(self) -> bool:
+        return self.set_paused(not self._pause.is_set())
+
+    def is_paused(self) -> bool:
+        return self._pause.is_set()
 
     def snapshot(self) -> dict:
         with self._lock:
@@ -202,7 +357,9 @@ class InferencePipeline:
         # Bucle exterior: selecciona fuente y se recupera si cae (NFR-W03).
         while not self._stop.is_set():
             try:
-                self._selection = select_source(self.preferred, self.port, self.wifi_url)
+                # Si el descubrimiento hallo la placa y no hay USB, usarla.
+                effective_wifi = self.wifi_url or self.state.wifi_url
+                self._selection = select_source(self.preferred, self.port, effective_wifi)
                 self._source = self._selection.source
                 with self._lock:
                     self.state.notes = list(self._selection.notes)
@@ -215,10 +372,17 @@ class InferencePipeline:
             except CameraError as exc:
                 self.state.running = False
                 self.state.last_error = str(exc)
+                if self._selection:
+                    with self._lock:
+                        self.state.notes = list(self._selection.notes)
+                    self.state.source = self._selection.info.as_dict()
                 self._add_event("fuente-error", str(exc))
             except Exception as exc:
                 self.state.running = False
                 self.state.last_error = f"{type(exc).__name__}: {exc}"
+                if self._selection:
+                    with self._lock:
+                        self.state.notes = list(self._selection.notes)
                 self._add_event("error", self.state.last_error)
             finally:
                 try:
@@ -247,6 +411,32 @@ class InferencePipeline:
                 with self._lock:
                     self.state.frames_error += 1
                 continue
+
+            # --- PAUSA: el video sigue, la inferencia se detiene -------------
+            if self._pause.is_set():
+                with self._lock:
+                    self.state.paused = True
+                    self.state.frames_paused += 1
+                    # No se afirma ninguna identidad mientras esta en pausa.
+                    self.state.face_detected = False
+                    self.state.known = False
+                    self.state.distance = None
+                    self.state.verdict = "pausado"
+                    self.state.latency_ms = 0.0
+                    snapshot = InferenceState(**{**self.state.__dict__})
+                view = annotate(frame, snapshot, None)
+                ok, buf = cv2.imencode(".jpg", view, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
+                if ok:
+                    with self._frame_lock:
+                        self._annotated = buf.tobytes()
+                time.sleep(0.05)
+                continue
+
+            if self.state.paused:
+                # Se acaba de reanudar.
+                with self._lock:
+                    self.state.paused = False
+                    self.state.paused_at = ""
 
             t0 = time.perf_counter()
             face = self._detector.best(frame)

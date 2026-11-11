@@ -138,26 +138,83 @@ class UsbFrameSource:
 
 
 class WifiFrameSource:
-    """Fuente Wi-Fi (MJPEG/HTTP). NO disponible con el firmware actual (R2)."""
+    """Fuente Wi-Fi: MJPEG por HTTP desde la ESP32-CAM (firmware esp32cam_wifi).
 
-    def __init__(self, url: str = "", info: SourceInfo | None = None):
+    Requiere que la placa este flasheada con `firmware/esp32cam_wifi`, que expone
+    `/mjpeg`. Si no lo esta, `open()` falla con un mensaje claro.
+    """
+
+    def __init__(self, url: str = "", info: SourceInfo | None = None,
+                 timeout: float = 10.0):
         self.url = url
+        self.timeout = timeout
         self.info = info or SourceInfo()
+        self._stream = None
+        self._buffer = b""
 
     def open(self) -> None:
+        import urllib.request
+
+        if not self.url:
+            raise CameraError(
+                "Fuente Wi-Fi sin URL. Indica --wifi-url http://<ip-esp32>/mjpeg. "
+                "La placa debe tener cargado firmware/esp32cam_wifi."
+            )
         self.info.kind = SourceKind.WIFI
-        raise CameraError(
-            "La fuente Wi-Fi no esta disponible: el firmware cargado en la ESP32-CAM "
-            "es de captura por serie (comandos P/C) y no expone /mjpeg. "
-            "Requiere compilar y flashear firmware nuevo (fuera del alcance de Fase 1, "
-            "restriccion R2/R3 del SDD)."
-        )
+        try:
+            self._stream = urllib.request.urlopen(self.url, timeout=self.timeout)
+        except Exception as exc:
+            raise CameraError(
+                f"No se pudo abrir el stream Wi-Fi {self.url}: {type(exc).__name__}: {exc}. "
+                "Verifica que la ESP32 tenga firmware/esp32cam_wifi y este en la misma red."
+            ) from exc
+        ctype = self._stream.headers.get("Content-Type", "")
+        if "multipart" not in ctype:
+            self.close()
+            raise CameraError(f"{self.url} no devolvio MJPEG (Content-Type: {ctype})")
+        self.info.detail = f"{self.url} (Wi-Fi MJPEG)"
+        self.info.started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
     def read(self) -> np.ndarray | None:
-        return None
+        """Lee el siguiente JPEG del stream multipart."""
+        if self._stream is None:
+            return None
+        try:
+            while True:
+                chunk = self._stream.read(8192)
+                if not chunk:
+                    raise CameraError("Stream Wi-Fi cerrado por el dispositivo")
+                self._buffer += chunk
+                start = self._buffer.find(b"\xff\xd8")
+                if start < 0:
+                    # Evitar crecimiento sin limite si llegan datos basura.
+                    if len(self._buffer) > 4_000_000:
+                        self._buffer = b""
+                    continue
+                end = self._buffer.find(b"\xff\xd9", start + 2)
+                if end < 0:
+                    continue
+                jpg = self._buffer[start:end + 2]
+                self._buffer = self._buffer[end + 2:]
+                img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+                if img is None:
+                    self.info.frames_corrupt += 1
+                    continue
+                self.info.frames += 1
+                return img
+        except CameraError:
+            raise
+        except Exception as exc:
+            raise CameraError(f"Lectura Wi-Fi fallida: {type(exc).__name__}: {exc}") from exc
 
     def close(self) -> None:
-        return None
+        try:
+            if self._stream:
+                self._stream.close()
+        except Exception:
+            pass
+        self._stream = None
+        self._buffer = b""
 
 
 @dataclass
@@ -167,9 +224,25 @@ class FrameSourceSelection:
     notes: list[str] = field(default_factory=list)
 
 
+def wifi_reachable(url: str, timeout: float = 3.0) -> bool:
+    """Comprueba si el endpoint Wi-Fi responde MJPEG (sonda ligera)."""
+    if not url:
+        return False
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            ctype = r.headers.get("Content-Type", "")
+            return "multipart" in ctype
+    except Exception:
+        return False
+
+
 def select_source(preferred: str = "auto", usb_port: str = USB_PORT_DEFAULT,
                   wifi_url: str = "") -> FrameSourceSelection:
-    """Selecciona la fuente segun RF-W08/RF-W09 y deja traza de la decision."""
+    """Selecciona la fuente segun RF-W08/RF-W09 y deja traza de la decision.
+
+    Regla acordada (2026-11-11): si estan ambos disponibles, se usa el CABLE.
+    """
     info = SourceInfo()
     notes: list[str] = []
     info.usb_available = usb_port_available(usb_port)
@@ -181,15 +254,24 @@ def select_source(preferred: str = "auto", usb_port: str = USB_PORT_DEFAULT,
         notes.append("Forzado Wi-Fi por peticion explicita.")
         return FrameSourceSelection(WifiFrameSource(wifi_url, info), info, notes)
 
-    if info.usb_available:
-        notes.append("USB disponible -> se usa USB (prioridad, RF-W08).")
-        return FrameSourceSelection(UsbFrameSource(usb_port, info=info), info, notes)
+    if preferred == "usb" or info.usb_available:
+        if info.usb_available:
+            notes.append("USB disponible -> se usa USB (prioridad sobre Wi-Fi, RF-W08).")
+            return FrameSourceSelection(UsbFrameSource(usb_port, info=info), info, notes)
+        notes.append("USB forzado pero ausente.")
+        if info.wifi_configured:
+            notes.append("Fallback a Wi-Fi (RF-W09).")
+            return FrameSourceSelection(WifiFrameSource(wifi_url, info), info, notes)
 
     if info.wifi_configured:
-        notes.append("USB ausente y Wi-Fi configurado -> se intenta Wi-Fi (RF-W09).")
+        if wifi_reachable(wifi_url):
+            notes.append("USB ausente; Wi-Fi responde MJPEG -> se usa Wi-Fi (RF-W09).")
+            return FrameSourceSelection(WifiFrameSource(wifi_url, info), info, notes)
+        notes.append("Wi-Fi configurado pero no responde MJPEG; se intentara igualmente.")
         return FrameSourceSelection(WifiFrameSource(wifi_url, info), info, notes)
 
     info.kind = SourceKind.NONE
     info.detail = "sin fuente disponible"
-    img = "Sin fuente: ni USB enumerado ni Wi-Fi configurado."
-    raise CameraError(img + " " + " | ".join(notes))
+    raise CameraError(
+        "Sin fuente: ni USB enumerado ni Wi-Fi configurado. " + " | ".join(notes)
+    )
