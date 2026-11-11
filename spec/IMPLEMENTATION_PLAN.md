@@ -18,9 +18,9 @@
 | 2 | Extracción de requisitos | 🟡 En curso | `REQUIREMENTS.md` | RF/NFR con estado |
 | 3 | Especificación funcional/técnica | 🟡 En curso | `PROJECT_BRIEF.md`, `ARCHITECTURE.md`, `DECISIONS.md` | Línea base SDD |
 | 4 | Arquitectura y diseño | 🟡 En curso | `ARCHITECTURE.md` (protocolo, estados, twin) | Diseño revisable |
-| 5 | Implementación incremental | ⬜ Pendiente | — | Código y firmware |
+| 5 | Implementación incremental | 🟡 En curso | `evidence/facial_dataset/INFERENCIA_LIVE_2026-11-11.md` | Inferencia en vivo operativa |
 | 6 | Compilación y pruebas | ⬜ Pendiente | — | Artefactos y tests |
-| 7 | Carga controlada | ⬜ Bloqueada | — | Evidencia de flash |
+| 7 | Carga controlada | ⬜ No requerida aún | — | Firmware P/C ya cargado |
 | 8 | Pruebas físicas y validación | ⬜ Bloqueada | — | CA-01…CA-14 |
 | 9 | Documentación y entrega | ⬜ Pendiente | — | Informe y sustentación |
 
@@ -47,6 +47,8 @@ Leyenda: ✅ completada · 🟡 en curso · ⬜ pendiente · ⛔ bloqueada.
 > **Privacidad (2026-11-09):** usuario eligió **Opción A** — conservar el historial Git. Sin cambios en archivos; `.gitignore` sigue bloqueando nuevas fotografías.
 
 > **P2-CAPTURA-COMPLETA (2026-11-10 07:22):** UI con **botones de ratón** y auto-foco (las teclas no llegaban por pérdida de foco). **13/13 poses completadas, 86 fotos aceptadas** (objetivo 65). **10 frames corruptos rechazados** por el filtro de tamaño (42–47 KB). Dataset: **56 train / 15 validation / 15 test** por sesión+pose. **LBPH definitivo entrenado**: `modelos/lbph/modelo_lbph.yml`, SHA `B043…68DD0`, 100 % en validación y test. ⚠️ **El 100 % NO valida reconocimiento facial**: una sola identidad, sin desconocidos, umbral sin calibrar. Pendiente: P3/P6 para la causa raíz.
+
+> **P2-INFERENCIA-LIVE (2026-11-11 13:40):** COM11 volvió a enumerarse **sin intervención de software** (mismo patrón del 2026-11-08). Firmware `capture_recovery` ya cargado y sano: `ESP_OK`, OV3660, `READY`, 6/6 frames válidos — **NO se reflasheó** (evita tocar bootloader/particiones). **App de inferencia funcionando en vivo**: veredicto `conocido`, 16 frames/0 errores, **21–24 ms** de latencia. **Hallazgo:** el umbral 75 daba **0/30** en vivo (distancias 89–106) porque se había calibrado solo con el test offline, de **las mismas sesiones de entrenamiento**. Se descartaron 3 hipótesis (preprocesamiento, clipping del recorte, desalineación) con evidencia; la brecha es de **dominio**, estable (std 4.1). **Recalibrado a 106** con 60 frames reales (`src/calibrar_umbral_live.py`), conservando +35.9 de margen hasta el ruido. Ver `evidence/facial_dataset/INFERENCIA_LIVE_2026-11-11.md`. ⚠️ **El rechazo de desconocidos sigue SIN medir**: 106 separa "similar al usuario" de "ruido", no "Fredy" de "otra persona".
 
 ---
 

@@ -57,11 +57,11 @@
 | CA-02 | JSON de puertos + placa | `evidence/environment/10_port_detection.json` | **PARTIAL** (modelo pendiente) |
 | CA-03 | Log de compilación + `.bin` | `evidence/compilation/compile_esp32cam.log` | BLOCKED |
 | CA-04 | Log de flash + arranque | `evidence/firmware/flash_esp32cam.log` | BLOCKED |
-| CA-05 | Log de cámara | `evidence/firmware/boot_*.log` | **FAIL** (`0x20004`; tras reconectar OV3660/`0x20002`) — ver `docs/CAMERA_ERROR_0x20004.md` |
-| CA-06 | JPEG + métricas | `evidence/camera/capture_*.jpg` | BLOCKED |
-| CA-07 | Test + imagen anotada | `evidence/acceptance/CA-07_*` | NOT TESTED |
-| CA-08 | Matriz de confusión | `evidence/acceptance/CA-08_confusion.json` | NOT TESTED |
-| CA-09 | Matriz + umbral | `evidence/acceptance/CA-09_*` | NOT TESTED |
+| CA-05 | Log de cámara | `evidence/firmware/boot_*.log` | ⚠️ **PARTIAL** — `0x20004` histórico; VGA `ESP_OK` validado (`PHASE1_FINAL_REPORT.md`); init intermitente (~10–25 %) sin causa raíz (P3/P6 pendientes) |
+| CA-06 | JPEG + métricas | `evidence/camera/capture_*.jpg` | ✅ PASS (VGA 640×480; vivo 6/6 y 30/30 válidos) |
+| CA-07 | Test + imagen anotada | `evidence/facial_dataset/INFERENCIA_LIVE_2026-11-11.md` | ✅ PASS |
+| CA-08 | Matriz de confusión | `evidence/acceptance/CA-08_confusion.json` | ⚠️ NOT TESTED (una sola identidad: no hay matriz posible) |
+| CA-09 | Matriz + umbral | `evidence/facial_dataset/threshold_calibration_live.json` | ⚠️ PARTIAL — umbral calibrado en vivo (106); **rechazo de desconocidos sin medir** |
 | CA-10 | JSON de ACK | `evidence/acceptance/CA-10_ack.json` | BLOCKED |
 | CA-11 | Video/foto del LED | `evidence/acceptance/CA-11_led.mp4` | BLOCKED |
 | CA-12 | Captura de UI | `evidence/acceptance/CA-12_ui.png` | NOT TESTED |
@@ -126,17 +126,17 @@ Estos huecos se cierran en las fases 5–8; no se declaran cumplidos por anticip
 | P2-01 | `COMPILE_CAPTURE_CTRL_IDE_2026-11-08.md` | ✅ PASS (373 269 bytes) |
 | P2-02 | `READY`, PID, frame | ✅ PASS (app-only) |
 | P2-03 | UI abrió; init intermitente | ⚠️ PARTIAL |
-| P2-04 | 13 poses | ⏳ NOT TESTED |
-| P2-05 | 5 por pose | ⏳ NOT TESTED (1 piloto) |
-| P2-06 | `originales/` + `rechazadas/` | ✅ PASS (piloto) |
-| P2-07 | `metadata.csv` (19 columnas) | ⚠️ PARTIAL (1 fila) |
+| P2-04 | 13 poses | ✅ PASS (`LBPH_FINAL_TRAINING_REPORT.md`) |
+| P2-05 | 5 por pose | ✅ PASS (86 aceptadas; objetivo 65) |
+| P2-06 | `originales/` + `rechazadas/` | ✅ PASS (10 rechazadas conservadas) |
+| P2-07 | `metadata.csv` (19 columnas) | ✅ PASS (86 aceptadas) |
 | P2-08 | `src/detector_rostros.py` | ✅ PASS |
-| P2-09 | `preparar_dataset.py` train/val/test | ⚠️ PARTIAL (pipeline) |
-| P2-10 | `entrenar_lbph.py --confirm` | ⏳ NOT TESTED (correcto) |
-| P2-11 | Inferencia independiente | ⏳ NOT TESTED |
-| P2-12 | Métricas | ⏳ NOT TESTED |
-| P2-13 | Demo visual | ⏳ NOT TESTED |
-| P2-14 | `PHASE2_READINESS_2026-11-08.md` | ⚠️ PARTIAL |
+| P2-09 | `preparar_dataset.py` train/val/test | ✅ PASS (56/15/15, grupos sin fuga) |
+| P2-10 | `entrenar_lbph.py --confirm` | ✅ PASS (`B043DDEF…68DD0`) |
+| P2-11 | Inferencia independiente | ✅ PASS (`INFERENCIA_LIVE_2026-11-11.md`) |
+| P2-12 | Métricas | ✅ PASS (15/15 test; vivo n=60 med=93.7; latencia 21–24 ms) |
+| P2-13 | Demo visual | ✅ PASS (`ui_inferencia_calibrada_2026-11-11.png`) |
+| P2-14 | `PHASE2_READINESS_2026-11-08.md` | ⚠️ PARTIAL (rechazo de desconocidos sin medir) |
 
 ## 9. USB/FTDI (P3.1)
 

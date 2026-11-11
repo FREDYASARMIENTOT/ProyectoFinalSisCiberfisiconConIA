@@ -80,9 +80,13 @@ def main() -> int:
     ap.add_argument("--model", default="modelos/lbph/modelo_lbph.yml")
     ap.add_argument("--detector", default="models/face_detection_yunet_2023mar.onnx")
     ap.add_argument("--manifest", default="Fotografias/dataset/dataset_manifest.csv")
-    ap.add_argument("--threshold", type=float, default=75.0,
+    ap.add_argument("--threshold", type=float, default=106.0,
                     help="Distancia LBPH maxima para aceptar identidad (menor = mas estricto). "
-                         "Calibrado con test: distancias 46-72; 75 deja margen en vivo.")
+                         "Calibrado EN VIVO el 2026-11-11: 60 frames reales dieron 87.4-105.9 "
+                         "(mediana 93.7, std 4.1). 106 = maximo observado, conserva +36 de margen "
+                         "hasta el ruido aleatorio (141.9). El valor previo 75 se habia calibrado "
+                         "solo con el test offline (46.4-72.3), de las mismas sesiones de "
+                         "entrenamiento, y rechazaba el 100%% de los frames en vivo.")
     ap.add_argument("--report", default="evidence/facial_dataset/demo_inference_report.json")
     args = ap.parse_args()
 
@@ -177,10 +181,18 @@ def main() -> int:
             cv2.addWeighted(band, 0.6, view, 0.4, 0, view)
 
             name = names.get(label, f"label {label}") if label is not None else "-"
+            if dist is not None:
+                margin = args.threshold - dist
+                dist_line = (f"Distancia: {dist:.1f} / umbral {args.threshold:.0f} "
+                             f"(margen {margin:+.1f}) | {verdict}")
+                if dist_window:
+                    dist_line += f" | mediana30: {sorted(dist_window)[len(dist_window)//2]:.1f}"
+            else:
+                dist_line = "Distancia: - (acerca el rostro a la camara)"
             lines = [
-                f"LBPH en vivo | umbral {args.threshold:.0f} | frames ok={frames_ok} err={frames_err}",
+                f"LBPH en vivo | frames ok={frames_ok} err={frames_err}",
                 f"Rostro: {'si' if face is not None else 'no'} | Identidad: {name}",
-                f"Distancia: {dist:.1f} | Veredicto: {verdict}" if dist is not None else "Distancia: -",
+                dist_line,
                 f"Latencia: {latency:.1f} ms | Media: {sum(latencies)/len(latencies):.1f} ms",
             ]
             y = 22
@@ -241,11 +253,27 @@ def main() -> int:
         "distance_min": round(min(dists), 2) if dists else None,
         "distance_max": round(max(dists), 2) if dists else None,
         "distance_mean": round(sum(dists) / len(dists), 2) if dists else None,
+        "distance_median": round(sorted(dists)[len(dists) // 2], 2) if dists else None,
+        "threshold_provenance": {
+            "method": "calibracion con sesion EN VIVO (no con el test offline)",
+            "calibrated": "2026-11-11",
+            "live_samples": 60,
+            "live_range": "87.4-105.9",
+            "live_median": 93.7,
+            "live_std": 4.1,
+            "offline_test_range": "46.4-72.3",
+            "noise_reference": 141.9,
+            "previous_threshold": 75.0,
+            "previous_threshold_issue": "fijado solo con el test offline, de las mismas "
+                                        "sesiones de entrenamiento; rechazaba el 100% de los "
+                                        "frames en vivo",
+        },
         "latency_ms_mean": round(sum(latencies) / len(latencies), 2) if latencies else None,
         "latency_ms_min": round(min(latencies), 2) if latencies else None,
         "latency_ms_max": round(max(latencies), 2) if latencies else None,
-        "limitation": "Una sola identidad: el modelo siempre predice esa clase. "
-                      "No hay validacion multiclase ni rechazo de desconocidos calibrado.",
+        "limitation": "Una sola identidad: el modelo siempre predice esa clase. El rechazo de "
+                      "DESCONOCIDOS no esta medido: no hay datos de otras personas. El umbral "
+                      "separa 'similar al usuario' de 'ruido', no 'Fredy' de 'otra persona'.",
     }
     out = Path(args.report)
     out.parent.mkdir(parents=True, exist_ok=True)

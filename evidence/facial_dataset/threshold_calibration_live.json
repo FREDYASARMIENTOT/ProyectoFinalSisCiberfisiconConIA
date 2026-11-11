@@ -1,0 +1,30 @@
+{
+  "generated": "2026-11-11T13:36:07-05:00",
+  "port": "COM11",
+  "model": "modelos/lbph/modelo_lbph.yml",
+  "samples": 60,
+  "frames_attempted": 60,
+  "frames_no_face": 0,
+  "frames_corrupt": 0,
+  "live": {
+    "min": 87.43,
+    "p05": 88.74,
+    "median": 93.68,
+    "mean": 94.31,
+    "p95": 101.3,
+    "max": 105.87,
+    "std": 4.09
+  },
+  "offline_test_reference": {
+    "n": 15,
+    "min": 46.39,
+    "mean": 58.18,
+    "max": 72.35
+  },
+  "latency_ms": {
+    "mean": 24.02,
+    "min": 16.71,
+    "max": 37.95
+  },
+  "note": "Umbral calibrado con una sesion EN VIVO distinta a la de entrenamiento."
+}
