@@ -1,0 +1,1 @@
+"""Web local de inferencia facial (SDD-WEB-01)."""

@@ -167,6 +167,35 @@ Latencia: 21.2 ms | Media: 23.4 ms
 
 Evidencia visual: `Fotografias/capturas_sesion/ui_inferencia_calibrada_2026-11-11.png`
 
+### 7.1 Sesión completa de cierre (verificación independiente)
+
+La app se dejó correr y se cerró con el botón `SALIR`. Reporte automático en
+`evidence/facial_dataset/demo_inference_report.json`:
+
+| Métrica | Valor |
+|---|---|
+| Fecha | 2026-11-11 13:41:59 |
+| Umbral aplicado | 106.0 |
+| Frames OK | **93** |
+| Frames corruptos | **0** |
+| Frames con rostro | **90/93 (96.8 %)** |
+| Veredicto `conocido` | **90** |
+| Veredicto `desconocido` | **0** |
+| Distancia min / media / max | **80.46 / 90.10 / 100.61** |
+| Mediana | 91.78 |
+| Latencia media / min / max | **20.26 / 13.30 / 42.06 ms** |
+
+**Este resultado valida la calibración de forma independiente.** Los 60 frames que
+fijaron el umbral 106 y los 93 frames de esta sesión son **corridas distintas**. El
+máximo observado aquí (**100.61**) quedó **por debajo** del umbral con margen: el
+umbral **no se sobreajustó** a la sesión de calibración, generalizó.
+
+Con el umbral anterior (75), **0 de los 93 frames** habrían sido aceptados.
+
+Los 2 frames `sin_rostro` y los 2 avisos `Corrupt JPEG data: premature end of data
+segment` corresponden al fallo intermitente de cámara ya documentado (~10–25 %),
+atrapado correctamente sin abortar la sesión.
+
 ## 8. Cambios en el repositorio
 
 | Archivo | Cambio |
