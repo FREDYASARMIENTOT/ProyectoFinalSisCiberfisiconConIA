@@ -1,0 +1,80 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Iniciar proyecto (Wi-Fi Sarmiroa + web local)",
+      "detail": "Define WIFI_SSID=Sarmiroa, arranca http://127.0.0.1:8000 y avisa en la web si la ESP32-CAM no aparece.",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\scripts\\start_local.ps1",
+        "-WifiSsid", "Sarmiroa"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "WIFI_SSID": "Sarmiroa",
+          "PYTHONIOENCODING": "utf-8"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Iniciar web local (sin abrir navegador)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m", "src.web.app",
+        "--port", "COM11",
+        "--threshold", "106",
+        "--wifi-ssid", "Sarmiroa"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "WIFI_SSID": "Sarmiroa", "PYTHONIOENCODING": "utf-8" }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Buscar ESP32-CAM en la red",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["-c", "import sys; sys.path.insert(0,'.'); from src.web.red import discover_device, wifi_ssid; print('SSID:', wifi_ssid()); r=discover_device(); print('encontrada:', r.found, '| ip:', r.ip or '-', '| intentos:', r.candidates_tried); print(r.detail)"],
+      "options": { "cwd": "${workspaceFolder}", "env": { "PYTHONIOENCODING": "utf-8" } },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Verificar entorno",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["-c", "import cv2, serial, fastapi, uvicorn; print('cv2', cv2.__version__); print('pyserial', serial.__version__); print('fastapi', fastapi.__version__); print('face:', hasattr(cv2,'face'))"],
+      "options": { "cwd": "${workspaceFolder}", "env": { "PYTHONIOENCODING": "utf-8" } },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Puertos serie disponibles",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["-c", "from serial.tools import list_ports; [print(p.device, '|', p.description) for p in list_ports.comports()]"],
+      "options": { "cwd": "${workspaceFolder}", "env": { "PYTHONIOENCODING": "utf-8" } },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}
