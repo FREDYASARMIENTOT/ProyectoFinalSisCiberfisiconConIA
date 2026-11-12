@@ -1,12 +1,18 @@
 {
-  "updated": "2026-11-12T08:50:48-05:00",
+  "updated": "2026-11-12T09:07:06-05:00",
   "sessions": [],
   "attempts": [
     {
-      "at": "2026-11-12T08:50:48-05:00",
+      "at": "2026-11-12T09:06:32-05:00",
       "attempt": 1,
       "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-12T09:07:06-05:00",
+      "attempt": 2,
+      "total": 10,
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
     }
   ]
 }

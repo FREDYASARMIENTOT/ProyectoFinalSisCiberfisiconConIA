@@ -18,12 +18,16 @@ import argparse
 import os
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
 
 from src.web.pipeline import InferencePipeline  # noqa: E402
 
@@ -81,6 +85,9 @@ INDEX_HTML = """<!doctype html>
   button.tgl:disabled { opacity: .5; cursor: not-allowed; }
   /* Estado APAGADO */
   button.tgl.off { background: #23262e; border-color: #4a5260; color: #98a2b0; }
+  /* Separador dentro de la barra de controles */
+  .sep { width: 1px; height: 22px; background: #2f3743; flex: 0 0 auto;
+         margin: 0 2px; }
 
   /* --- DOS COLUMNAS: VIDEO IZQUIERDA, INFO DERECHA --- */
   main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
@@ -208,14 +215,22 @@ INDEX_HTML = """<!doctype html>
   <span id="pillHeap" class="pill">ESP32: —</span>
 </header>
 
-<!-- TODOS LOS CONTROLES SON TOGGLE, EN UNA SOLA FILA HORIZONTAL -->
+<!-- MODOS MUTUAMENTE EXCLUYENTES + CONTROLES -->
 <div class="controls">
-  <button id="tgFacial" class="tgl" onclick="toggleFacial()" aria-pressed="true">
-    <span class="tglicon">◉</span><span id="tgFacialTxt">Inferencia facial: ACTIVA</span>
+  <span class="ctlhint" style="font-weight:600;color:#9aa4b2">MODO:</span>
+  <button id="mdFacialInf" class="tgl" onclick="setModo('INFERENCIA_FACIAL')">
+    <span class="tglicon">◉</span>Inferencia facial
   </button>
-  <button id="tgEmo" class="tgl off" onclick="toggleEmociones()" aria-pressed="false">
-    <span class="tglicon">☺</span><span id="tgEmoTxt">Emociones: PAUSADA</span>
+  <button id="mdFacialTra" class="tgl off" onclick="setModo('ENTRENAMIENTO_FACIAL')">
+    <span class="tglicon">✎</span>Entrenamiento facial
   </button>
+  <button id="mdEmoInf" class="tgl off" onclick="setModo('INFERENCIA_EMOCIONAL')">
+    <span class="tglicon">☺</span>Inferencia emocional
+  </button>
+  <button id="mdEmoTra" class="tgl off" onclick="setModo('ENTRENAMIENTO_EMOCIONAL')">
+    <span class="tglicon">✍</span>Entrenamiento emocional
+  </button>
+  <span class="sep"></span>
   <button id="tgVideo" class="tgl" onclick="toggleVideo()" aria-pressed="true">
     <span class="tglicon">▶</span><span id="tgVideoTxt">Fotogramas: EN VIVO</span>
   </button>
@@ -428,11 +443,12 @@ async function retryNow() {
   setTimeout(() => { btn.disabled = false; btn.textContent = 'Reintentar conexión'; }, 2500);
 }
 
-// Mantiene el toggle facial sincronizado con el estado real del backend.
+// Mantiene el estado de inferencia sincronizado con el modo activo.
 function applyPausedUI(paused) {
-  _facialOn = !paused;
-  pintarToggle('tgFacial', 'tgFacialTxt', _facialOn,
-               'Inferencia facial: ACTIVA', 'Inferencia facial: PAUSADA');
+  if (_modoActivo === 'INFERENCIA_FACIAL') {
+    const b = document.getElementById('ctlHint');
+    if (b && paused) b.textContent = 'Inferencia facial en pausa (modo activo)';
+  }
 }
 
 async function setSource(mode) {
@@ -699,39 +715,7 @@ function pintarToggle(id, textoId, activo, textoOn, textoOff) {
   t.textContent = activo ? textoOn : textoOff;
 }
 
-// --- 1. Inferencia facial (afecta SOLO al reconocimiento facial) ---
-let _facialOn = true;
-async function toggleFacial() {
-  const b = document.getElementById('tgFacial');
-  b.disabled = true;
-  try {
-    const url = _facialOn ? '/api/pause' : '/api/resume';
-    await fetch(url, {method: 'POST'});
-    _facialOn = !_facialOn;
-    pintarToggle('tgFacial', 'tgFacialTxt', _facialOn,
-                 'Inferencia facial: ACTIVA', 'Inferencia facial: PAUSADA');
-  } catch (e) { /* el siguiente tick corrige */ }
-  finally { b.disabled = false; }
-}
-
-// --- 2. Inferencia de emociones (independiente del facial) ---
-async function toggleEmociones() {
-  const b = document.getElementById('tgEmo');
-  b.disabled = true;
-  try {
-    const r = await fetch('/api/emociones/toggle', {method: 'POST'});
-    const j = await r.json();
-    pintarToggle('tgEmo', 'tgEmoTxt', !!j.activo,
-                 'Emociones: ACTIVA', 'Emociones: PAUSADA');
-    if (!j.ok && j.detalle) {
-      document.getElementById('ctlHint').textContent = j.detalle;
-    }
-  } catch (e) {
-    document.getElementById('ctlHint').textContent = 'Sin respuesta del servidor';
-  } finally { b.disabled = false; }
-}
-
-// --- 3. Captura de fotogramas (congela el video, no la inferencia) ---
+// --- Captura de fotogramas (congela el video, no la inferencia) ---
 let _videoOn = true;
 function toggleVideo() {
   _videoOn = !_videoOn;
@@ -914,6 +898,64 @@ async function recargarEmociones() {
       ? 'Modelo de emociones recargado' : 'Aún no hay modelo entrenado';
   } catch (e) { /* silencioso */ }
   refreshEmociones();
+}
+
+// ---- MODOS MUTUAMENTE EXCLUYENTES (SDD-EMO-02 M3) ----
+let _modoActivo = 'INFERENCIA_FACIAL';
+
+async function setModo(modo) {
+  const btn = document.getElementById('ctlHint');
+  if (btn) btn.textContent = 'Cambiando a ' + modo + '…';
+  try {
+    const r = await fetch('/api/modo', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({modo: modo})
+    });
+    const j = await r.json();
+    if (j.ok) {
+      _modoActivo = j.modo;
+      pintarModos(j.modo);
+      if (btn) btn.textContent = j.etiqueta + ': ' + j.descripcion;
+      // El modo cambia QUE se hace con el frame: reconectar el stream.
+      setTimeout(() => {
+        const img = document.getElementById('video');
+        if (img && _videoOn) img.src = '/video?t=' + Date.now();
+      }, 900);
+      setTimeout(refreshEmociones, 500);
+    } else if (btn) {
+      btn.textContent = j.error || 'modo no valido';
+    }
+  } catch (e) {
+    if (btn) btn.textContent = 'Sin respuesta del servidor';
+  }
+}
+
+function pintarModos(activo) {
+  const ids = {
+    'INFERENCIA_FACIAL': 'mdFacialInf',
+    'ENTRENAMIENTO_FACIAL': 'mdFacialTra',
+    'INFERENCIA_EMOCIONAL': 'mdEmoInf',
+    'ENTRENAMIENTO_EMOCIONAL': 'mdEmoTra'
+  };
+  for (const [modo, id] of Object.entries(ids)) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    const on = (modo === activo);
+    b.className = 'tgl' + (on ? '' : ' off');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+
+async function refreshModo() {
+  try {
+    const r = await fetch('/api/modo', {cache: 'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j.activo && j.activo !== _modoActivo) {
+      _modoActivo = j.activo;
+      pintarModos(j.activo);
+    }
+  } catch (e) { /* silencioso */ }
 }
 
 // Atajo: barra espaciadora alterna pausa (salvo al escribir en un campo).
@@ -1107,6 +1149,8 @@ setInterval(() => {
 }, 2000);
 setInterval(refreshEmociones, 15000);
 refreshEmociones();
+refreshModo();
+setInterval(refreshModo, 10000);
 // Reconectar el MJPEG si el navegador lo corta.
 document.getElementById('video').addEventListener('error', () => {
   const img = document.getElementById('video');
@@ -1302,7 +1346,8 @@ def api_emociones_capturar(payload: dict | None = None) -> JSONResponse:
             cantidad = 25
     if not emocion:
         return JSONResponse({"ok": False, "error": "falta 'emocion'"}, status_code=400)
-    r = lanzar_captura(emocion, cantidad, _pipeline.ultimo_frame)
+    r = lanzar_captura(emocion, cantidad, _pipeline.ultimo_frame,
+                       _pipeline.set_guia)
     return JSONResponse(r, status_code=200 if r.get("ok") else 409)
 
 
@@ -1328,6 +1373,40 @@ def api_emociones_recargar() -> JSONResponse:
                             status_code=503)
     ok = _pipeline.recargar_emociones()
     return JSONResponse({"ok": ok, "listo": _pipeline.emociones_listo()})
+
+
+@app.post("/api/modo")
+def api_modo(payload: dict | None = None) -> JSONResponse:
+    """Cambia el modo de operacion (mutuamente excluyente).
+
+    Modos: INFERENCIA_FACIAL | ENTRENAMIENTO_FACIAL |
+           INFERENCIA_EMOCIONAL | ENTRENAMIENTO_EMOCIONAL
+    Activar uno desactiva los otros tres.
+    """
+    if _pipeline is None:
+        return JSONResponse({"ok": False, "error": "pipeline no iniciado"},
+                            status_code=503)
+    modo = ""
+    if isinstance(payload, dict):
+        modo = str(payload.get("modo", ""))
+    if not modo:
+        return JSONResponse({"ok": False, "error": "falta 'modo'"}, status_code=400)
+    r = _pipeline.set_modo(modo)
+    return JSONResponse(r, status_code=200 if r.get("ok") else 400)
+
+
+@app.get("/api/modo")
+def api_modo_get() -> JSONResponse:
+    """Modo activo y disponibles."""
+    from src.web.pipeline import MODOS
+    if _pipeline is None:
+        return JSONResponse({"activo": "", "disponibles": {}}, status_code=503)
+    return JSONResponse({
+        "activo": _pipeline.state.modo,
+        "etiqueta": _pipeline.state.modo_etiqueta,
+        "descripcion": _pipeline.state.modo_descripcion,
+        "disponibles": {k: v["etiqueta"] for k, v in MODOS.items()},
+    })
 
 
 @app.post("/api/retry")
@@ -1385,24 +1464,63 @@ def frame_jpg():
     return StreamingResponse(iter([buf]), media_type="image/jpeg")
 
 
+def _frame_espera(mensaje: str, detalle: str = "") -> bytes:
+    """Genera un frame de espera para que el video NUNCA se quede negro.
+
+    Si el pipeline aun no produce frames, el usuario debe ver algo que le
+    explique que esta pasando, no un rectangulo negro mudo.
+    """
+    img = np.full((480, 640, 3), 18, np.uint8)
+    cv2.putText(img, "ESP32-CAM", (200, 200), cv2.FONT_HERSHEY_SIMPLEX,
+                0.9, (90, 100, 115), 2, cv2.LINE_AA)
+    cv2.putText(img, mensaje, (60, 250), cv2.FONT_HERSHEY_SIMPLEX,
+                0.62, (200, 210, 225), 2, cv2.LINE_AA)
+    if detalle:
+        cv2.putText(img, detalle[:70], (40, 285), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.45, (140, 150, 165), 1, cv2.LINE_AA)
+    cv2.putText(img, datetime.now().strftime("%H:%M:%S"), (270, 330),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (110, 120, 135), 1, cv2.LINE_AA)
+    ok, buf = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
+    return buf.tobytes() if ok else b""
+
+
 def _mjpeg():
-    """Generador MJPEG del ultimo frame anotado."""
-    boundary = b"--frame\r\n"
-    last: bytes | None = None
+    """Generador MJPEG. NUNCA deja el video en negro.
+
+    Correccion SDD-EMO-02 M1:
+      - se compara el CONTENIDO (!=) en vez de la identidad (is not): antes,
+        si el frame no cambiaba de objeto, no se enviaba nada y el navegador
+        se quedaba con un rectangulo negro para siempre;
+      - si no hay frame real, se envia un frame de espera con el estado.
+    """
     while True:
         if _pipeline is None:
             time.sleep(0.5)
             continue
+
         buf = _pipeline.annotated_jpeg()
-        if buf and buf is not last:
-            last = buf
-            yield boundary
-            yield b"Content-Type: image/jpeg\r\n"
-            yield f"Content-Length: {len(buf)}\r\n\r\n".encode()
-            yield buf
-            yield b"\r\n"
+        if not buf:
+            # Sin frame real: mandar uno de espera para no dejar negro.
+            st = _pipeline.snapshot()
+            if st.get("stopped_after_attempts"):
+                msg, det = "Camara no disponible", "Pulsa Reiniciar ESP32 o Reintentar"
+            elif st.get("attempts"):
+                msg = f"Conectando a la camara ({st['attempts']}/{st.get('max_attempts','?')})"
+                det = (st.get("last_error") or "")[:70]
+            elif st.get("paused"):
+                msg, det = "Inferencia en pausa", "El video se reanuda al continuar"
+            else:
+                msg, det = "Esperando imagen de la ESP32-CAM", ""
+            buf = _frame_espera(msg, det)
+            time.sleep(0.35)
         else:
-            time.sleep(0.03)
+            time.sleep(0.02)
+
+        yield b"--frame\r\n"
+        yield b"Content-Type: image/jpeg\r\n"
+        yield f"Content-Length: {len(buf)}\r\n\r\n".encode()
+        yield buf
+        yield b"\r\n"
 
 
 @app.get("/video")

@@ -137,7 +137,7 @@ def resumen() -> dict:
 #  CAPTURA
 # ---------------------------------------------------------------------------
 def _capturar_sync(emocion: str, cantidad: int,
-                   obtener_frame) -> dict:
+                   obtener_frame, set_guia=None) -> dict:
     """Captura `cantidad` fotos de `emocion` usando el frame de la webapp.
 
     `obtener_frame` es una funcion que devuelve el ultimo frame BGR (o None).
@@ -159,6 +159,10 @@ def _capturar_sync(emocion: str, cantidad: int,
     ESTADO.set(tarea="captura", emocion=emocion, progreso=0, objetivo=cantidad,
                mensaje=f"Capturando {emocion}...", iniciado=datetime.now()
                .astimezone().isoformat(timespec="seconds"), ultimo_error="")
+    # Guia sobre el video (SDD-EMO-02 M4)
+    if set_guia:
+        set_guia(titulo=f"CAPTURANDO: {emocion.upper()}",
+                 detalle=cfg["instruccion"], progreso=f"0/{cantidad}")
 
     guardadas = 0
     intentos = 0
@@ -202,7 +206,13 @@ def _capturar_sync(emocion: str, cantidad: int,
         escribir_manifiesto(rows)
         ESTADO.set(progreso=guardadas,
                    mensaje=f"{emocion}: {guardadas}/{cantidad}")
+        if set_guia:
+            set_guia(progreso=f"{guardadas}/{cantidad}")
         time.sleep(0.35)   # separar tomas para variar ligeramente
+
+    # Quitar la guia al terminar.
+    if set_guia:
+        set_guia(titulo="", detalle="", progreso="")
 
     c = conteo_por_emocion()
     return {
@@ -329,19 +339,25 @@ def _entrenar_sync(min_por_clase: int = 10) -> dict:
 # ---------------------------------------------------------------------------
 #  API en hilo (no bloquea el servidor web)
 # ---------------------------------------------------------------------------
-def lanzar_captura(emocion: str, cantidad: int, obtener_frame) -> dict:
+def lanzar_captura(emocion: str, cantidad: int, obtener_frame,
+                   set_guia=None) -> dict:
     if ESTADO.as_dict()["ocupado"]:
         return {"ok": False, "error": "ya hay una tarea en curso"}
     ESTADO.set(ocupado=True, ultimo_error="", terminado="")
 
     def trabajo():
         try:
-            r = _capturar_sync(emocion, cantidad, obtener_frame)
+            r = _capturar_sync(emocion, cantidad, obtener_frame, set_guia)
             ESTADO.set(mensaje=r.get("mensaje", ""),
                        ultimo_error="" if r.get("ok") else r.get("error", ""))
         except Exception as exc:
             ESTADO.set(ultimo_error=f"{type(exc).__name__}: {exc}")
         finally:
+            if set_guia:
+                try:
+                    set_guia(titulo="", detalle="", progreso="")
+                except Exception:
+                    pass
             ESTADO.set(ocupado=False, tarea="",
                        terminado=datetime.now().astimezone()
                        .isoformat(timespec="seconds"))

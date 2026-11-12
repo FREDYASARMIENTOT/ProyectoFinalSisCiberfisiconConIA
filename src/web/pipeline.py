@@ -27,6 +27,39 @@ from src.web.fuente_frames import FrameSourceSelection, SourceInfo, select_sourc
 from src.web.red import wifi_ssid
 from src.web.sesiones import SessionTracker, estimar_autonomia
 
+# ============================================================================
+#  MODOS DE OPERACION (SDD-EMO-02 M3) — MUTUAMENTE EXCLUYENTES
+# ============================================================================
+# Solo uno puede estar activo. Al activar uno se desactivan los otros tres.
+# La camara y el video quedan funcionales para la actividad elegida.
+MODOS = {
+    "INFERENCIA_FACIAL": {
+        "etiqueta": "Inferencia facial",
+        "camara": True,
+        "video": "anotado con recuadro e identidad",
+        "descripcion": "Reconoce tu rostro y muestra identidad y distancia.",
+    },
+    "ENTRENAMIENTO_FACIAL": {
+        "etiqueta": "Entrenamiento facial",
+        "camara": True,
+        "video": "con guia de captura",
+        "descripcion": "Captura fotos de tu rostro para el modelo facial.",
+    },
+    "INFERENCIA_EMOCIONAL": {
+        "etiqueta": "Inferencia emocional",
+        "camara": True,
+        "video": "anotado con la emocion",
+        "descripcion": "Reconoce la emocion (triste, alegre, sorprendido).",
+    },
+    "ENTRENAMIENTO_EMOCIONAL": {
+        "etiqueta": "Entrenamiento emocional",
+        "camara": True,
+        "video": "con guia de la emocion",
+        "descripcion": "Captura fotos de cada emocion para el modelo.",
+    },
+}
+MODO_POR_DEFECTO = "INFERENCIA_FACIAL"
+
 ROOT = Path(__file__).resolve().parents[2]
 
 NAME_FULL = "Fredy Alejandro Sarmiento Torres"
@@ -97,6 +130,14 @@ class InferenceState:
     emocion_segura: bool = False
     emocion_error: str = ""
     emocion_historial: list = field(default_factory=list)
+    # --- Modo de operacion (mutuamente excluyente) ---
+    modo: str = MODO_POR_DEFECTO
+    modo_etiqueta: str = ""
+    modo_descripcion: str = ""
+    # --- Guia de captura sobre el video ---
+    guia_titulo: str = ""
+    guia_detalle: str = ""
+    guia_progreso: str = ""
     battery: dict = field(default_factory=dict)
     power: dict = field(default_factory=dict)
     led: bool | None = None
@@ -141,6 +182,18 @@ class InferenceState:
                 "segura": self.emocion_segura,
                 "error": self.emocion_error,
                 "historial": self.emocion_historial[-12:],
+            },
+            "modo": {
+                "activo": self.modo,
+                "etiqueta": self.modo_etiqueta or MODOS.get(self.modo, {}).get("etiqueta", ""),
+                "descripcion": self.modo_descripcion
+                               or MODOS.get(self.modo, {}).get("descripcion", ""),
+                "disponibles": {k: v["etiqueta"] for k, v in MODOS.items()},
+            },
+            "guia": {
+                "titulo": self.guia_titulo,
+                "detalle": self.guia_detalle,
+                "progreso": self.guia_progreso,
             },
             "autonomia": self.autonomia,
             "notes": self.notes,
@@ -224,6 +277,31 @@ def annotate(frame: np.ndarray, state: InferenceState, face) -> np.ndarray:
         cv2.putText(view, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
                     (255, 255, 255), 1, cv2.LINE_AA)
         y += 26
+
+    # --- Guia del modo activo (SDD-EMO-02 M4) ---
+    if state.guia_titulo:
+        h = view.shape[0]
+        banda = view.copy()
+        cv2.rectangle(banda, (0, h - 62), (view.shape[1], h), (0, 0, 0), -1)
+        cv2.addWeighted(banda, 0.62, view, 0.38, 0, view)
+        cv2.putText(view, state.guia_titulo, (10, h - 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(view, state.guia_titulo, (10, h - 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 214, 120), 1, cv2.LINE_AA)
+        if state.guia_detalle:
+            cv2.putText(view, state.guia_detalle[:80], (10, h - 18),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 0, 0), 3, cv2.LINE_AA)
+            cv2.putText(view, state.guia_detalle[:80], (10, h - 18),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.42, (225, 230, 240), 1, cv2.LINE_AA)
+        if state.guia_progreso:
+            (tw, _), _ = cv2.getTextSize(state.guia_progreso,
+                                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
+            cv2.putText(view, state.guia_progreso,
+                        (view.shape[1] - tw - 12, h - 22),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 3, cv2.LINE_AA)
+            cv2.putText(view, state.guia_progreso,
+                        (view.shape[1] - tw - 12, h - 22),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (120, 240, 160), 1, cv2.LINE_AA)
     return view
 
 
@@ -394,6 +472,82 @@ class InferencePipeline:
 
     def is_paused(self) -> bool:
         return self._pause.is_set()
+
+    # ---- MODOS MUTUAMENTE EXCLUYENTES (SDD-EMO-02 M3) ----------------------
+    def set_modo(self, modo: str) -> dict:
+        """Activa un modo y DESACTIVA los otros tres.
+
+        Regla: solo uno activo. La camara y el video siguen funcionando para
+        la actividad elegida; lo que cambia es QUE se hace con el frame.
+        """
+        modo = (modo or "").upper()
+        if modo not in MODOS:
+            return {"ok": False, "error": f"modo invalido: {modo}",
+                    "disponibles": list(MODOS)}
+        previo = self.state.modo
+
+        # 1) Desactivar TODO lo que el modo nuevo no necesite.
+        if modo != "INFERENCIA_FACIAL":
+            self._pause.set()          # sin reconocimiento facial
+        else:
+            self._pause.clear()
+
+        if modo != "INFERENCIA_EMOCIONAL":
+            self._emo_on.clear()
+        else:
+            self._emo_on.set()
+
+        # 2) Estado y guia segun el modo.
+        with self._lock:
+            self.state.modo = modo
+            self.state.modo_etiqueta = MODOS[modo]["etiqueta"]
+            self.state.modo_descripcion = MODOS[modo]["descripcion"]
+            self.state.emociones_activas = self._emo_on.is_set()
+            self.state.paused = self._pause.is_set()
+            if modo == "INFERENCIA_EMOCIONAL" and not self.emociones_listo():
+                self.state.emocion_error = ("modelo de emociones no entrenado: "
+                                            "usa Entrenamiento emocional")
+            self._guia_para(modo)
+
+        self._add_event("modo", f"{previo} -> {modo} ({MODOS[modo]['etiqueta']})")
+        return {
+            "ok": True,
+            "modo": modo,
+            "etiqueta": MODOS[modo]["etiqueta"],
+            "descripcion": MODOS[modo]["descripcion"],
+            "previo": previo,
+            "facial_activo": modo == "INFERENCIA_FACIAL",
+            "emociones_activas": modo == "INFERENCIA_EMOCIONAL",
+        }
+
+    def _guia_para(self, modo: str) -> None:
+        """Texto de guia que se dibuja sobre el video."""
+        s = self.state
+        if modo == "ENTRENAMIENTO_FACIAL":
+            s.guia_titulo = "ENTRENAMIENTO FACIAL"
+            s.guia_detalle = "Mira de frente y pulsa capturar en la web"
+        elif modo == "ENTRENAMIENTO_EMOCIONAL":
+            s.guia_titulo = "ENTRENAMIENTO EMOCIONAL"
+            s.guia_detalle = "Elige una emocion y pon esa cara"
+        elif modo == "INFERENCIA_EMOCIONAL":
+            s.guia_titulo = "INFERENCIA EMOCIONAL"
+            s.guia_detalle = ("Mira de frente; se muestra la emocion detectada"
+                              if self.emociones_listo()
+                              else "Falta entrenar el modelo de emociones")
+        else:
+            s.guia_titulo = ""
+            s.guia_detalle = ""
+        s.guia_progreso = ""
+
+    def set_guia(self, titulo: str = "", detalle: str = "",
+                 progreso: str = "") -> None:
+        """La captura de emociones actualiza la guia sobre el video."""
+        with self._lock:
+            if titulo:
+                self.state.guia_titulo = titulo
+            if detalle:
+                self.state.guia_detalle = detalle
+            self.state.guia_progreso = progreso
 
     # ---- emociones (independiente del facial) ------------------------------
     def toggle_emociones(self) -> bool:
