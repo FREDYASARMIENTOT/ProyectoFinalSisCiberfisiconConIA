@@ -1,75 +1,15 @@
 {
-  "updated": "2026-11-11T23:41:15-05:00",
+  "updated": "2026-11-11T23:50:52-05:00",
   "sessions": [],
   "attempts": [
     {
-      "at": "2026-11-11T23:24:50-05:00",
+      "at": "2026-11-11T23:50:03-05:00",
       "attempt": 1,
       "total": 10,
       "error": "lectura: Timeout esperando JPEG_BEGIN"
     },
     {
-      "at": "2026-11-11T23:25:37-05:00",
-      "attempt": 1,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:26:33-05:00",
-      "attempt": 2,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:27:15-05:00",
-      "attempt": 3,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:28:24-05:00",
-      "attempt": 5,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:29:27-05:00",
-      "attempt": 8,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:30:09-05:00",
-      "attempt": 9,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:33:35-05:00",
-      "attempt": 1,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:36:33-05:00",
-      "attempt": 3,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:37:32-05:00",
-      "attempt": 4,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:39:49-05:00",
-      "attempt": 1,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-11T23:41:15-05:00",
+      "at": "2026-11-11T23:50:52-05:00",
       "attempt": 2,
       "total": 10,
       "error": "lectura: Timeout esperando JPEG_BEGIN"

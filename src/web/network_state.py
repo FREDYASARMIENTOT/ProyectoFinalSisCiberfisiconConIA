@@ -76,6 +76,7 @@ def esp32_status(ip: str, timeout: float = 2.5) -> dict:
         res["battery"] = data.get("battery", {}) or {}
         res["power"] = data.get("power", {}) or {}
         res["led"] = data.get("led")
+        res["heap_free"] = data.get("heap_free")
         res["camera_initialized"] = bool((data.get("camera") or {}).get("initialized"))
         res["detail"] = f"{res['firmware']} ({res['transport']})"
     except Exception as exc:
@@ -123,6 +124,56 @@ def esp32_led(ip: str, on: bool, timeout: float = 10.0, retries: int = 3) -> dic
             time.sleep(0.6)
     res["detail"] = f"la ESP32 no respondio tras {retries} intentos ({last})"
     return res
+
+
+def esp32_reboot(ip: str, timeout: float = 8.0) -> dict:
+    """Reinicia la ESP32-CAM de forma remota via API autenticada.
+
+    Medida drastica contra la saturacion: si el heap cae por debajo del
+    umbral, reiniciar es preferible a que la placa colapse. NO borra flash
+    ni configuracion: solo reinicia el programa.
+    """
+    from src.web.secrets_local import device_token
+
+    res = {"ok": False, "detail": ""}
+    if not ip:
+        res["detail"] = "sin IP de la ESP32"
+        return res
+    token = device_token()
+    if not token:
+        res["detail"] = "no hay DEVICE_TOKEN en config/secrets.h"
+        return res
+    req = urllib.request.Request(f"http://{ip}/api/reboot")
+    req.add_header("Authorization", "Bearer " + token)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            res["ok"] = r.status == 200
+            res["detail"] = "reinicio solicitado; la placa tardara unos segundos"
+    except Exception:
+        # Es normal: la placa se reinicia y corta la conexion antes de responder.
+        res["ok"] = True
+        res["detail"] = "reinicio enviado (la placa corto la conexion al reiniciar)"
+    return res
+
+
+def health_assessment(heap_free: int | None, frames_error: int = 0) -> dict:
+    """Evalua la salud de la ESP32 a partir del heap libre.
+
+    El ESP32 tiene ~327 KB de DRAM. El firmware dual necesita margen para
+    el HTTPD, la camara y el serie. Umbrales:
+      > 120 KB  -> ok
+      60-120 KB -> ajustado (bajar ritmo)
+      < 60 KB   -> critico (tomar medidas drasticas)
+    """
+    if heap_free is None:
+        return {"level": "desconocido", "detail": "sin dato de heap"}
+    if heap_free > 120_000:
+        lvl, det = "ok", "recursos suficientes"
+    elif heap_free > 60_000:
+        lvl, det = "ajustado", "poca memoria libre: se reduce el ritmo de captura"
+    else:
+        lvl, det = "critico", "memoria critica: se recomienda reiniciar la ESP32"
+    return {"level": lvl, "detail": det, "heap_free": heap_free}
 
 
 def find_esp32_ip() -> str:

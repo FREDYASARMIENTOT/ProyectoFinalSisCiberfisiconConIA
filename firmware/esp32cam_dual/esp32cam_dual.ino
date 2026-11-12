@@ -421,6 +421,22 @@ static esp_err_t controlApiHandler(httpd_req_t *req) {
     return httpd_resp_send(req, json, strlen(json));
 }
 
+// Reinicio remoto (medida drastica contra la saturacion). Requiere token.
+// NO borra flash ni configuracion: solo reinicia el programa.
+static esp_err_t rebootHandler(httpd_req_t *req) {
+    if (!tokenOk(req)) {
+        httpd_resp_set_status(req, "401 Unauthorized");
+        httpd_resp_set_type(req, "application/json");
+        return httpd_resp_send(req, "{\"error\":\"no autorizado\"}", HTTPD_RESP_USE_STRLEN);
+    }
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_send(req, "{\"rebooting\":true}", HTTPD_RESP_USE_STRLEN);
+    Serial.println("REBOOT solicitado por la web");
+    delay(300);            // dar tiempo a que salga la respuesta
+    ESP.restart();
+    return ESP_OK;         // no se alcanza
+}
+
 static void startServer() {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = 80;
@@ -449,6 +465,7 @@ static void startServer() {
     static const httpd_uri_t status = {"/api/status", HTTP_GET, statusHandler, nullptr};
     static const httpd_uri_t apictl = {"/api/control", HTTP_GET, controlApiHandler, nullptr};
     static const httpd_uri_t ctl = {"/control", HTTP_GET, controlCompatHandler, nullptr};
+    static const httpd_uri_t reboot = {"/api/reboot", HTTP_GET, rebootHandler, nullptr};
 
     httpd_register_uri_handler(server, &root);
     httpd_register_uri_handler(server, &mjpeg);
@@ -458,6 +475,7 @@ static void startServer() {
     httpd_register_uri_handler(server, &status);
     httpd_register_uri_handler(server, &apictl);
     httpd_register_uri_handler(server, &ctl);
+    httpd_register_uri_handler(server, &reboot);
     Serial.println("HTTP_SERVER_READY");
 }
 

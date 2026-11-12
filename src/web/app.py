@@ -38,36 +38,72 @@ INDEX_HTML = """<!doctype html>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-         background: #0f1115; color: #e6e8eb; }
-  header { padding: 14px 20px; border-bottom: 1px solid #22262e; display: flex;
-           align-items: center; gap: 14px; flex-wrap: wrap; }
-  h1 { font-size: 16px; margin: 0; font-weight: 600; }
-  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px;
-          background: #1b1f27; border: 1px solid #2a2f3a; }
+         background: #0f1115; color: #e6e8eb; overflow: hidden; }
+  header { padding: 7px 14px; border-bottom: 1px solid #22262e; display: flex;
+           align-items: center; gap: 10px; flex-wrap: wrap; }
+  h1 { font-size: 14px; margin: 0; font-weight: 600; }
+  .pill { font-size: 11.5px; padding: 2px 9px; border-radius: 999px;
+          background: #1b1f27; border: 1px solid #2a2f3a; white-space: nowrap; }
   .pill.ok { background: #10331c; border-color: #1f6b38; color: #7ee2a8; }
   .pill.bad { background: #3a1418; border-color: #7a2430; color: #ff9aa6; }
-  main { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr);
-         gap: 18px; padding: 18px; align-items: start; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  /* --- BARRA DE CONTROLES: UNA SOLA FILA HORIZONTAL, COMPACTA --- */
+  .controls { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+              overflow-x: auto; padding: 6px 14px; border-bottom: 1px solid #22262e;
+              background: #12151b; }
+  button.ctl { font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+               padding: 5px 11px; border-radius: 7px; border: 1px solid #2f3743;
+               background: #1c2230; color: #e6e8eb; transition: filter .15s;
+               white-space: nowrap; line-height: 1.35; flex: 0 0 auto; }
+  button.ctl:hover { filter: brightness(1.25); }
+  button.ctl:active { transform: translateY(1px); }
+  button.ctl:disabled { opacity: .5; cursor: not-allowed; }
+  button.ctl.pause { background: #3a2a12; border-color: #7a5a1e; color: #ffd88a; }
+  button.ctl.resume { background: #10331c; border-color: #1f6b38; color: #7ee2a8; }
+  button.ctl.src.on { background: #1f4d33; border-color: #2f8a55; color: #a8f0c6; }
+  button.ctl.src.on.usbmode { background: #2b3d5c; border-color: #3d6fa8; color: #a8cdf0; }
+  button.ctl.ledon  { background: #3a3012; border-color: #8a741e; color: #ffe08a; }
+  button.ctl.ledoff { background: #23262e; border-color: #3a4150; color: #aab3c0; }
+  .ctlhint { font-size: 11.5px; color: #8b94a3; white-space: nowrap;
+             overflow: hidden; text-overflow: ellipsis; }
+
+  /* --- DOS COLUMNAS: VIDEO IZQUIERDA, INFO DERECHA --- */
+  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+         gap: 12px; padding: 12px 14px; height: calc(100vh - 92px);
+         align-items: start; overflow: hidden; }
+  @media (max-width: 1080px) {
+    body { overflow: auto; }
+    main { grid-template-columns: 1fr; height: auto; overflow: visible; }
+  }
+  .video-col { display: flex; flex-direction: column; gap: 9px;
+               min-width: 0; height: 100%; }
   .video-wrap { background: #000; border: 1px solid #22262e; border-radius: 10px;
-                overflow: hidden; position: relative; }
-  img#video { display: block; width: 100%; height: auto; }
+                overflow: hidden; position: relative; flex: 1 1 auto;
+                min-height: 0; display: flex; align-items: center;
+                justify-content: center; }
+  img#video { display: block; max-width: 100%; max-height: 100%;
+              width: auto; height: auto; object-fit: contain; }
+  .info-col { display: flex; flex-direction: column; gap: 9px;
+              height: 100%; overflow-y: auto; min-width: 0;
+              padding-right: 3px; }
   .card { background: #151922; border: 1px solid #22262e; border-radius: 10px;
-          padding: 14px 16px; margin-bottom: 14px; }
-  .card h2 { font-size: 13px; margin: 0 0 10px; color: #9aa4b2;
+          padding: 10px 13px; }
+  .card h2 { font-size: 11px; margin: 0 0 7px; color: #9aa4b2;
              text-transform: uppercase; letter-spacing: .04em; }
-  .row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0;
-         font-size: 14px; border-bottom: 1px dashed #22262e; }
+  .row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0;
+         font-size: 13px; border-bottom: 1px dashed #22262e; }
   .row:last-child { border-bottom: 0; }
   .k { color: #9aa4b2; }
-  .v { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right;
+       word-break: break-word; }
   .green { color: #6ee7a0; } .red { color: #ff8a95; } .amber { color: #ffcf6e; }
-  ul#events { list-style: none; margin: 0; padding: 0; font-size: 12.5px;
-              max-height: 240px; overflow: auto; }
-  ul#events li { padding: 4px 0; border-bottom: 1px dashed #22262e; color: #c3cad6; }
-  .muted { color: #6b7480; font-size: 12px; }
-  code { background: #0c0f14; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+  ul#events { list-style: none; margin: 0; padding: 0; font-size: 11.5px;
+              max-height: 190px; overflow: auto; }
+  ul#events li { padding: 3px 0; border-bottom: 1px dashed #22262e; color: #c3cad6; }
+  .muted { color: #6b7480; font-size: 11.5px; }
+  code { background: #0c0f14; padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
   .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
               padding: 12px 18px 0; }
   button.ctl { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
@@ -156,83 +192,27 @@ INDEX_HTML = """<!doctype html>
   <span id="pillSource" class="pill">fuente: —</span>
   <span id="pillVerdict" class="pill">—</span>
   <span id="pillLat" class="pill">latencia: —</span>
+  <span id="pillHeap" class="pill">ESP32: —</span>
 </header>
+
+<!-- TODOS LOS BOTONES EN UNA SOLA FILA HORIZONTAL -->
 <div class="controls">
-  <button id="btnToggle" class="ctl pause" onclick="togglePause()">Pausar inferencia</button>
+  <button id="btnToggle" class="ctl pause" onclick="togglePause()">Pausar</button>
   <button id="btnRetry" class="ctl resume" onclick="retryNow()"
-          style="display:none">Reintentar conexión</button>
-  <span class="muted" id="ctlHint">El video sigue en vivo; solo se detiene el reconocimiento.</span>
+          style="display:none">Reintentar</button>
+  <button class="ctl" id="btnAuto" onclick="setSource('auto')">Automático</button>
+  <button class="ctl src" id="btnUsb"  onclick="setSource('usb')">Cable USB</button>
+  <button class="ctl src" id="btnWifi" onclick="setSource('wifi')">Wi‑Fi</button>
+  <button class="ctl ledon" id="btnLedOn" onclick="setLed(true)">LED encender</button>
+  <button class="ctl" id="btnLedOff" onclick="setLed(false)">LED apagar</button>
+  <button class="ctl" id="btnR1" onclick="setRefresh(60)">Refresco 1 min</button>
+  <button class="ctl" id="btnR3" onclick="setRefresh(180)">3 min</button>
+  <button class="ctl src on" id="btnR0" onclick="setRefresh(0)">Refresco off</button>
+  <button class="ctl" onclick="refreshNet()" id="btnRefreshNet">Re‑escanear</button>
+  <button class="ctl" onclick="reiniciarEsp32()" id="btnReboot">Reiniciar ESP32</button>
+  <span class="ctlhint" id="ctlHint">Listo</span>
 </div>
 
-<!-- PANEL DE CONTROL DE CONEXION -->
-<div class="netbar">
-  <div class="netblock">
-    <div class="netlabel">Conexión</div>
-    <div class="netbtns">
-      <button class="ctl src" id="btnAuto" onclick="setSource('auto')">Automático</button>
-      <button class="ctl src" id="btnUsb"  onclick="setSource('usb')">Cable USB</button>
-      <button class="ctl src" id="btnWifi" onclick="setSource('wifi')">Wi‑Fi</button>
-    </div>
-  </div>
-  <div class="netblock">
-    <div class="netlabel">Portátil (Wi‑Fi)</div>
-    <div class="netval" id="lapSsid">—</div>
-    <div class="netmeta" id="lapMeta">—</div>
-  </div>
-  <div class="netblock">
-    <div class="netlabel">ESP32-CAM</div>
-    <div class="netval" id="espSsid">—</div>
-    <div class="netmeta" id="espMeta">—</div>
-  </div>
-  <div class="netblock">
-    <div class="netlabel">Batería ESP32‑CAM</div>
-    <div class="batwrap">
-      <svg id="batIcon" width="46" height="22" viewBox="0 0 46 22" aria-label="bateria">
-        <rect x="1" y="3" width="38" height="16" rx="3" fill="none"
-              stroke="#8b94a3" stroke-width="2"/>
-        <rect x="40" y="8" width="4" height="6" rx="1" fill="#8b94a3"/>
-        <rect id="batFill" x="4" y="6" width="0" height="10" rx="1.5" fill="#6ee7a0"/>
-      </svg>
-      <span class="batpct" id="batPct">—</span>
-    </div>
-    <div class="netmeta" id="batMeta">—</div>
-  </div>
-  <div class="netblock">
-    <div class="netlabel">Alimentación</div>
-    <div class="netval" id="powerSrc">—</div>
-    <div class="netmeta" id="powerMeta">—</div>
-  </div>
-  <div class="netblock">
-    <div class="netlabel">LED ESP32‑CAM</div>
-    <div class="ledrow">
-      <span class="leddot" id="ledDot"></span>
-      <span class="ledstate" id="ledState">—</span>
-    </div>
-    <div class="netbtns" style="margin-top:7px">
-      <button class="ctl" id="btnLedOn" onclick="setLed(true)">Encender</button>
-      <button class="ctl" id="btnLedOff" onclick="setLed(false)">Apagar</button>
-    </div>
-    <div class="netmeta" id="ledMeta">GPIO4</div>
-  </div>
-  <div class="netblock">
-    <div class="netlabel">Refresco automático</div>
-    <div class="netbtns">
-      <button class="ctl src" id="btnR1" onclick="setRefresh(60)">1 min</button>
-      <button class="ctl src" id="btnR3" onclick="setRefresh(180)">3 min</button>
-      <button class="ctl src on" id="btnR0" onclick="setRefresh(0)">Off</button>
-    </div>
-    <div class="netmeta" id="refreshMeta">Desactivado</div>
-  </div>
-  <div class="netblock">
-    <div class="netbtns">
-      <button class="ctl" onclick="refreshNet()" id="btnRefreshNet">Re‑escanear red</button>
-    </div>
-    <div class="netmeta" id="netHint">—</div>
-  </div>
-</div>
-<div id="netAlert" class="netalert"></div>
-
-<!-- AVISO DE DATOS NO ACTUALIZADOS -->
 <div id="staleBox" class="stalebox">
   <div class="staleicon">⚠</div>
   <div class="stalebody">
@@ -244,53 +224,36 @@ INDEX_HTML = """<!doctype html>
   </div>
 </div>
 
-<!-- AVISO DE WI-FI LOGRADO -->
-<div id="wifiWin" class="wifiwin">
-  <div class="wifiwinicon">📶</div>
-  <div>
-    <div class="wifiwinTitle">¡Wi‑Fi de la ESP32‑CAM CONECTADO!</div>
-    <div class="wifiwinText" id="wifiWinText">—</div>
-  </div>
-</div>
+<div id="netAlert" class="netalert"></div>
 
-<div id="banner" class="banner paused">Inferencia PAUSADA — no se está reconociendo a nadie.</div>
-
-<!-- Aviso de conexion de la ESP32-CAM por Wi-Fi -->
-<div id="alertBox" class="alert">
-  <div class="alert-icon">📡</div>
-  <div class="alert-body">
-    <div class="alert-title" id="alertTitle">Conecta la ESP32-CAM ahora</div>
-    <div class="alert-text">
-      Red Wi-Fi: <b id="alertSsid">—</b> ·
-      La placa no responde en la red. Enciéndela y espera unos segundos.
-    </div>
-    <div class="alert-actions">
-      <button class="ctl" onclick="discoverNow()" id="btnDiscover">Buscar de nuevo</button>
-      <span class="muted" id="discoverInfo"></span>
-    </div>
-  </div>
-</div>
-
-<!-- Aviso de dispositivo encontrado -->
-<div id="okBox" class="alert ok-alert">
-  <div class="alert-icon">✅</div>
-  <div class="alert-body">
-    <div class="alert-title">ESP32-CAM conectada por Wi-Fi</div>
-    <div class="alert-text">IP <b id="okIp">—</b> · fuente Wi-Fi disponible.</div>
-  </div>
-</div>
 <main>
-  <div>
+  <!-- COLUMNA IZQUIERDA: SOLO EL VIDEO -->
+  <div class="video-col">
     <div class="video-wrap"><img id="video" src="/video" alt="video anotado"></div>
-    <p class="muted" style="margin-top:10px">
-      Recuadro <b class="red">rojo</b> = sin inferencia &nbsp;·&nbsp;
-      Recuadro <b class="green">verde</b> = inferencia confirmada.
-      Umbral calibrado en vivo: <span id="thr">—</span>.
-    </p>
+    <div class="muted">
+      Recuadro <b class="red">rojo</b> = sin inferencia ·
+      <b class="green">verde</b> = inferencia confirmada · umbral <span id="thr">—</span>
+    </div>
   </div>
-  <aside>
+
+  <!-- COLUMNA DERECHA: TODA LA INFORMACION -->
+  <aside class="info-col">
     <div class="card">
-      <h2>Estado</h2>
+      <h2>Conexión</h2>
+      <div class="row"><span class="k">Portátil (Wi‑Fi)</span><span class="v" id="lapSsid">—</span></div>
+      <div class="row"><span class="k">ESP32‑CAM</span><span class="v" id="espSsid">—</span></div>
+      <div class="row"><span class="k">Fuente activa</span><span class="v" id="activeSrc">—</span></div>
+      <div class="row"><span class="k">Alimentación</span><span class="v" id="powerSrc">—</span></div>
+      <div class="row"><span class="k">LED</span>
+        <span class="v"><span class="leddot" id="ledDot"></span>
+        <span id="ledState">—</span></span></div>
+      <div class="row"><span class="k">Refresco</span><span class="v" id="refreshMeta">—</span></div>
+      <div class="muted" id="activeMeta" style="margin-top:6px">—</div>
+      <div class="muted" id="netHint" style="margin-top:4px">—</div>
+    </div>
+
+    <div class="card">
+      <h2>Estado de inferencia</h2>
       <div class="row"><span class="k">Ejecutando</span><span class="v" id="running">—</span></div>
       <div class="row"><span class="k">Inferencia</span><span class="v" id="pausado">—</span></div>
       <div class="row"><span class="k">Identidad</span><span class="v" id="identity">—</span></div>
@@ -298,10 +261,11 @@ INDEX_HTML = """<!doctype html>
       <div class="row"><span class="k">Distancia</span><span class="v" id="distance">—</span></div>
       <div class="row"><span class="k">Margen</span><span class="v" id="margin">—</span></div>
       <div class="row"><span class="k">Veredicto</span><span class="v" id="verdict">—</span></div>
-      <div class="row"><span class="k">Latencia media</span><span class="v" id="latmean">—</span></div>
+      <div class="row"><span class="k">Latencia</span><span class="v" id="latmean">—</span></div>
       <div class="row"><span class="k">Frames</span><span class="v" id="frames">—</span></div>
       <div class="row"><span class="k">Fuente</span><span class="v" id="source">—</span></div>
     </div>
+
     <div class="card">
       <h2>Sesión de conexión</h2>
       <div class="row"><span class="k">Fuente</span><span class="v" id="sesSrc">—</span></div>
@@ -310,14 +274,33 @@ INDEX_HTML = """<!doctype html>
       <div class="row"><span class="k">Frames</span><span class="v" id="sesFrames">—</span></div>
       <div class="row"><span class="k">IP / RSSI</span><span class="v" id="sesIp">—</span></div>
     </div>
+
     <div class="card">
-      <h2>Autonomía estimada</h2>
-      <div class="row"><span class="k">Consumo</span><span class="v" id="autMa">—</span></div>
-      <div class="row"><span class="k">Batería ref.</span><span class="v" id="autBat">—</span></div>
+      <h2>Batería y autonomía</h2>
+      <div class="batwrap">
+        <svg id="batIcon" width="46" height="22" viewBox="0 0 46 22" aria-label="bateria">
+          <rect x="1" y="3" width="38" height="16" rx="3" fill="none"
+                stroke="#8b94a3" stroke-width="2"/>
+          <rect x="40" y="8" width="4" height="6" rx="1" fill="#8b94a3"/>
+          <rect id="batFill" x="4" y="6" width="0" height="10" rx="1.5" fill="#6ee7a0"/>
+        </svg>
+        <span class="batpct" id="batPct">—</span>
+        <span class="muted" id="batMeta">—</span>
+      </div>
+      <div class="row" style="margin-top:6px"><span class="k">Consumo</span><span class="v" id="autMa">—</span></div>
       <div class="row"><span class="k">Wi‑Fi + cámara</span><span class="v" id="autWifi">—</span></div>
       <div class="row"><span class="k">+ LED</span><span class="v" id="autLed">—</span></div>
-      <p class="muted" style="margin:10px 0 0" id="autNote">—</p>
+      <p class="muted" style="margin:7px 0 0" id="autNote">—</p>
     </div>
+
+    <div class="card">
+      <h2>Recursos ESP32</h2>
+      <div class="row"><span class="k">Heap libre</span><span class="v" id="resHeap">—</span></div>
+      <div class="row"><span class="k">Uso</span><span class="v" id="resUse">—</span></div>
+      <div class="row"><span class="k">Estado</span><span class="v" id="resState">—</span></div>
+      <p class="muted" style="margin:7px 0 0" id="resNote">—</p>
+    </div>
+
     <div class="card">
       <h2>Eventos</h2>
       <ul id="events"></ul>
@@ -325,7 +308,69 @@ INDEX_HTML = """<!doctype html>
     <p class="muted" id="lastError"></p>
   </aside>
 </main>
+
 <script>
+async function reiniciarEsp32() {
+  const btn = document.getElementById('btnReboot');
+  if (!confirm('¿Reiniciar la ESP32-CAM?\n\n' +
+      'No borra el firmware ni la configuración: solo reinicia el programa. ' +
+      'La conexión se cortará unos segundos.')) return;
+  btn.disabled = true;
+  btn.textContent = 'Reiniciando…';
+  try {
+    const r = await fetch('/api/reboot', {method: 'POST'});
+    const j = await r.json();
+    document.getElementById('resNote').textContent = j.detail || 'reinicio enviado';
+  } catch (e) {
+    document.getElementById('resNote').textContent =
+      'reinicio enviado (la placa cortó la conexión al reiniciar)';
+  } finally {
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = 'Reiniciar ESP32';
+      const v = document.getElementById('video');
+      if (v) v.src = '/video?t=' + Date.now();
+    }, 12000);
+  }
+}
+
+async function refreshResources() {
+  try {
+    const r = await fetch('/api/resources', {cache: 'no-store'});
+    const j = await r.json();
+    const set = (id, txt, cls) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = txt;
+      el.className = 'v' + (cls ? ' ' + cls : '');
+    };
+    if (j.heap_free != null) {
+      set('resHeap', (j.heap_free / 1024).toFixed(1) + ' KB',
+          j.level === 'ok' ? 'green' : (j.level === 'ajustado' ? 'amber' : 'red'));
+      const pct = Math.round((1 - j.heap_free / 327680) * 100);
+      set('resUse', pct + ' %');
+      set('resState', j.level === 'ok' ? 'normal'
+        : (j.level === 'ajustado' ? 'ajustado' : 'CRÍTICO'),
+        j.level === 'ok' ? 'green' : (j.level === 'ajustado' ? 'amber' : 'red'));
+      document.getElementById('pillHeap').textContent =
+        'ESP32: ' + (j.heap_free / 1024).toFixed(0) + ' KB';
+      document.getElementById('pillHeap').className =
+        'pill ' + (j.level === 'ok' ? 'ok' : 'bad');
+      let note = j.detail || '';
+      if (j.level === 'critico') {
+        note += ' — Pulsa "Reiniciar ESP32" para recuperarla.';
+      }
+      document.getElementById('resNote').textContent = note;
+    } else {
+      set('resHeap', '—'); set('resUse', '—');
+      set('resState', j.level === 'sin_respuesta' ? 'sin respuesta' : '—', 'amber');
+      document.getElementById('pillHeap').textContent = 'ESP32: —';
+      document.getElementById('pillHeap').className = 'pill bad';
+      document.getElementById('resNote').textContent = j.detail || '—';
+    }
+  } catch (e) { /* silencioso: no ensuciar la consola */ }
+}
+
 async function retryNow() {
   const btn = document.getElementById('btnRetry');
   btn.disabled = true;
@@ -356,86 +401,17 @@ async function togglePause() {
 
 function applyPausedUI(paused) {
   const btn = document.getElementById('btnToggle');
-  const banner = document.getElementById('banner');
   if (paused) {
-    btn.textContent = 'Continuar inferencia';
+    btn.textContent = 'Continuar';
     btn.className = 'ctl resume';
-    banner.className = 'banner paused show';
     document.getElementById('ctlHint').textContent =
-      'Inferencia detenida. El video continúa en vivo.';
+      'Inferencia detenida · el video sigue en vivo';
   } else {
-    btn.textContent = 'Pausar inferencia';
+    btn.textContent = 'Pausar';
     btn.className = 'ctl pause';
-    banner.className = 'banner paused';
-    document.getElementById('ctlHint').textContent =
-      'El video sigue en vivo; solo se detiene el reconocimiento.';
+    document.getElementById('ctlHint').textContent = 'Listo';
   }
 }
-
-async function discoverNow() {
-  const btn = document.getElementById('btnDiscover');
-  const info = document.getElementById('discoverInfo');
-  btn.disabled = true;
-  info.textContent = 'Buscando en la red… (puede tardar)';
-  try {
-    const r = await fetch('/api/discover', {method: 'POST'});
-    const j = await r.json();
-    if (j.found) {
-      info.textContent = 'Encontrada en ' + j.ip;
-    } else if (j.candidates_tried > 2) {
-      info.textContent = 'No encontrada (' + j.candidates_tried +
-        ' direcciones probadas). Revisa que la ESP32 esté encendida.';
-    } else {
-      info.textContent = 'No encontrada. La ESP32 no responde en la red.';
-    }
-    applyDeviceUI(j);
-  } catch (e) {
-    info.textContent = 'No se pudo contactar con el servidor local.';
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function applyDeviceUI(dev) {
-  const box = document.getElementById('alertBox');
-  const ok = document.getElementById('okBox');
-  const ssid = document.getElementById('alertSsid');
-  if (dev && dev.wifi_ssid) ssid.textContent = dev.wifi_ssid;
-  const srcOk = dev && dev.source_ok;
-  if (dev && dev.found && srcOk) {
-    // Todo bien: dispositivo en la red y hay fuente.
-    box.className = 'alert';
-    ok.className = 'alert ok-alert show';
-    document.getElementById('okIp').textContent = dev.ip || '—';
-  } else if (srcOk) {
-    // Hay fuente (USB) pero la placa no responde por Wi-Fi: aviso suave.
-    ok.className = 'alert ok-alert';
-    box.className = 'alert show';
-    box.style.background = '#2a2410';
-    box.style.borderColor = '#7a6a1e';
-    document.getElementById('alertTitle').textContent =
-      'ESP32-CAM por cable (USB) — el Wi-Fi no responde';
-    document.querySelector('.alert-text').innerHTML =
-      'Red Wi-Fi: <b>' + (dev.wifi_ssid || '—') + '</b> · ' +
-      'El sistema funciona por cable. La ESP32 tiene el firmware dual, ' +
-      'así que el Wi-Fi debería responder: comprueba su <b>alimentación</b> ' +
-      'o pulsa <b>Re-escanear red</b>.';
-  } else {
-    // Nada funciona: aviso fuerte, como pidio el usuario.
-    ok.className = 'alert ok-alert';
-    box.className = 'alert show pulse';
-    box.style.background = '';
-    box.style.borderColor = '';
-    document.getElementById('alertTitle').textContent =
-      'Conecta la ESP32-CAM ahora';
-    document.querySelector('.alert-text').innerHTML =
-      'Red Wi-Fi: <b>' + (dev.wifi_ssid || '—') + '</b> · ' +
-      'La placa no responde. Enciéndela y espera unos segundos.';
-  }
-}
-
-// ---------- PANEL DE CONEXION ----------
-let _netBusy = false;
 
 async function setSource(mode) {
   if (_netBusy) return;
@@ -464,12 +440,27 @@ async function setSource(mode) {
 }
 
 async function refreshNet() {
+  if (window.__netBusy) return;
+  window.__netBusy = true;
   try {
-    const r = await fetch('/api/network', {cache: 'no-store'});
-    const n = await r.json();
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 25000);
+    let n;
+    try {
+      const r = await fetch('/api/network', {cache: 'no-store', signal: ctrl.signal});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      n = await r.json();
+    } finally {
+      clearTimeout(to);
+    }
     renderNet(n);
+    document.getElementById('netHint').textContent = 'Actualizado';
   } catch (e) {
-    document.getElementById('netHint').textContent = 'Sin respuesta de red.';
+    // Silencioso: sin errores en consola.
+    const h = document.getElementById('netHint');
+    if (h) h.textContent = 'Sin respuesta de red (reintentando)';
+  } finally {
+    window.__netBusy = false;
   }
 }
 
@@ -478,56 +469,57 @@ function renderNet(n) {
     const el = document.getElementById(id);
     if (!el) return;
     el.textContent = txt;
-    el.className = el.className.replace(/\b(ok|bad|warn)\b/g, '').trim();
-    if (cls) el.className += ' ' + cls;
+    el.className = 'v' + (cls ? ' ' + cls : '');
   };
 
   // Portatil
   const lap = n.laptop_wifi || {};
-  setTxt('lapSsid', lap.ssid || '(sin Wi-Fi)',
-         lap.connected ? 'ok' : 'bad');
-  setTxt('lapMeta', (lap.connected ? 'Conectado' : 'Desconectado') +
-         (lap.band ? ' · ' + lap.band : '') +
-         (lap.signal ? ' · ' + lap.signal : ''), '');
+  setTxt('lapSsid', (lap.ssid || '(sin Wi-Fi)') +
+         (lap.connected ? ' · ' + (lap.band || '') + ' ' + (lap.signal || '') : ''),
+         lap.connected ? 'green' : 'red');
 
   // ESP32
   const esp = n.esp32_wifi || {};
-  const wifiOk = n.wifi && n.wifi.tcp80 && n.wifi.http;
-  setTxt('espSsid', esp.ssid ? esp.ssid : (esp.ip || '(no detectada)'),
-         wifiOk ? 'ok' : (esp.ip ? 'warn' : 'bad'));
-  const espBits = [];
-  if (esp.ip) espBits.push('IP ' + esp.ip);
-  if (esp.rssi !== null && esp.rssi !== undefined) espBits.push('RSSI ' + esp.rssi);
-  if (esp.firmware) espBits.push(esp.firmware);
-  setTxt('espMeta', espBits.length ? espBits.join(' · ') : 'No responde en la red',
-         '');
+  const wifiOk = n.wifi && n.wifi.tcp80;
+  const bits = [];
+  if (esp.ssid) bits.push(esp.ssid);
+  if (esp.ip) bits.push(esp.ip);
+  if (esp.rssi != null) bits.push(esp.rssi + ' dBm');
+  if (esp.firmware) bits.push(esp.firmware);
+  setTxt('espSsid', bits.length ? bits.join(' · ') : 'no detectada',
+         wifiOk ? 'green' : (esp.ip ? 'amber' : 'red'));
 
   // Fuente activa
   const usb = n.usb || {};
   const usbOk = usb.enumerated && usb.responsive;
-  setTxt('activeSrc', (n.recommended || 'none').toUpperCase(),
-         n.recommended === 'usb' ? 'ok' : (n.recommended === 'wifi' ? 'ok' : 'bad'));
-  const am = [];
-  am.push('USB ' + (usbOk ? 'OK' : (usb.enumerated ? 'sin respuesta' : 'ausente')));
-  am.push('Wi-Fi ' + (wifiOk ? 'OK' : (n.wifi && n.wifi.tcp80 ? 'sin HTTP' : 'sin servicio')));
-  setTxt('activeMeta', am.join(' · '), '');
+  setTxt('activeSrc', (n.active_source || n.recommended || 'none').toUpperCase(),
+         (usbOk || wifiOk) ? 'green' : 'red');
+
+  // Alimentacion y LED
+  const power = n.power || {};
+  setTxt('powerSrc', power.usb ? 'USB (cable)' : 'batería', 'green');
+  const ledEl = document.getElementById('ledDot');
+  if (ledEl && !_ledBusy) {
+    ledEl.className = 'leddot' + (n.led === true ? ' on' : '');
+    setTxt('ledState', n.led === true ? 'Encendido'
+      : (n.led === false ? 'Apagado' : 'sin datos'),
+      n.led === true ? 'amber' : '');
+  }
 
   // Aviso accionable
   const box = document.getElementById('netAlert');
   let msg = '', cls = 'info';
   if (usbOk && wifiOk) {
-    msg = 'Ambas conexiones disponibles. <b>USB tiene prioridad.</b> ' +
-          'Puedes desconectar el cable: el Wi-Fi tomaría el relevo.';
-    cls = 'info';
+    msg = 'USB y Wi‑Fi disponibles. <b>USB tiene prioridad.</b> Puedes ' +
+          'desconectar el cable: el Wi‑Fi tomaría el relevo.';
   } else if (usbOk && !wifiOk) {
-    msg = 'Solo <b>cable USB</b> operativo. <b>No desconectes el cable</b>: ' +
-          'el Wi-Fi de la ESP32 no responde todavía.';
+    msg = 'Solo <b>cable USB</b> operativo. No desconectes el cable: el ' +
+          'Wi‑Fi de la ESP32 no responde.';
     cls = 'warn';
   } else if (!usbOk && wifiOk) {
-    msg = 'Solo <b>Wi-Fi</b> operativo. Conecta el cable USB para volver a USB.';
-    cls = 'info';
+    msg = 'Datos por <b>Wi‑Fi</b>. Conecta el cable USB para volver a USB.';
   } else {
-    msg = 'Sin conexión. <b>Conecta la ESP32-CAM</b> (red Wi-Fi: <b>' +
+    msg = 'Sin conexión. Conecta la ESP32‑CAM (red <b>' +
           (n.target_ssid || '—') + '</b>) o el cable USB.';
     cls = 'bad';
   }
@@ -654,7 +646,7 @@ let _ledBusy = false;
 async function setLed(on) {
   if (_ledBusy) return;
   _ledBusy = true;
-  const meta = document.getElementById('ledMeta');
+  const meta = document.getElementById('ctlHint');
   const bOn = document.getElementById('btnLedOn');
   const bOff = document.getElementById('btnLedOff');
   if (bOn) bOn.disabled = true;
@@ -700,25 +692,14 @@ function renderLed(state) {
   const txt = document.getElementById('ledState');
   const bOn = document.getElementById('btnLedOn');
   const bOff = document.getElementById('btnLedOff');
-  if (state === true) {
-    dot.className = 'leddot on';
-    txt.textContent = 'Encendido';
-    txt.style.color = '#ffd54a';
-    if (bOn) bOn.className = 'ctl ledon';
-    if (bOff) bOff.className = 'ctl';
-  } else if (state === false) {
-    dot.className = 'leddot';
-    txt.textContent = 'Apagado';
-    txt.style.color = '#aab3c0';
-    if (bOn) bOn.className = 'ctl';
-    if (bOff) bOff.className = 'ctl ledoff';
-  } else {
-    dot.className = 'leddot';
-    txt.textContent = 'sin datos';
-    txt.style.color = '#8b94a3';
-    if (bOn) bOn.className = 'ctl';
-    if (bOff) bOff.className = 'ctl';
+  if (dot) dot.className = 'leddot' + (state === true ? ' on' : '');
+  if (txt) {
+    txt.textContent = state === true ? 'Encendido'
+      : (state === false ? 'Apagado' : 'sin datos');
+    txt.className = 'v ' + (state === true ? 'amber' : '');
   }
+  if (bOn) bOn.className = 'ctl ledon';
+  if (bOff) bOff.className = 'ctl ledoff';
 }
 
 // Atajo: barra espaciadora alterna pausa (salvo al escribir en un campo).
@@ -729,24 +710,29 @@ document.addEventListener('keydown', (e) => {
 });
 
 async function tick() {
+  // Evitar solapamiento: si la peticion anterior sigue en curso, se salta.
+  // Esto elimina los fallos en cascada que ensuciaban la consola.
+  if (window.__tickBusy) return;
+  window.__tickBusy = true;
   try {
-    const r = await fetch('/api/status', {cache: 'no-store'});
-    const s = await r.json();
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 6000);
+    let s;
+    try {
+      const r = await fetch('/api/status', {cache: 'no-store', signal: ctrl.signal});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      s = await r.json();
+    } finally {
+      clearTimeout(to);
+    }
+    window.__fails = 0;
     applyPausedUI(!!s.paused);
     // Aviso de conexion: distingue "todo ok", "solo USB" y "nada conectado".
     const srcOk = s.running && !s.last_error;
-    applyDeviceUI(Object.assign({}, s.device || {}, {
-      wifi_ssid: s.wifi_ssid,
-      found: !!(s.device && s.device.found),
-      source_ok: srcOk,
-      ip: (s.device && s.device.ip) || (s.source && s.source.detail) || ''
-    }));
-    if (!srcOk) {
-      document.getElementById('alertTitle').textContent =
-        s.alert || 'Conecta la ESP32-CAM ahora';
-    }
+
     const set = (id, txt, cls) => {
       const el = document.getElementById(id);
+      if (!el) return;                 // tolerante a IDs ausentes
       el.textContent = txt;
       if (cls !== undefined) el.className = 'v ' + (cls || '');
     };
@@ -823,20 +809,12 @@ async function tick() {
       ' · el cable alimenta y ' +
       ((s.source && s.source.kind === 'wifi') ? 'NO se usa para datos' : 'también transporta datos'));
 
-    // --- AVISO: Wi-Fi de la ESP32 logrado ---
-    const wifiWin = document.getElementById('wifiWin');
+    // --- AVISO: Wi-Fi de la ESP32 logrado (se refleja en la pildora y el panel) ---
     const wifiOkNow = s.source && s.source.kind === 'wifi';
-    const espIp = (s.source && s.source.detail) || '';
     if (wifiOkNow) {
-      if (!wifiWin.classList.contains('show')) {
-        // Primera vez que se logra: avisar de forma destacada.
-        wifiWin.className = 'wifiwin show';
-      }
-      document.getElementById('wifiWinText').textContent =
-        'Datos por Wi-Fi · ' + espIp + ' · ' + s.frames_ok + ' frames · ' +
-        (s.latency_mean_ms || 0).toFixed(1) + ' ms';
-    } else {
-      wifiWin.className = 'wifiwin';
+      const ps = document.getElementById('pillSource');
+      ps.textContent = 'fuente: Wi‑Fi 🎉';
+      ps.className = 'pill ok';
     }
 
     // --- Marcar obsoleto si la inferencia lleva parada por refresco ---
@@ -873,8 +851,9 @@ async function tick() {
       s.last_error ? 'Ultimo error: ' + s.last_error : '';
   } catch (e) {
     // El sondeo de estado fallo (servidor local caido o reiniciandose).
-    // No se debe mostrar un estado contradictorio: se marca todo como
-    // no disponible y se avisa de que el video congelado NO es actual.
+    // No se genera error en consola: se degrada la UI con elegancia.
+    window.__fails = (window.__fails || 0) + 1;
+    if (window.__fails < 2) { window.__tickBusy = false; return; }
     const ps = document.getElementById('pillSource');
     ps.textContent = 'sin conexión al servidor local';
     ps.className = 'pill bad';
@@ -890,7 +869,9 @@ async function tick() {
     const box = document.getElementById('netAlert');
     box.className = 'netalert show bad';
     box.innerHTML = 'Servidor local detenido. Reinícialo con ' +
-      '<code>scripts\\start_local.ps1</code>.';
+      '<code>INICIAR.cmd</code> (doble clic) o <code>Ctrl+Shift+B</code> en VS Code.';
+  } finally {
+    window.__tickBusy = false;
   }
 }
 
@@ -900,10 +881,12 @@ function set0(id, txt, cls) {
 }
 setInterval(tick, 1000);
 tick();
-// Panel de red: refresco cada 5 s (las sondas abren puertos, no conviene abusar).
-setInterval(refreshNet, 5000);
+// Red cada 20 s (abre puertos: no conviene abusar) y recursos cada 10 s.
+setInterval(refreshNet, 20000);
 refreshNet();
 refreshSource();
+setInterval(refreshResources, 10000);
+refreshResources();
 // Reconectar el MJPEG si el navegador lo corta.
 document.getElementById('video').addEventListener('error', () => {
   const img = document.getElementById('video');
@@ -1026,6 +1009,36 @@ def api_led_state() -> JSONResponse:
     if not st.get("reachable"):
         return JSONResponse({"led": None, "detail": st.get("detail", "sin respuesta")})
     return JSONResponse({"led": st.get("led"), "ip": ip})
+
+
+@app.post("/api/reboot")
+def api_reboot() -> JSONResponse:
+    """Reinicia la ESP32-CAM (medida drastica contra la saturacion)."""
+    from src.web.network_state import esp32_reboot
+    ip = _network_ip.get("ip", "") or (_config.get("device_ip") or [""])[0]
+    if not ip:
+        return JSONResponse({"ok": False, "detail": "sin IP de la ESP32"},
+                            status_code=503)
+    result = esp32_reboot(ip)
+    return JSONResponse(result)
+
+
+@app.get("/api/resources")
+def api_resources() -> JSONResponse:
+    """Recursos de la ESP32 y evaluacion de saturacion."""
+    from src.web.network_state import esp32_status, health_assessment
+    ip = _network_ip.get("ip", "") or (_config.get("device_ip") or [""])[0]
+    if not ip:
+        return JSONResponse({"level": "desconocido", "detail": "sin IP"})
+    st = esp32_status(ip, timeout=5.0)
+    if not st.get("reachable"):
+        return JSONResponse({"level": "sin_respuesta",
+                             "detail": st.get("detail", "no responde")})
+    heap = st.get("heap_free")
+    body = health_assessment(heap)
+    body["reachable"] = True
+    body["rssi"] = st.get("rssi")
+    return JSONResponse(body)
 
 
 @app.post("/api/retry")
