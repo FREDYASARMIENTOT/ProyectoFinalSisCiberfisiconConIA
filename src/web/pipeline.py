@@ -262,6 +262,9 @@ class InferencePipeline:
         # Emociones: evento propio, arranca DESACTIVADO (decision del usuario).
         self._emo_on = threading.Event()
         self._emo = None
+        # Ultimo frame crudo, para que la captura de emociones lo reutilice.
+        self._last_frame = None
+        self._last_frame_lock = threading.Lock()
         self._source = None
         self._selection: FrameSourceSelection | None = None
         self._recognizer = None
@@ -413,6 +416,27 @@ class InferencePipeline:
 
     def emociones_listo(self) -> bool:
         return self._emo is not None and self._emo.listo()
+
+    def recargar_emociones(self) -> bool:
+        """Recarga el modelo de emociones tras entrenarlo, sin reiniciar."""
+        from src.web.emociones import EmotionRecognizer
+        self._emo = EmotionRecognizer()
+        with self._lock:
+            self.state.emocion_error = ("" if self._emo.listo() else self._emo.error)
+        self._add_event("emociones",
+                        "modelo recargado" if self._emo.listo()
+                        else f"recarga sin modelo: {self._emo.error}")
+        return self._emo.listo()
+
+    def ultimo_frame(self):
+        """Devuelve el ULTIMO frame BGR capturado (o None).
+
+        Lo usa la captura de emociones desde la web: asi se reutiliza la misma
+        camara y el mismo hilo, sin abrir COM11 dos veces ni competir por el
+        framebuffer de la ESP32.
+        """
+        with self._last_frame_lock:
+            return None if self._last_frame is None else self._last_frame.copy()
 
     @staticmethod
     def _emo_umbral() -> float:
@@ -666,6 +690,10 @@ class InferencePipeline:
                 with self._lock:
                     self.state.frames_error += 1
                 continue
+
+            # Guardar el frame crudo para la captura de emociones desde la web.
+            with self._last_frame_lock:
+                self._last_frame = frame
 
             # --- PAUSA: el video sigue, la inferencia se detiene -------------
             if self._pause.is_set():

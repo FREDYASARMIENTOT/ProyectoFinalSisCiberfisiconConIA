@@ -324,6 +324,27 @@ INDEX_HTML = """<!doctype html>
     </div>
 
     <div class="card">
+      <h2>Entrenamiento de emociones</h2>
+      <p class="muted" style="margin:0 0 8px">
+        Captura tu rostro con cada emoción. Mínimo 20 fotos por emoción.
+        Se guardan en <code>Fotografias/emociones/</code> (no toca el dataset facial).
+      </p>
+      <div id="emoFilas"></div>
+      <div class="row" style="margin-top:6px">
+        <span class="k">Progreso</span><span class="v" id="emoProg">—</span>
+      </div>
+      <div class="netbtns" style="margin-top:8px">
+        <button class="ctl resume" id="btnEntrenar" onclick="entrenarEmociones()">
+          Entrenar emociones
+        </button>
+        <button class="ctl" id="btnRecargar" onclick="recargarEmociones()">
+          Recargar modelo
+        </button>
+      </div>
+      <p class="muted" style="margin:7px 0 0" id="emoMsg">—</p>
+    </div>
+
+    <div class="card">
       <h2>Eventos</h2>
       <ul id="events"></ul>
     </div>
@@ -786,6 +807,115 @@ function cicloRefresh() {
   setRefresh(secs);
 }
 
+async function refreshEmociones() {
+  if (window.__emoBusy) return;
+  window.__emoBusy = true;
+  try {
+    const r = await fetch('/api/emociones/resumen', {cache: 'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    renderEmociones(j);
+  } catch (e) { /* silencioso */ }
+  finally { window.__emoBusy = false; }
+}
+
+function renderEmociones(j) {
+  const cont = document.getElementById('emoFilas');
+  if (cont) {
+    const c = j.por_emocion || {};
+    const inst = j.instrucciones || {};
+    let html = '';
+    for (const e of ['triste', 'alegre', 'sorprendido']) {
+      const n = c[e] || 0;
+      const ok = n >= (j.minimo_recomendado || 20);
+      html += '<div class="row" title="' + (inst[e] || '') + '">' +
+        '<span class="k">' + e + '</span>' +
+        '<span class="v ' + (ok ? 'green' : 'amber') + '">' + n + ' fotos ' +
+        '<button class="ctl" style="padding:2px 8px;font-size:11px;margin-left:6px" ' +
+        'onclick="capturarEmocion(&quot;' + e + '&quot;)">+20</button></span></div>';
+    }
+    cont.innerHTML = html;
+  }
+  const est = j.estado || {};
+  window.__emoFast = !!est.ocupado;    // refresco rapido mientras hay tarea
+  const msg = document.getElementById('emoMsg');
+  if (msg) {
+    if (est.ocupado) {
+      msg.textContent = (est.tarea === 'captura'
+        ? 'Capturando ' + est.emocion + ' ' + est.progreso + '/' + est.objetivo
+        : 'Entrenando…') + ' — ' + (est.mensaje || '');
+      msg.className = 'muted amber';
+    } else if (est.ultimo_error) {
+      msg.textContent = est.ultimo_error;
+      msg.className = 'muted red';
+    } else if (est.mensaje) {
+      msg.textContent = est.mensaje;
+      msg.className = 'muted green';
+    } else {
+      msg.textContent = j.modelo_existe
+        ? 'Modelo entrenado y listo.'
+        : 'Sin modelo: captura fotos y pulsa Entrenar.';
+      msg.className = 'muted';
+    }
+  }
+  const p = document.getElementById('emoProg');
+  if (p) {
+    p.textContent = (j.total || 0) + ' fotos · ' +
+      (j.modelo_existe ? 'modelo OK' : 'sin modelo');
+    p.className = 'v ' + (j.suficiente ? 'green' : 'amber');
+  }
+  const be = document.getElementById('btnEntrenar');
+  if (be) be.disabled = !!est.ocupado;
+}
+
+async function capturarEmocion(emocion) {
+  const msg = document.getElementById('emoMsg');
+  if (msg) { msg.textContent = 'Iniciando captura de ' + emocion + '…'; msg.className = 'muted amber'; }
+  try {
+    const r = await fetch('/api/emociones/capturar', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({emocion: emocion, cantidad: 20})
+    });
+    const j = await r.json();
+    if (!j.ok && msg) {
+      msg.textContent = j.error || 'no se pudo iniciar';
+      msg.className = 'muted red';
+    }
+  } catch (e) {
+    if (msg) { msg.textContent = 'Sin respuesta del servidor'; msg.className = 'muted red'; }
+  }
+  setTimeout(refreshEmociones, 700);
+}
+
+async function entrenarEmociones() {
+  const msg = document.getElementById('emoMsg');
+  if (msg) { msg.textContent = 'Entrenando…'; msg.className = 'muted amber'; }
+  try {
+    const r = await fetch('/api/emociones/entrenar', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({minimo: 10})
+    });
+    const j = await r.json();
+    if (!j.ok && msg) {
+      msg.textContent = j.error || 'no se pudo entrenar';
+      msg.className = 'muted red';
+    }
+  } catch (e) {
+    if (msg) { msg.textContent = 'Sin respuesta del servidor'; msg.className = 'muted red'; }
+  }
+  setTimeout(refreshEmociones, 1500);
+}
+
+async function recargarEmociones() {
+  try {
+    const r = await fetch('/api/emociones/recargar', {method: 'POST'});
+    const j = await r.json();
+    document.getElementById('ctlHint').textContent = j.listo
+      ? 'Modelo de emociones recargado' : 'Aún no hay modelo entrenado';
+  } catch (e) { /* silencioso */ }
+  refreshEmociones();
+}
+
 // Atajo: barra espaciadora alterna pausa (salvo al escribir en un campo).
 document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
@@ -971,6 +1101,12 @@ refreshNet();
 refreshSource();
 setInterval(refreshResources, 10000);
 refreshResources();
+// Emociones: cada 2 s mientras hay una tarea, si no cada 15 s.
+setInterval(() => {
+  if (window.__emoFast) refreshEmociones();
+}, 2000);
+setInterval(refreshEmociones, 15000);
+refreshEmociones();
 // Reconectar el MJPEG si el navegador lo corta.
 document.getElementById('video').addEventListener('error', () => {
   const img = document.getElementById('video');
@@ -1142,9 +1278,56 @@ def api_emociones_toggle() -> JSONResponse:
 
 @app.get("/api/emociones/resumen")
 def api_emociones_resumen() -> JSONResponse:
-    """Estado del dataset y modelo de emociones."""
-    from src.web.emociones import resumen_emociones
-    return JSONResponse(resumen_emociones())
+    """Estado del dataset y modelo de emociones (datos para la UI de captura)."""
+    from src.web.emociones_web import resumen
+    r = resumen()
+    r["modelo_listo"] = _pipeline.emociones_listo() if _pipeline else False
+    return JSONResponse(r)
+
+
+@app.post("/api/emociones/capturar")
+def api_emociones_capturar(payload: dict | None = None) -> JSONResponse:
+    """Captura N fotos de una emocion usando LA MISMA camara de la inferencia."""
+    from src.web.emociones_web import lanzar_captura
+    if _pipeline is None:
+        return JSONResponse({"ok": False, "error": "pipeline no iniciado"},
+                            status_code=503)
+    emocion = ""
+    cantidad = 25
+    if isinstance(payload, dict):
+        emocion = str(payload.get("emocion", "")).lower()
+        try:
+            cantidad = max(1, min(200, int(payload.get("cantidad", 25))))
+        except Exception:
+            cantidad = 25
+    if not emocion:
+        return JSONResponse({"ok": False, "error": "falta 'emocion'"}, status_code=400)
+    r = lanzar_captura(emocion, cantidad, _pipeline.ultimo_frame)
+    return JSONResponse(r, status_code=200 if r.get("ok") else 409)
+
+
+@app.post("/api/emociones/entrenar")
+def api_emociones_entrenar(payload: dict | None = None) -> JSONResponse:
+    """Entrena el modelo de emociones con las fotos capturadas."""
+    from src.web.emociones_web import lanzar_entrenamiento
+    minimo = 10
+    if isinstance(payload, dict):
+        try:
+            minimo = max(3, min(100, int(payload.get("minimo", 10))))
+        except Exception:
+            minimo = 10
+    r = lanzar_entrenamiento(minimo)
+    return JSONResponse(r, status_code=200 if r.get("ok") else 409)
+
+
+@app.post("/api/emociones/recargar")
+def api_emociones_recargar() -> JSONResponse:
+    """Recarga el modelo de emociones tras entrenarlo, sin reiniciar la web."""
+    if _pipeline is None:
+        return JSONResponse({"ok": False, "error": "pipeline no iniciado"},
+                            status_code=503)
+    ok = _pipeline.recargar_emociones()
+    return JSONResponse({"ok": ok, "listo": _pipeline.emociones_listo()})
 
 
 @app.post("/api/retry")
