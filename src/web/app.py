@@ -217,6 +217,22 @@ INDEX_HTML = """<!doctype html>
       <div class="row"><span class="k">Fuente</span><span class="v" id="source">—</span></div>
     </div>
     <div class="card">
+      <h2>Sesión de conexión</h2>
+      <div class="row"><span class="k">Fuente</span><span class="v" id="sesSrc">—</span></div>
+      <div class="row"><span class="k">Inicio</span><span class="v" id="sesStart">—</span></div>
+      <div class="row"><span class="k">Duración</span><span class="v" id="sesDur">—</span></div>
+      <div class="row"><span class="k">Frames</span><span class="v" id="sesFrames">—</span></div>
+      <div class="row"><span class="k">IP / RSSI</span><span class="v" id="sesIp">—</span></div>
+    </div>
+    <div class="card">
+      <h2>Autonomía estimada</h2>
+      <div class="row"><span class="k">Consumo</span><span class="v" id="autMa">—</span></div>
+      <div class="row"><span class="k">Batería ref.</span><span class="v" id="autBat">—</span></div>
+      <div class="row"><span class="k">Wi‑Fi + cámara</span><span class="v" id="autWifi">—</span></div>
+      <div class="row"><span class="k">+ LED</span><span class="v" id="autLed">—</span></div>
+      <p class="muted" style="margin:10px 0 0" id="autNote">—</p>
+    </div>
+    <div class="card">
       <h2>Eventos</h2>
       <ul id="events"></ul>
     </div>
@@ -538,6 +554,33 @@ async function tick() {
     ul.innerHTML = (s.events || []).slice().reverse()
       .map(e => '<li><b>' + e.ts.slice(11) + '</b> ' + e.kind + ' — ' + e.detail + '</li>')
       .join('');
+
+    // --- Sesion de conexion: inicio, fin y duracion ---
+    const ses = (s.sessions || {}).active_session;
+    if (ses) {
+      set('sesSrc', (ses.source || '').toUpperCase(),
+          ses.source === 'wifi' ? 'green' : 'green');
+      set('sesStart', (ses.started || '').slice(11, 19) || '—');
+      set('sesDur', ses.duration_human || '—');
+      set('sesFrames', String(ses.frames || 0));
+      set('sesIp', (ses.ip || '—') + (ses.rssi != null ? ' · ' + ses.rssi + ' dBm' : ''));
+    } else {
+      set('sesSrc', 'sin sesión', 'amber');
+      ['sesStart','sesDur','sesFrames','sesIp'].forEach(id => set(id, '—'));
+    }
+
+    // --- Autonomia estimada (declarada como estimacion) ---
+    const a = s.autonomia || {};
+    if (a.consumo_ma) {
+      set('autMa', a.consumo_ma + ' mA');
+      set('autBat', (a.bateria_mah || '—') + ' mAh');
+      const esc = a.escenarios || {};
+      set('autWifi', (esc.camara_mas_wifi_tx != null ? esc.camara_mas_wifi_tx + ' h' : '—'));
+      set('autLed', (esc.todo_con_led != null ? esc.todo_con_led + ' h' : '—'));
+      document.getElementById('autNote').textContent =
+        'ESTIMACIÓN con valores declarados. El consumo real y la capacidad ' +
+        'de la batería NO se han medido en este proyecto.';
+    }
     document.getElementById('lastError').textContent =
       s.last_error ? 'Ultimo error: ' + s.last_error : '';
   } catch (e) {

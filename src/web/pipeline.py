@@ -24,6 +24,8 @@ import numpy as np
 from src.captura_facial import CameraError
 from src.detector_rostros import FaceDetector
 from src.web.fuente_frames import FrameSourceSelection, SourceInfo, select_source
+from src.web.red import wifi_ssid
+from src.web.sesiones import SessionTracker, estimar_autonomia
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -86,6 +88,9 @@ class InferenceState:
     attempts: int = 0
     max_attempts: int = 10
     stopped_after_attempts: bool = False
+    device_rssi: int | None = None
+    sessions: dict = field(default_factory=dict)
+    autonomia: dict = field(default_factory=dict)
 
     def as_dict(self) -> dict:
         dists = self.distances
@@ -113,6 +118,8 @@ class InferenceState:
             "attempts": self.attempts,
             "max_attempts": self.max_attempts,
             "stopped_after_attempts": self.stopped_after_attempts,
+            "sessions": self.sessions,
+            "autonomia": self.autonomia,
             "notes": self.notes,
             "events": self.events[-25:],
             "wifi_ssid": self.wifi_ssid,
@@ -218,6 +225,7 @@ class InferencePipeline:
         self.extra_hosts = extra_hosts or []
         self.max_attempts = max(1, int(max_attempts))
         self._disco_thread: threading.Thread | None = None
+        self.tracker = SessionTracker()
 
         self.state = InferenceState(threshold=threshold, identity=NAME_FULL)
         self._lock = threading.Lock()
@@ -428,6 +436,15 @@ class InferencePipeline:
     def snapshot(self) -> dict:
         with self._lock:
             self.state.source = self._selection.info.as_dict() if self._selection else {}
+            # Metricas de sesion y autonomia estimada segun el estado REAL.
+            self.state.sessions = self.tracker.summary()
+            wifi_on = self.state.source.get("kind") == "wifi"
+            self.state.autonomia = estimar_autonomia(
+                wifi=wifi_on,
+                camara=self.state.frames_ok > 0 or wifi_on,
+                led=False,
+                transmitiendo=wifi_on and self.state.frames_ok > 0,
+            )
             return self.state.as_dict()
 
     # ---- hilo --------------------------------------------------------------
@@ -463,8 +480,21 @@ class InferencePipeline:
                 self._source.open()
                 self.state.running = True
                 self.state.last_error = ""
+                kind = self._selection.info.kind.value
+                # Registrar la sesion (inicio, fuente). Cierra la anterior si
+                # la fuente cambio: asi la web muestra inicio/fin reales.
+                closed = self.tracker.open_session(
+                    kind,
+                    ip=(self.state.device_ip or ""),
+                    rssi=None)
+                if closed:
+                    self._add_event(
+                        "sesion-cerrada",
+                        f"{closed['source'].upper()} finalizo tras "
+                        f"{closed['duration_human']} ({closed['frames']} frames)")
                 self._add_event("fuente-abierta",
-                                f"{self._selection.info.kind.value}: {self._selection.info.detail}")
+                                f"{kind}: {self._selection.info.detail}")
+                self._add_event("sesion-inicio", f"{kind.upper()} inicio sesion")
                 self._loop_frames()
             except CameraError as exc:
                 self.state.running = False
@@ -474,6 +504,7 @@ class InferencePipeline:
                         self.state.notes = list(self._selection.notes)
                     self.state.source = self._selection.info.as_dict()
                 self._add_event("fuente-error", str(exc))
+                self.tracker.record_attempt(self._attempts, self.max_attempts, str(exc))
             except Exception as exc:
                 self.state.running = False
                 self.state.last_error = f"{type(exc).__name__}: {exc}"
@@ -494,6 +525,7 @@ class InferencePipeline:
             # Tras MAX_ATTEMPTS fallos consecutivos se PARA y se notifica.
             # No hay bucle infinito: se evitan reintentos y resets sin fin.
             if self._attempts >= self.max_attempts:
+                self.tracker.close_session()
                 with self._lock:
                     self.state.stopped_after_attempts = True
                     self.state.attempts = self._attempts
@@ -587,6 +619,10 @@ class InferencePipeline:
                 self.state.latency_mean_ms = sum(lats) / len(lats)
                 self.state.frames_ok += 1
                 self.state.last_frame_at = datetime.now().astimezone().isoformat(timespec="seconds")
+                # Mantener viva la sesion con el progreso real.
+                self.tracker.tick(self.state.frames_ok,
+                                  ip=self.state.device_ip,
+                                  rssi=self.state.device_rssi)
                 if dist is not None:
                     self.state.distances.append(dist)
                     if len(self.state.distances) > 500:
