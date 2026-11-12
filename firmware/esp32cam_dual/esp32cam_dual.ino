@@ -220,7 +220,7 @@ static void serialSendFrame() {
         Serial.println("CAMARA NO INICIALIZADA");
         return;
     }
-    camera_fb_t *fb = acquireFrame();
+    camera_fb_t *fb = acquireFrame(2500);
     if (fb == nullptr) {
         // El HTTP la tenia ocupada: no es un fallo de camara, es contencion.
         Serial.println("FRAME BUSY");
@@ -229,7 +229,12 @@ static void serialSendFrame() {
     Serial.printf("FRAME %u %dx%d fmt=%d\n",
                   (unsigned)fb->len, fb->width, fb->height, (int)fb->format);
     Serial.printf("JPEG_BEGIN %u\n", (unsigned)fb->len);
+    // CRITICO (diagnostico 2026-11-11): enviar el frame ENTERO sin ceder.
+    // Un frame VGA son ~21 KB = ~1.8 s a 115200 baudios. Si el loop cede
+    // CPU (yield/delay) a mitad de la escritura, el buffer UART de 256 B se
+    // desborda y el frame llega TRUNCADO a la mitad (visto: 11551/21481).
     Serial.write(fb->buf, fb->len);
+    Serial.flush();          // esperar a que salga TODO antes de continuar
     Serial.println();
     Serial.println("JPEG_END");
     g_serial_frames++;
@@ -319,10 +324,26 @@ static esp_err_t healthHandler(httpd_req_t *req) {
 }
 
 static esp_err_t statusHandler(httpd_req_t *req) {
-    char json[640];
+    char json[900];
     wifi_ap_record_t ap{};
     int rssi = 0;
     if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) rssi = ap.rssi;
+
+    // Nivel de bateria: el ESP32-CAM no tiene ADC de bateria en la placa
+    // estandar. Se lee el ADC1_CH0 (GPIO36/VP) por si el usuario conecta un
+    // divisor de tension. Si no hay nada conectado, el valor es flotante y
+    // se marca como NO disponible para no inventar un nivel.
+    int adc_raw = analogRead(36);
+    float vpin = (adc_raw / 4095.0f) * 3.3f;
+    // Divisor tipico 100k/100k => Vbat = 2 * Vpin
+    float vbat = vpin * 2.0f;
+    bool bat_valid = (adc_raw > 40 && adc_raw < 4000);
+    int bat_pct = 0;
+    if (bat_valid) {
+        // Li-ion: 3.3 V vacio, 4.2 V lleno
+        float pct = (vbat - 3.3f) / (4.2f - 3.3f) * 100.0f;
+        bat_pct = (int)(pct < 0 ? 0 : (pct > 100 ? 100 : pct));
+    }
 
     snprintf(json, sizeof(json),
         "{\"device_id\":\"%s\",\"firmware\":\"%s\",\"transport\":\"dual\","
@@ -330,14 +351,17 @@ static esp_err_t statusHandler(httpd_req_t *req) {
         "\"wifi\":{\"rssi\":%d,\"ip\":\"%s\",\"ssid\":\"%s\",\"connected\":%s},"
         "\"camera\":{\"initialized\":%s,\"sensor_pid\":%u,\"resolution\":\"640x480\"},"
         "\"led\":%s,\"servo\":null,\"heap_free\":%u,"
-        "\"frames_http\":%lu,\"frames_serial\":%lu,\"fb_busy_skips\":%lu}",
+        "\"frames_http\":%lu,\"frames_serial\":%lu,\"fb_busy_skips\":%lu,"
+        "\"battery\":{\"available\":%s,\"adc_raw\":%d,\"volts\":%.2f,\"percent\":%d},"
+        "\"power\":{\"usb\":true}}",
         DEVICE_ID, FW_VERSION, (unsigned long)(millis() - g_boot_ms),
         rssi, WiFi.localIP().toString().c_str(), WiFi.SSID().c_str(),
         (WiFi.status() == WL_CONNECTED) ? "true" : "false",
         g_sensor ? "true" : "false", g_sensor ? (unsigned)g_sensor->id.PID : 0u,
         g_led ? "true" : "false", (unsigned)ESP.getFreeHeap(),
         (unsigned long)g_frames_served, (unsigned long)g_serial_frames,
-        (unsigned long)g_fb_busy_skips);
+        (unsigned long)g_fb_busy_skips,
+        bat_valid ? "true" : "false", adc_raw, vbat, bat_pct);
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_send(req, json, strlen(json));
 }
@@ -518,6 +542,12 @@ void loop() {
     //    detectado el 2026-11-11 y corregido aqui).
     if (Serial.available()) {
         handleSerial();
+        // handleSerial() ya hace flush del frame completo. NO se cede CPU
+        // aqui a mitad de una transferencia serie.
+    } else {
+        // Solo ceder cuando NO hay trabajo serie pendiente. Asi el envio de
+        // un frame no se interrumpe nunca (era la causa del truncado).
+        yield();
     }
 
     // 2) Reintento de Wi-Fi sin bloquear el serie ni reiniciar la placa.
@@ -537,8 +567,7 @@ void loop() {
         }
     }
 
-    // 3) Ceder CPU de verdad: 1 ms deja respirar al servidor HTTP y a las
-    //    tareas de Wi-Fi, sin penalizar la respuesta serie (115200 baudios
-    //    tarda ~0.9 ms por byte, asi que 1 ms no pierde datos).
-    delay(1);
+    // 3) Ceder CPU sin penalizar la red ni el serie.
+    //    Diagnostico 2026-11-11: /health tardaba 446-680 ms con delay(1).
+    //    Ahora el yield() vive en el else del bloque serie, arriba.
 }

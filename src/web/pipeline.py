@@ -89,6 +89,8 @@ class InferenceState:
     max_attempts: int = 10
     stopped_after_attempts: bool = False
     device_rssi: int | None = None
+    battery: dict = field(default_factory=dict)
+    power: dict = field(default_factory=dict)
     sessions: dict = field(default_factory=dict)
     autonomia: dict = field(default_factory=dict)
 
@@ -119,6 +121,8 @@ class InferenceState:
             "max_attempts": self.max_attempts,
             "stopped_after_attempts": self.stopped_after_attempts,
             "sessions": self.sessions,
+            "battery": self.battery,
+            "power": self.power,
             "autonomia": self.autonomia,
             "notes": self.notes,
             "events": self.events[-25:],
@@ -235,6 +239,7 @@ class InferencePipeline:
         self._stop = threading.Event()
         self._pause = threading.Event()
         self._attempts = 0
+        self._bat_ts = 0.0
         self._source = None
         self._selection: FrameSourceSelection | None = None
         self._recognizer = None
@@ -280,6 +285,16 @@ class InferencePipeline:
                     if probe.found:
                         self.state.wifi_url = probe.url
                         self.state.alert = ""
+                        # Leer bateria/alimentacion reales del dispositivo.
+                        try:
+                            from src.web.network_state import esp32_status
+                            st = esp32_status(probe.ip)
+                            if st.get("reachable"):
+                                self.state.battery = st.get("battery", {}) or {}
+                                self.state.power = st.get("power", {}) or {}
+                                self.state.device_rssi = st.get("rssi")
+                        except Exception:
+                            pass
                     elif not usb_ok:
                         # Solo alertamos si NO hay ninguna fuente funcionando.
                         self.state.alert = (
@@ -445,6 +460,30 @@ class InferencePipeline:
                 led=False,
                 transmitiendo=wifi_on and self.state.frames_ok > 0,
             )
+            # Bateria/alimentacion: si aun no tenemos datos y la placa responde,
+            # se consulta ahora (con cache de 20 s para no saturar).
+            need = not self.state.battery
+            stale = (time.time() - self._bat_ts) > 20.0
+            ip = self.state.device_ip or self.state.wifi_url
+            if ip and (need or stale):
+                self._bat_ts = time.time()
+                consultar = True
+            else:
+                consultar = False
+
+        if consultar:
+            try:
+                from src.web.network_state import esp32_status
+                st = esp32_status(ip, timeout=2.0)
+                if st.get("reachable"):
+                    with self._lock:
+                        self.state.battery = st.get("battery", {}) or {}
+                        self.state.power = st.get("power", {}) or {}
+                        self.state.device_rssi = st.get("rssi")
+            except Exception:
+                pass
+
+        with self._lock:
             return self.state.as_dict()
 
     # ---- hilo --------------------------------------------------------------

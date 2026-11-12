@@ -145,12 +145,16 @@ class WifiFrameSource:
     """
 
     def __init__(self, url: str = "", info: SourceInfo | None = None,
-                 timeout: float = 10.0):
+                 timeout: float = 10.0, use_capture: bool = True):
         self.url = url
         self.timeout = timeout
+        # /capture es mas fiable que MJPEG en el firmware dual (ver _capture_once).
+        self.use_capture = use_capture
         self.info = info or SourceInfo()
         self._stream = None
         self._buffer = b""
+        self._first_frame: np.ndarray | None = None
+        self._last_capture_ms: float = 0.0
 
     def open(self) -> None:
         import urllib.request
@@ -161,6 +165,21 @@ class WifiFrameSource:
                 "La placa debe tener cargado firmware/esp32cam_wifi."
             )
         self.info.kind = SourceKind.WIFI
+
+        # Modo preferido: /capture repetido (fiable). Se valida con un frame.
+        if self.use_capture:
+            first = self._capture_once(timeout=12.0)
+            if first is not None:
+                self._first_frame = first
+                self.info.detail = (f"{self.url} (Wi-Fi /capture, "
+                                    f"primer frame OK en {self._last_capture_ms:.0f} ms)")
+                self.info.started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+                return
+            # Si /capture no funciona, se intenta el stream.
+            import sys as _sys
+            print(f"[WARN] {self.url.rsplit('/',1)[0]}/capture no dio frame; "
+                  "se intenta el stream MJPEG", file=_sys.stderr)
+
         try:
             self._stream = urllib.request.urlopen(self.url, timeout=self.timeout)
         except Exception as exc:
@@ -169,43 +188,92 @@ class WifiFrameSource:
                 "Verifica que la ESP32 tenga firmware/esp32cam_wifi y este en la misma red."
             ) from exc
         ctype = self._stream.headers.get("Content-Type", "")
-        if "multipart" not in ctype:
+        # El firmware dual puede anunciar text/html (el HTTPD de ESP-IDF con
+        # httpd_resp_send_chunk sin set_type). El stream es MJPEG igual: se
+        # valida leyendo el primer JPEG, no rechazando por la cabecera.
+        if "multipart" not in ctype and "html" not in ctype and ctype:
             self.close()
-            raise CameraError(f"{self.url} no devolvio MJPEG (Content-Type: {ctype})")
-        self.info.detail = f"{self.url} (Wi-Fi MJPEG)"
+            raise CameraError(f"{self.url} no devolvio un stream reconocible "
+                              f"(Content-Type: {ctype})")
+        # Validar de verdad: leer el primer frame y comprobar SOI/EOI.
+        first = self._read_one_jpeg(timeout=12.0)
+        if first is None:
+            self.close()
+            raise CameraError(
+                f"{self.url} abierto pero no entrego ningun JPEG valido. "
+                "Verifica que la camara de la ESP32 inicializo "
+                "(revisa /api/status -> camera.initialized).")
+        self._first_frame = first
+        self.info.detail = f"{self.url} (Wi-Fi MJPEG, primer frame OK)"
         self.info.started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
-    def read(self) -> np.ndarray | None:
-        """Lee el siguiente JPEG del stream multipart."""
+    def _read_one_jpeg(self, timeout: float = 8.0) -> np.ndarray | None:
+        """Lee del stream hasta obtener un JPEG completo y valido."""
         if self._stream is None:
             return None
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            chunk = self._stream.read(8192)
+            if not chunk:
+                return None
+            self._buffer += chunk
+            start = self._buffer.find(b"\xff\xd8")
+            if start < 0:
+                if len(self._buffer) > 4_000_000:
+                    self._buffer = b""
+                continue
+            end = self._buffer.find(b"\xff\xd9", start + 2)
+            if end < 0:
+                continue
+            jpg = self._buffer[start:end + 2]
+            self._buffer = self._buffer[end + 2:]
+            img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+            if img is None:
+                self.info.frames_corrupt += 1
+                continue
+            self.info.frames += 1
+            return img
+        return None
+
+    def _capture_once(self, timeout: float = 6.0) -> np.ndarray | None:
+        """Pide un JPEG suelto a /capture. Mucho mas robusto que MJPEG.
+
+        Diagnostico 2026-11-11: el stream MJPEG del firmware dual daba
+        0.14 fps porque send_chunk x3 por frame + CAMERA_GRAB_LATEST deja
+        el sensor sin framebuffer. /capture da ~1 frame cada 0.3-0.5 s, que
+        es suficiente para inferencia (no para video fluido).
+        """
+        base = self.url.rsplit("/", 1)[0]  # quita /mjpeg
+        cap_url = f"{base}/capture"
         try:
-            while True:
-                chunk = self._stream.read(8192)
-                if not chunk:
-                    raise CameraError("Stream Wi-Fi cerrado por el dispositivo")
-                self._buffer += chunk
-                start = self._buffer.find(b"\xff\xd8")
-                if start < 0:
-                    # Evitar crecimiento sin limite si llegan datos basura.
-                    if len(self._buffer) > 4_000_000:
-                        self._buffer = b""
-                    continue
-                end = self._buffer.find(b"\xff\xd9", start + 2)
-                if end < 0:
-                    continue
-                jpg = self._buffer[start:end + 2]
-                self._buffer = self._buffer[end + 2:]
-                img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
-                if img is None:
-                    self.info.frames_corrupt += 1
-                    continue
-                self.info.frames += 1
-                return img
-        except CameraError:
-            raise
-        except Exception as exc:
-            raise CameraError(f"Lectura Wi-Fi fallida: {type(exc).__name__}: {exc}") from exc
+            t0 = time.time()
+            with urllib.request.urlopen(cap_url, timeout=timeout) as r:
+                jpg = r.read()
+            if len(jpg) < 1000 or jpg[:2] != b"\xff\xd8" or jpg[-2:] != b"\xff\xd9":
+                self.info.frames_corrupt += 1
+                return None
+            img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+            if img is None:
+                self.info.frames_corrupt += 1
+                return None
+            self.info.frames += 1
+            self._last_capture_ms = (time.time() - t0) * 1000
+            return img
+        except Exception:
+            self.info.frames_corrupt += 1
+            return None
+
+    def read(self) -> np.ndarray | None:
+        """Lee un frame. Usa /capture (mas fiable) o el stream ya abierto."""
+        if self._stream is None and not self.use_capture:
+            return None
+        # El primer frame ya se valido en open().
+        if self._first_frame is not None:
+            img, self._first_frame = self._first_frame, None
+            return img
+        if self.use_capture:
+            return self._capture_once()
+        return self._read_one_jpeg(timeout=self.timeout)
 
     def close(self) -> None:
         try:
@@ -225,14 +293,17 @@ class FrameSourceSelection:
 
 
 def wifi_reachable(url: str, timeout: float = 3.0) -> bool:
-    """Comprueba si el endpoint Wi-Fi responde MJPEG (sonda ligera)."""
+    """Comprueba si el endpoint Wi-Fi sirve imagenes.
+
+    El firmware dual puede anunciar text/html; se valida que responda 200,
+    no el Content-Type exacto.
+    """
     if not url:
         return False
     import urllib.request
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:
-            ctype = r.headers.get("Content-Type", "")
-            return "multipart" in ctype
+            return r.status == 200
     except Exception:
         return False
 

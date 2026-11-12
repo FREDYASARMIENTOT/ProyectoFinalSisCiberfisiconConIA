@@ -57,7 +57,8 @@ def laptop_wifi() -> dict:
 def esp32_status(ip: str, timeout: float = 2.5) -> dict:
     """Pide /api/status a la ESP32 para conocer SU SSID, IP y RSSI."""
     res = {"reachable": False, "ssid": "", "ip": ip, "rssi": None,
-           "firmware": "", "transport": "", "detail": ""}
+           "firmware": "", "transport": "", "detail": "",
+           "battery": {}, "power": {}, "camera_initialized": False}
     if not ip:
         res["detail"] = "sin IP"
         return res
@@ -70,6 +71,10 @@ def esp32_status(ip: str, timeout: float = 2.5) -> dict:
         res["rssi"] = (data.get("wifi") or {}).get("rssi")
         res["firmware"] = data.get("firmware", "")
         res["transport"] = data.get("transport", "")
+        # Bateria y alimentacion que reporta el propio dispositivo.
+        res["battery"] = data.get("battery", {}) or {}
+        res["power"] = data.get("power", {}) or {}
+        res["camera_initialized"] = bool((data.get("camera") or {}).get("initialized"))
         res["detail"] = f"{res['firmware']} ({res['transport']})"
     except Exception as exc:
         res["detail"] = f"/api/status fallo: {type(exc).__name__}"
@@ -222,5 +227,7 @@ def network_snapshot(port: str = "COM11", known_ip: str = "",
         "wifi": wifi,
         "recommended": recommended,
         "active_source": owner_source if owner_active else recommended,
+        "battery": esp.get("battery", {}) if wifi["tcp80"] else {"available": False},
+        "power": esp.get("power", {}) if wifi["tcp80"] else {"usb": True},
         "target_ssid": wifi_ssid(),
     }

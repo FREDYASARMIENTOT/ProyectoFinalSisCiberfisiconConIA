@@ -117,6 +117,27 @@ INDEX_HTML = """<!doctype html>
   .netalert.info { background: #14283a; border: 1px solid #2c5f8a; color: #b9dcff; }
   .netalert.warn { background: #3a2a12; border: 1px solid #a8791e; color: #ffd88a; }
   .netalert.bad  { background: #3a1418; border: 1px solid #7a2430; color: #ff9aa6; }
+  /* --- Medidor de bateria --- */
+  .batwrap { display: flex; align-items: center; gap: 9px; }
+  .batpct { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* --- Aviso de datos no actualizados --- */
+  .stalebox { display: none; margin: 14px 18px 0; padding: 15px 18px; border-radius: 10px;
+              gap: 14px; align-items: flex-start;
+              background: #3a2410; border: 2px solid #d98a2b; }
+  .stalebox.show { display: flex; animation: pulse 2s ease-in-out infinite; }
+  .staleicon { font-size: 27px; line-height: 1; }
+  .stalebody { flex: 1; }
+  .staletitle { font-size: 17px; font-weight: 700; color: #ffbe6e; margin-bottom: 5px; }
+  .staletext { font-size: 13.5px; color: #f5e0c8; line-height: 1.55; }
+  .staleactions { margin-top: 11px; }
+  /* --- Aviso de Wi-Fi logrado --- */
+  .wifiwin { display: none; margin: 14px 18px 0; padding: 15px 18px; border-radius: 10px;
+             gap: 14px; align-items: center;
+             background: #0f3a24; border: 2px solid #27a35f; }
+  .wifiwin.show { display: flex; }
+  .wifiwinicon { font-size: 30px; line-height: 1; }
+  .wifiwinTitle { font-size: 17px; font-weight: 700; color: #7ee2a8; margin-bottom: 4px; }
+  .wifiwinText { font-size: 13.5px; color: #cfe9d9; }
 </style>
 </head>
 <body>
@@ -154,9 +175,31 @@ INDEX_HTML = """<!doctype html>
     <div class="netmeta" id="espMeta">—</div>
   </div>
   <div class="netblock">
-    <div class="netlabel">Fuente activa</div>
-    <div class="netval" id="activeSrc">—</div>
-    <div class="netmeta" id="activeMeta">—</div>
+    <div class="netlabel">Batería ESP32‑CAM</div>
+    <div class="batwrap">
+      <svg id="batIcon" width="46" height="22" viewBox="0 0 46 22" aria-label="bateria">
+        <rect x="1" y="3" width="38" height="16" rx="3" fill="none"
+              stroke="#8b94a3" stroke-width="2"/>
+        <rect x="40" y="8" width="4" height="6" rx="1" fill="#8b94a3"/>
+        <rect id="batFill" x="4" y="6" width="0" height="10" rx="1.5" fill="#6ee7a0"/>
+      </svg>
+      <span class="batpct" id="batPct">—</span>
+    </div>
+    <div class="netmeta" id="batMeta">—</div>
+  </div>
+  <div class="netblock">
+    <div class="netlabel">Alimentación</div>
+    <div class="netval" id="powerSrc">—</div>
+    <div class="netmeta" id="powerMeta">—</div>
+  </div>
+  <div class="netblock">
+    <div class="netlabel">Refresco automático</div>
+    <div class="netbtns">
+      <button class="ctl src" id="btnR1" onclick="setRefresh(60)">1 min</button>
+      <button class="ctl src" id="btnR3" onclick="setRefresh(180)">3 min</button>
+      <button class="ctl src on" id="btnR0" onclick="setRefresh(0)">Off</button>
+    </div>
+    <div class="netmeta" id="refreshMeta">Desactivado</div>
   </div>
   <div class="netblock">
     <div class="netbtns">
@@ -166,6 +209,27 @@ INDEX_HTML = """<!doctype html>
   </div>
 </div>
 <div id="netAlert" class="netalert"></div>
+
+<!-- AVISO DE DATOS NO ACTUALIZADOS -->
+<div id="staleBox" class="stalebox">
+  <div class="staleicon">⚠</div>
+  <div class="stalebody">
+    <div class="staletitle">Datos NO actualizados — la inferencia está detenida</div>
+    <div class="staletext" id="staleText">—</div>
+    <div class="staleactions">
+      <button class="ctl resume" onclick="reactivarTodo()">Reactivar refresco y arrancar inferencia</button>
+    </div>
+  </div>
+</div>
+
+<!-- AVISO DE WI-FI LOGRADO -->
+<div id="wifiWin" class="wifiwin">
+  <div class="wifiwinicon">📶</div>
+  <div>
+    <div class="wifiwinTitle">¡Wi‑Fi de la ESP32‑CAM CONECTADO!</div>
+    <div class="wifiwinText" id="wifiWinText">—</div>
+  </div>
+</div>
 
 <div id="banner" class="banner paused">Inferencia PAUSADA — no se está reconociendo a nadie.</div>
 
@@ -469,6 +533,99 @@ async function refreshSource() {
   } catch (e) { /* silencioso */ }
 }
 
+// ---------- BATERIA ----------
+function renderBattery(bat, power) {
+  const fill = document.getElementById('batFill');
+  const pct = document.getElementById('batPct');
+  const meta = document.getElementById('batMeta');
+  if (!bat || bat.available !== true) {
+    // Sin sensor: NO se inventa un nivel.
+    fill.setAttribute('width', '0');
+    fill.setAttribute('fill', '#8b94a3');
+    pct.textContent = 'n/d';
+    pct.style.color = '#8b94a3';
+    meta.textContent = bat
+      ? 'Sin sensor de batería (' + (bat.adc_raw ?? '?') + ' raw). ' +
+        'La placa se alimenta por USB.'
+      : 'Sin datos de batería.';
+    return;
+  }
+  const p = Math.max(0, Math.min(100, bat.percent | 0));
+  fill.setAttribute('width', String(Math.round(p * 0.32)));  // 32px de 100%
+  const color = p > 50 ? '#6ee7a0' : (p > 20 ? '#ffcf6e' : '#ff8a95');
+  fill.setAttribute('fill', color);
+  pct.textContent = p + '%';
+  pct.style.color = color;
+  meta.textContent = (bat.volts != null ? bat.volts.toFixed(2) + ' V' : '') +
+    ' · ADC ' + bat.adc_raw;
+}
+
+// ---------- AUTO-REFRESCO ----------
+let _refreshTimer = null;
+let _refreshSecs = 0;
+let _staleReason = '';
+
+function setRefresh(secs) {
+  _refreshSecs = secs;
+  for (const [id, s] of [['btnR1',60],['btnR3',180],['btnR0',0]]) {
+    const b = document.getElementById(id);
+    if (b) b.className = 'ctl src' + (secs === s ? ' on' : '');
+  }
+  if (_refreshTimer) { clearInterval(_refreshTimer); _refreshTimer = null; }
+  const meta = document.getElementById('refreshMeta');
+  if (secs > 0) {
+    meta.textContent = 'Cada ' + (secs/60) + ' min: pausa la inferencia y ' +
+      'espera a que pulses Reactivar.';
+    _refreshTimer = setInterval(autoRefreshTick, secs * 1000);
+  } else {
+    meta.textContent = 'Desactivado';
+    hideStale();
+  }
+}
+
+async function autoRefreshTick() {
+  // 1) Pausar la inferencia (el video sigue).
+  try { await fetch('/api/pause', {method: 'POST'}); } catch (e) {}
+  try { await fetch('/api/source', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({mode:'auto'})}); } catch (e) {}
+  // 2) Marcar como NO actualizada y avisar.
+  showStale('Refresco automático de ' + (_refreshSecs/60) + ' min: ' +
+    'la inferencia se detuvo y los datos mostrados pueden no ser actuales. ' +
+    'Pulsa Reactivar para reanudar.');
+}
+
+function showStale(msg) {
+  _staleReason = msg;
+  const box = document.getElementById('staleBox');
+  document.getElementById('staleText').textContent = msg;
+  box.className = 'stalebox show';
+  // Atenuar el video para que se vea que NO es actual.
+  const v = document.getElementById('video');
+  if (v) v.style.filter = 'grayscale(0.75) brightness(0.6)';
+}
+
+function hideStale() {
+  _staleReason = '';
+  document.getElementById('staleBox').className = 'stalebox';
+  const v = document.getElementById('video');
+  if (v) v.style.filter = '';
+}
+
+async function reactivarTodo() {
+  try {
+    await fetch('/api/source', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({mode:'auto'})});
+    await fetch('/api/resume', {method: 'POST'});
+    await fetch('/api/retry', {method: 'POST'});
+  } catch (e) {}
+  hideStale();
+  const v = document.getElementById('video');
+  if (v) v.src = '/video?t=' + Date.now();
+  tick();
+}
+
 // Atajo: barra espaciadora alterna pausa (salvo al escribir en un campo).
 document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
@@ -555,6 +712,40 @@ async function tick() {
       .map(e => '<li><b>' + e.ts.slice(11) + '</b> ' + e.kind + ' — ' + e.detail + '</li>')
       .join('');
 
+    // --- Fuente activa (se movio al panel de red) ---
+    const usb = (s.source && s.source.kind === 'usb');
+    set('activeSrc', (s.source && s.source.kind ? s.source.kind.toUpperCase() : '—'),
+        s.source && s.source.kind ? (usb ? 'ok' : 'ok') : 'bad');
+    set('activeMeta', s.source && s.source.detail ? s.source.detail : '—');
+
+    // --- Bateria y alimentacion ---
+    renderBattery(s.battery, s.power);
+    set('powerSrc', 'USB (cable)', 'ok');
+    set('powerMeta', 'Datos por ' +
+      ((s.source && s.source.kind) ? s.source.kind.toUpperCase() : '—') +
+      ' · el cable alimenta y ' +
+      ((s.source && s.source.kind === 'wifi') ? 'NO se usa para datos' : 'también transporta datos'));
+
+    // --- AVISO: Wi-Fi de la ESP32 logrado ---
+    const wifiWin = document.getElementById('wifiWin');
+    const wifiOkNow = s.source && s.source.kind === 'wifi';
+    const espIp = (s.source && s.source.detail) || '';
+    if (wifiOkNow) {
+      if (!wifiWin.classList.contains('show')) {
+        // Primera vez que se logra: avisar de forma destacada.
+        wifiWin.className = 'wifiwin show';
+      }
+      document.getElementById('wifiWinText').textContent =
+        'Datos por Wi-Fi · ' + espIp + ' · ' + s.frames_ok + ' frames · ' +
+        (s.latency_mean_ms || 0).toFixed(1) + ' ms';
+    } else {
+      wifiWin.className = 'wifiwin';
+    }
+
+    // --- Marcar obsoleto si la inferencia lleva parada por refresco ---
+    if (s.paused && _refreshSecs > 0 && !_staleReason) {
+      // pausa manual o por refresco sin aviso previo
+    }
     // --- Sesion de conexion: inicio, fin y duracion ---
     const ses = (s.sessions || {}).active_session;
     if (ses) {

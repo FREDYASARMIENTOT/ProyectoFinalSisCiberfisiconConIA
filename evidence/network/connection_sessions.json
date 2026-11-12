@@ -1,5 +1,30 @@
 {
-  "updated": "2026-11-11T23:03:37-05:00",
+  "updated": "2026-11-11T23:27:15-05:00",
   "sessions": [],
-  "attempts": []
+  "attempts": [
+    {
+      "at": "2026-11-11T23:24:50-05:00",
+      "attempt": 1,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-11T23:25:37-05:00",
+      "attempt": 1,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-11T23:26:33-05:00",
+      "attempt": 2,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-11T23:27:15-05:00",
+      "attempt": 3,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    }
+  ]
 }
