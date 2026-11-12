@@ -20,6 +20,7 @@ import json
 import re
 import socket
 import subprocess
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -58,7 +59,7 @@ def esp32_status(ip: str, timeout: float = 2.5) -> dict:
     """Pide /api/status a la ESP32 para conocer SU SSID, IP y RSSI."""
     res = {"reachable": False, "ssid": "", "ip": ip, "rssi": None,
            "firmware": "", "transport": "", "detail": "",
-           "battery": {}, "power": {}, "camera_initialized": False}
+           "battery": {}, "power": {}, "led": None, "camera_initialized": False}
     if not ip:
         res["detail"] = "sin IP"
         return res
@@ -74,10 +75,53 @@ def esp32_status(ip: str, timeout: float = 2.5) -> dict:
         # Bateria y alimentacion que reporta el propio dispositivo.
         res["battery"] = data.get("battery", {}) or {}
         res["power"] = data.get("power", {}) or {}
+        res["led"] = data.get("led")
         res["camera_initialized"] = bool((data.get("camera") or {}).get("initialized"))
         res["detail"] = f"{res['firmware']} ({res['transport']})"
     except Exception as exc:
         res["detail"] = f"/api/status fallo: {type(exc).__name__}"
+    return res
+
+
+def esp32_led(ip: str, on: bool, timeout: float = 10.0, retries: int = 3) -> dict:
+    """Enciende o apaga el LED de la ESP32-CAM (GPIO4).
+
+    Usa la API autenticada /api/control con Authorization: Bearer.
+    El token se lee de config/secrets.h y NUNCA se expone ni se registra.
+
+    La placa puede tardar varios segundos en responder (su HTTPD compite con
+    la captura de camara), por eso hay reintentos.
+    """
+    from src.web.secrets_local import device_token
+
+    res = {"ok": False, "led": None, "detail": "", "attempts": 0}
+    if not ip:
+        res["detail"] = "sin IP de la ESP32"
+        return res
+    token = device_token()
+    if not token:
+        res["detail"] = "no hay DEVICE_TOKEN en config/secrets.h"
+        return res
+
+    url = f"http://{ip}/api/control?led={1 if on else 0}"
+    last = ""
+    for i in range(1, max(1, retries) + 1):
+        res["attempts"] = i
+        req = urllib.request.Request(url)
+        req.add_header("Authorization", "Bearer " + token)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = json.loads(r.read().decode("utf-8", "replace"))
+            applied = (data.get("applied") or {}).get("led")
+            res["ok"] = bool(data.get("accepted")) and applied == on
+            res["led"] = applied
+            res["detail"] = (f"LED {'encendido' if applied else 'apagado'}"
+                             + (f" (intento {i})" if i > 1 else ""))
+            return res
+        except Exception as exc:
+            last = f"{type(exc).__name__}: {exc}"
+            time.sleep(0.6)
+    res["detail"] = f"la ESP32 no respondio tras {retries} intentos ({last})"
     return res
 
 
@@ -229,5 +273,6 @@ def network_snapshot(port: str = "COM11", known_ip: str = "",
         "active_source": owner_source if owner_active else recommended,
         "battery": esp.get("battery", {}) if wifi["tcp80"] else {"available": False},
         "power": esp.get("power", {}) if wifi["tcp80"] else {"usb": True},
+        "led": esp.get("led"),
         "target_ssid": wifi_ssid(),
     }

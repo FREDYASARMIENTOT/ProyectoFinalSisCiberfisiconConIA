@@ -138,6 +138,16 @@ INDEX_HTML = """<!doctype html>
   .wifiwinicon { font-size: 30px; line-height: 1; }
   .wifiwinTitle { font-size: 17px; font-weight: 700; color: #7ee2a8; margin-bottom: 4px; }
   .wifiwinText { font-size: 13.5px; color: #cfe9d9; }
+  /* --- LED --- */
+  .ledrow { display: flex; align-items: center; gap: 9px; }
+  .leddot { width: 18px; height: 18px; border-radius: 50%;
+            background: #2a2f3a; border: 2px solid #3a4150;
+            box-shadow: none; transition: all .18s; }
+  .leddot.on { background: #ffd54a; border-color: #ffe89a;
+               box-shadow: 0 0 13px 3px rgba(255,213,74,.7); }
+  .ledstate { font-size: 15px; font-weight: 700; }
+  button.ctl.ledon  { background: #3a3012; border-color: #8a741e; color: #ffe08a; }
+  button.ctl.ledoff { background: #23262e; border-color: #3a4150; color: #aab3c0; }
 </style>
 </head>
 <body>
@@ -191,6 +201,18 @@ INDEX_HTML = """<!doctype html>
     <div class="netlabel">Alimentación</div>
     <div class="netval" id="powerSrc">—</div>
     <div class="netmeta" id="powerMeta">—</div>
+  </div>
+  <div class="netblock">
+    <div class="netlabel">LED ESP32‑CAM</div>
+    <div class="ledrow">
+      <span class="leddot" id="ledDot"></span>
+      <span class="ledstate" id="ledState">—</span>
+    </div>
+    <div class="netbtns" style="margin-top:7px">
+      <button class="ctl" id="btnLedOn" onclick="setLed(true)">Encender</button>
+      <button class="ctl" id="btnLedOff" onclick="setLed(false)">Apagar</button>
+    </div>
+    <div class="netmeta" id="ledMeta">GPIO4</div>
   </div>
   <div class="netblock">
     <div class="netlabel">Refresco automático</div>
@@ -626,6 +648,79 @@ async function reactivarTodo() {
   tick();
 }
 
+// ---------- LED ----------
+let _ledBusy = false;
+
+async function setLed(on) {
+  if (_ledBusy) return;
+  _ledBusy = true;
+  const meta = document.getElementById('ledMeta');
+  const bOn = document.getElementById('btnLedOn');
+  const bOff = document.getElementById('btnLedOff');
+  if (bOn) bOn.disabled = true;
+  if (bOff) bOff.disabled = true;
+  meta.textContent = 'Enviando… (la ESP32 puede tardar)';
+  try {
+    const r = await fetch('/api/led', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({on: on})
+    });
+    const j = await r.json();
+    if (j.ok) {
+      renderLed(j.led);
+      meta.textContent = j.detail || 'GPIO4';
+    } else {
+      // No se pudo confirmar: NO se afirma un estado falso.
+      meta.textContent = (j.detail || 'Sin respuesta') +
+        ' — el LED puede haber cambiado igualmente; pulsa de nuevo.';
+      renderLed(null);
+      // Reintentar leer el estado real de la placa.
+      setTimeout(refreshLed, 2500);
+    }
+  } catch (e) {
+    meta.textContent = 'Sin respuesta del servidor local';
+  } finally {
+    _ledBusy = false;
+    if (bOn) bOn.disabled = false;
+    if (bOff) bOff.disabled = false;
+  }
+}
+
+async function refreshLed() {
+  try {
+    const r = await fetch('/api/led', {cache: 'no-store'});
+    const j = await r.json();
+    if (j.led !== null && j.led !== undefined) renderLed(j.led);
+  } catch (e) { /* silencioso */ }
+}
+
+function renderLed(state) {
+  const dot = document.getElementById('ledDot');
+  const txt = document.getElementById('ledState');
+  const bOn = document.getElementById('btnLedOn');
+  const bOff = document.getElementById('btnLedOff');
+  if (state === true) {
+    dot.className = 'leddot on';
+    txt.textContent = 'Encendido';
+    txt.style.color = '#ffd54a';
+    if (bOn) bOn.className = 'ctl ledon';
+    if (bOff) bOff.className = 'ctl';
+  } else if (state === false) {
+    dot.className = 'leddot';
+    txt.textContent = 'Apagado';
+    txt.style.color = '#aab3c0';
+    if (bOn) bOn.className = 'ctl';
+    if (bOff) bOff.className = 'ctl ledoff';
+  } else {
+    dot.className = 'leddot';
+    txt.textContent = 'sin datos';
+    txt.style.color = '#8b94a3';
+    if (bOn) bOn.className = 'ctl';
+    if (bOff) bOff.className = 'ctl';
+  }
+}
+
 // Atajo: barra espaciadora alterna pausa (salvo al escribir en un campo).
 document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
@@ -720,6 +815,8 @@ async function tick() {
 
     // --- Bateria y alimentacion ---
     renderBattery(s.battery, s.power);
+    // LED: reflejar el estado real que reporta la placa.
+    if (!_ledBusy) renderLed(s.led);
     set('powerSrc', 'USB (cable)', 'ok');
     set('powerMeta', 'Datos por ' +
       ((s.source && s.source.kind) ? s.source.kind.toUpperCase() : '—') +
@@ -885,6 +982,50 @@ def api_network() -> JSONResponse:
     if snap.get("esp32_wifi", {}).get("ip"):
         _network_ip["ip"] = snap["esp32_wifi"]["ip"]
     return JSONResponse(snap)
+
+
+@app.post("/api/led")
+def api_led(payload: dict | None = None) -> JSONResponse:
+    """Enciende o apaga el LED de la ESP32-CAM (GPIO4).
+
+    Usa la API autenticada de la placa. El token nunca sale al navegador.
+    """
+    from src.web.network_state import esp32_led
+    from src.web.secrets_local import has_token
+
+    on = None
+    if isinstance(payload, dict) and "on" in payload:
+        on = bool(payload.get("on"))
+    if on is None:
+        return JSONResponse({"error": "falta 'on' (true|false)"}, status_code=400)
+    if not has_token():
+        return JSONResponse(
+            {"ok": False, "detail": "Falta DEVICE_TOKEN en config/secrets.h"},
+            status_code=503)
+
+    ip = _network_ip.get("ip", "") or (_config.get("device_ip") or [""])[0]
+    if not ip:
+        return JSONResponse(
+            {"ok": False, "detail": "No se conoce la IP de la ESP32-CAM. "
+                                    "Pulsa 'Re-escanear red'."},
+            status_code=503)
+    result = esp32_led(ip, on)
+    # Siempre 200 con el detalle: la UI muestra el motivo real en vez de
+    # un error HTTP opaco.
+    return JSONResponse(result, status_code=200)
+
+
+@app.get("/api/led")
+def api_led_state() -> JSONResponse:
+    """Estado actual del LED leido de la placa."""
+    from src.web.network_state import esp32_status
+    ip = _network_ip.get("ip", "") or (_config.get("device_ip") or [""])[0]
+    if not ip:
+        return JSONResponse({"led": None, "detail": "sin IP"})
+    st = esp32_status(ip, timeout=4.0)
+    if not st.get("reachable"):
+        return JSONResponse({"led": None, "detail": st.get("detail", "sin respuesta")})
+    return JSONResponse({"led": st.get("led"), "ip": ip})
 
 
 @app.post("/api/retry")

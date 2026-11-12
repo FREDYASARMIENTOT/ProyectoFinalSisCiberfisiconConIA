@@ -425,10 +425,12 @@ static void startServer() {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = 80;
     config.ctrl_port = 32768;
-    config.max_open_sockets = 4;      // limite de clientes simultaneos
+    config.max_open_sockets = 2;      // menos sockets = menos presion de memoria
     config.lru_purge_enable = true;   // cierra el socket mas viejo si hace falta
-    config.recv_wait_timeout = 5;     // nombres del core 3.3.12
-    config.send_wait_timeout = 5;
+    // Timeouts largos: la placa compite con la captura de camara y el serie.
+    // Con 5 s el HTTPD abortaba peticiones legitimas (visto 2026-11-11).
+    config.recv_wait_timeout = 15;
+    config.send_wait_timeout = 15;
 
     httpd_handle_t server = nullptr;
     if (httpd_start(&server, &config) != ESP_OK) {

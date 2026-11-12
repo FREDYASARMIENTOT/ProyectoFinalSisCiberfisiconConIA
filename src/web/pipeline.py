@@ -91,6 +91,7 @@ class InferenceState:
     device_rssi: int | None = None
     battery: dict = field(default_factory=dict)
     power: dict = field(default_factory=dict)
+    led: bool | None = None
     sessions: dict = field(default_factory=dict)
     autonomia: dict = field(default_factory=dict)
 
@@ -123,6 +124,7 @@ class InferenceState:
             "sessions": self.sessions,
             "battery": self.battery,
             "power": self.power,
+            "led": self.led,
             "autonomia": self.autonomia,
             "notes": self.notes,
             "events": self.events[-25:],
@@ -292,6 +294,7 @@ class InferencePipeline:
                             if st.get("reachable"):
                                 self.state.battery = st.get("battery", {}) or {}
                                 self.state.power = st.get("power", {}) or {}
+                                self.state.led = st.get("led")
                                 self.state.device_rssi = st.get("rssi")
                         except Exception:
                             pass
@@ -479,6 +482,7 @@ class InferencePipeline:
                     with self._lock:
                         self.state.battery = st.get("battery", {}) or {}
                         self.state.power = st.get("power", {}) or {}
+                        self.state.led = st.get("led")
                         self.state.device_rssi = st.get("rssi")
             except Exception:
                 pass
