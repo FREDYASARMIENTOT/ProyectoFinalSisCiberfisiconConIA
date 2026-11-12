@@ -237,23 +237,34 @@ static void serialSendFrame() {
 }
 
 static void handleSerial() {
-    if (!Serial.available()) return;
-    String cmd = Serial.readStringUntil('\n');
-    cmd.trim();
-    cmd.toUpperCase();
-    if (cmd == "P" || cmd == "C") {
-        serialSendFrame();
-    } else if (cmd == "S") {
-        Serial.printf("STATUS PID=0x%02X READY=1 FW=%s HTTP=%d\n",
-                      g_sensor ? g_sensor->id.PID : 0, FW_VERSION,
-                      (WiFi.status() == WL_CONNECTED) ? 1 : 0);
-    } else if (cmd == "W") {
-        // Diagnostico de red sin exponer secretos.
-        Serial.printf("WIFI status=%d ip=%s rssi=%d heap=%u\n",
-                      (int)WiFi.status(), WiFi.localIP().toString().c_str(),
-                      WiFi.RSSI(), (unsigned)ESP.getFreeHeap());
-    } else if (cmd.length() > 0) {
-        Serial.println("CMD? P|C|S|W");
+    // NO bloquear: se llama solo cuando Serial.available() > 0.
+    // Se acumula hasta el '\n' y se procesa el comando completo.
+    static String buf;
+    while (Serial.available()) {
+        char c = (char)Serial.read();
+        if (c == '\n' || c == '\r') {
+            if (buf.length() == 0) continue;
+            String cmd = buf;
+            buf = "";
+            cmd.trim();
+            cmd.toUpperCase();
+            if (cmd == "P" || cmd == "C") {
+                serialSendFrame();
+            } else if (cmd == "S") {
+                Serial.printf("STATUS PID=0x%02X READY=1 FW=%s HTTP=%d\n",
+                              g_sensor ? g_sensor->id.PID : 0, FW_VERSION,
+                              (WiFi.status() == WL_CONNECTED) ? 1 : 0);
+            } else if (cmd == "W") {
+                // Diagnostico de red sin exponer secretos.
+                Serial.printf("WIFI status=%d ip=%s rssi=%d heap=%u\n",
+                              (int)WiFi.status(), WiFi.localIP().toString().c_str(),
+                              WiFi.RSSI(), (unsigned)ESP.getFreeHeap());
+            } else if (cmd.length() > 0) {
+                Serial.println("CMD? P|C|S|W");
+            }
+        } else if (buf.length() < 16) {
+            buf += c;      // comando corto: evita crecer sin limite
+        }
     }
 }
 
@@ -500,14 +511,21 @@ void setup() {
 }
 
 void loop() {
-    // 1) ATENDER SIEMPRE EL PUERTO SERIE (esto faltaba en el firmware Wi-Fi).
-    handleSerial();
+    // 1) Atender el puerto serie. IMPORTANTE: solo si hay datos, y sin
+    //    bloquear. Un `readStringUntil` con el buffer vacio cede CPU, pero
+    //    el `delay()` del final ahogaba las tareas del HTTPD: con COM11
+    //    abierto, el puerto 80 dejaba de aceptar conexiones (defecto
+    //    detectado el 2026-11-11 y corregido aqui).
+    if (Serial.available()) {
+        handleSerial();
+    }
 
     // 2) Reintento de Wi-Fi sin bloquear el serie ni reiniciar la placa.
     static unsigned long last_check = 0;
     static bool server_started = false;
-    if (millis() - last_check > 15000) {
-        last_check = millis();
+    unsigned long now = millis();
+    if (now - last_check > 15000) {
+        last_check = now;
         if (WiFi.status() != WL_CONNECTED) {
             Serial.println("WIFI_RETRY");
             WiFi.disconnect();
@@ -518,5 +536,9 @@ void loop() {
             server_started = true;
         }
     }
-    delay(15);   // cede CPU al servidor HTTP y al serie
+
+    // 3) Ceder CPU de verdad: 1 ms deja respirar al servidor HTTP y a las
+    //    tareas de Wi-Fi, sin penalizar la respuesta serie (115200 baudios
+    //    tarda ~0.9 ms por byte, asi que 1 ms no pierde datos).
+    delay(1);
 }

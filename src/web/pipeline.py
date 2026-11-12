@@ -81,7 +81,11 @@ class InferenceState:
     device_sweep: bool = False
     # URL Wi-Fi descubierta dinamicamente (usada como fallback sin USB).
     wifi_url: str = ""
+    preferred: str = "auto"
     alert: str = ""
+    attempts: int = 0
+    max_attempts: int = 10
+    stopped_after_attempts: bool = False
 
     def as_dict(self) -> dict:
         dists = self.distances
@@ -105,6 +109,10 @@ class InferenceState:
             "distance_min": round(min(dists), 2) if dists else None,
             "distance_max": round(max(dists), 2) if dists else None,
             "source": self.source,
+            "preferred": self.preferred,
+            "attempts": self.attempts,
+            "max_attempts": self.max_attempts,
+            "stopped_after_attempts": self.stopped_after_attempts,
             "notes": self.notes,
             "events": self.events[-25:],
             "wifi_ssid": self.wifi_ssid,
@@ -197,7 +205,8 @@ class InferencePipeline:
                  detector: str = "models/face_detection_yunet_2023mar.onnx",
                  manifest: str = "Fotografias/dataset/dataset_manifest.csv",
                  preferred: str = "auto", wifi_url: str = "",
-                 discover: bool = True, extra_hosts: list[str] | None = None):
+                 discover: bool = True, extra_hosts: list[str] | None = None,
+                 max_attempts: int = 10):
         self.port = port
         self.threshold = threshold
         self.model_path = ROOT / model
@@ -207,6 +216,7 @@ class InferencePipeline:
         self.wifi_url = wifi_url
         self.discover = discover
         self.extra_hosts = extra_hosts or []
+        self.max_attempts = max(1, int(max_attempts))
         self._disco_thread: threading.Thread | None = None
 
         self.state = InferenceState(threshold=threshold, identity=NAME_FULL)
@@ -216,6 +226,7 @@ class InferencePipeline:
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self._pause = threading.Event()
+        self._attempts = 0
         self._source = None
         self._selection: FrameSourceSelection | None = None
         self._recognizer = None
@@ -335,6 +346,85 @@ class InferencePipeline:
     def is_paused(self) -> bool:
         return self._pause.is_set()
 
+    # ---- control de fuente (conmutar USB <-> Wi-Fi) ------------------------
+    def switch_source(self, mode: str) -> dict:
+        """Cambia la fuente en caliente. mode: 'auto' | 'usb' | 'wifi'.
+
+        No reinicia el proceso: cierra la fuente actual y deja que el bucle
+        exterior vuelva a seleccionar. Solo hay UN proceso de inferencia.
+        """
+        mode = (mode or "auto").lower()
+        if mode not in ("auto", "usb", "wifi"):
+            return {"ok": False, "error": f"modo invalido: {mode}"}
+
+        prev = self.preferred
+        self.preferred = mode
+        with self._lock:
+            self.state.preferred = mode
+            self.state.alert = ""
+        self._add_event("conmutacion", f"fuente solicitada: {mode} (antes {prev})")
+
+        # Forzar la salida del bucle actual: cerramos la fuente y el bucle
+        # exterior re-evaluara la seleccion con el nuevo modo.
+        try:
+            if self._source is not None:
+                self._source.close()
+        except Exception:
+            pass
+        return {"ok": True, "mode": mode, "previous": prev}
+
+    def _reset_board_if_usb(self) -> None:
+        """Pulsa el reset de la ESP32 por DTR/RTS cuando la camara no inicializo.
+
+        El fallo de camara es de arranque: reabrir el puerto no lo cura.
+        Un unico pulso de reset es suficiente (no se hace en bucle).
+        """
+        from serial.tools import list_ports
+        if self.port not in {p.device for p in list_ports.comports()}:
+            return
+        try:
+            import serial as _serial
+            s = _serial.Serial(self.port, 115200, timeout=0.5, write_timeout=3.0)
+            s.dtr = False
+            s.rts = True
+            time.sleep(0.15)
+            s.rts = False
+            time.sleep(0.05)
+            s.close()
+            self._add_event("reset-placa", "pulso de reset para reintentar la camara")
+            time.sleep(3.0)   # dar tiempo al arranque antes de reabrir
+        except Exception:
+            pass
+
+    def current_source_kind(self) -> str:
+        return (self._selection.info.kind.value if self._selection else "none")
+
+    def retry_now(self) -> dict:
+        """Reinicia el contador de intentos y relanza el bucle de captura.
+
+        Necesario cuando el pipeline se detuvo por alcanzar max_attempts:
+        sin esto no volveria a intentarlo nunca.
+        """
+        if self._thread and self._thread.is_alive():
+            # Sigue vivo pero parado por limite: rearmar contador.
+            self._attempts = 0
+            with self._lock:
+                self.state.stopped_after_attempts = False
+                self.state.attempts = 0
+                self.state.alert = ""
+            self._add_event("reintento-manual", "contador reiniciado por el usuario")
+            return {"ok": True, "restarted": "counter"}
+
+        # El hilo termino: arrancar uno nuevo.
+        self._attempts = 0
+        with self._lock:
+            self.state.stopped_after_attempts = False
+            self.state.attempts = 0
+            self.state.alert = ""
+        self.start()
+        self._add_event("reintento-manual", "pipeline reiniciado por el usuario")
+        return {"ok": True, "restarted": "thread"}
+
     def snapshot(self) -> dict:
         with self._lock:
             self.state.source = self._selection.info.as_dict() if self._selection else {}
@@ -357,6 +447,13 @@ class InferencePipeline:
         # Bucle exterior: selecciona fuente y se recupera si cae (NFR-W03).
         while not self._stop.is_set():
             try:
+                # La camara de la ESP32 falla al inicializar de forma
+                # intermitente (~10-25%). Reabrir el puerto NO la recupera:
+                # hace falta un pulso de reset. Se hace antes de cada intento.
+                if self._attempts > 0:
+                    self._reset_board_if_usb()
+                self._attempts += 1
+
                 # Si el descubrimiento hallo la placa y no hay USB, usarla.
                 effective_wifi = self.wifi_url or self.state.wifi_url
                 self._selection = select_source(self.preferred, self.port, effective_wifi)
@@ -392,8 +489,33 @@ class InferencePipeline:
                     pass
             if self._stop.is_set():
                 break
+
+            # --- Limite de reintentos (peticion del usuario, 2026-11-11) ---
+            # Tras MAX_ATTEMPTS fallos consecutivos se PARA y se notifica.
+            # No hay bucle infinito: se evitan reintentos y resets sin fin.
+            if self._attempts >= self.max_attempts:
+                with self._lock:
+                    self.state.stopped_after_attempts = True
+                    self.state.attempts = self._attempts
+                    self.state.alert = (
+                        f"Se detuvo tras {self._attempts} intentos sin lograr "
+                        f"imagen de la camara. Red Wi-Fi: '{wifi_ssid()}'. "
+                        "Revisa la alimentacion de la ESP32-CAM o pulsa "
+                        "'Reintentar' para volver a probar."
+                    )
+                self._add_event(
+                    "detenido",
+                    f"{self._attempts} intentos fallidos; se detiene hasta que "
+                    "el usuario pulse Reintentar")
+                self.state.running = False
+                return
+
             # Espera antes de reintentar (permite tambien el fallback Wi-Fi).
-            self._add_event("reintento", "reintentando fuente en 8 s")
+            with self._lock:
+                self.state.attempts = self._attempts
+            self._add_event(
+                "reintento",
+                f"reintento {self._attempts}/{self.max_attempts} en 8 s")
             self._stop.wait(8.0)
         self.state.running = False
 

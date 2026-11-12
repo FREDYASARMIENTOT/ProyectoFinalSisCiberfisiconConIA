@@ -97,6 +97,26 @@ INDEX_HTML = """<!doctype html>
   .ok-alert .alert-text { color: #cfe9d9; }
   .pulse { animation: pulse 2s ease-in-out infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .62; } }
+  /* --- Panel de conexion --- */
+  .netbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px; margin: 14px 18px 0; padding: 14px 16px;
+            background: #151922; border: 1px solid #22262e; border-radius: 10px; }
+  .netlabel { font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+              color: #8b94a3; margin-bottom: 6px; }
+  .netval { font-size: 15px; font-weight: 700; color: #e6e8eb; word-break: break-word; }
+  .netval.ok { color: #6ee7a0; } .netval.bad { color: #ff8a95; }
+  .netval.warn { color: #ffcf6e; }
+  .netmeta { font-size: 11.5px; color: #8b94a3; margin-top: 3px; line-height: 1.45; }
+  .netbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctl.src { padding: 7px 13px; font-size: 13px; }
+  button.ctl.src.on { background: #1f4d33; border-color: #2f8a55; color: #a8f0c6; }
+  button.ctl.src.on.usbmode { background: #2b3d5c; border-color: #3d6fa8; color: #a8cdf0; }
+  .netalert { display: none; margin: 12px 18px 0; padding: 12px 15px; border-radius: 9px;
+              font-size: 13.5px; line-height: 1.55; }
+  .netalert.show { display: block; }
+  .netalert.info { background: #14283a; border: 1px solid #2c5f8a; color: #b9dcff; }
+  .netalert.warn { background: #3a2a12; border: 1px solid #a8791e; color: #ffd88a; }
+  .netalert.bad  { background: #3a1418; border: 1px solid #7a2430; color: #ff9aa6; }
 </style>
 </head>
 <body>
@@ -108,8 +128,45 @@ INDEX_HTML = """<!doctype html>
 </header>
 <div class="controls">
   <button id="btnToggle" class="ctl pause" onclick="togglePause()">Pausar inferencia</button>
+  <button id="btnRetry" class="ctl resume" onclick="retryNow()"
+          style="display:none">Reintentar conexión</button>
   <span class="muted" id="ctlHint">El video sigue en vivo; solo se detiene el reconocimiento.</span>
 </div>
+
+<!-- PANEL DE CONTROL DE CONEXION -->
+<div class="netbar">
+  <div class="netblock">
+    <div class="netlabel">Conexión</div>
+    <div class="netbtns">
+      <button class="ctl src" id="btnAuto" onclick="setSource('auto')">Automático</button>
+      <button class="ctl src" id="btnUsb"  onclick="setSource('usb')">Cable USB</button>
+      <button class="ctl src" id="btnWifi" onclick="setSource('wifi')">Wi‑Fi</button>
+    </div>
+  </div>
+  <div class="netblock">
+    <div class="netlabel">Portátil (Wi‑Fi)</div>
+    <div class="netval" id="lapSsid">—</div>
+    <div class="netmeta" id="lapMeta">—</div>
+  </div>
+  <div class="netblock">
+    <div class="netlabel">ESP32-CAM</div>
+    <div class="netval" id="espSsid">—</div>
+    <div class="netmeta" id="espMeta">—</div>
+  </div>
+  <div class="netblock">
+    <div class="netlabel">Fuente activa</div>
+    <div class="netval" id="activeSrc">—</div>
+    <div class="netmeta" id="activeMeta">—</div>
+  </div>
+  <div class="netblock">
+    <div class="netbtns">
+      <button class="ctl" onclick="refreshNet()" id="btnRefreshNet">Re‑escanear red</button>
+    </div>
+    <div class="netmeta" id="netHint">—</div>
+  </div>
+</div>
+<div id="netAlert" class="netalert"></div>
+
 <div id="banner" class="banner paused">Inferencia PAUSADA — no se está reconociendo a nadie.</div>
 
 <!-- Aviso de conexion de la ESP32-CAM por Wi-Fi -->
@@ -167,6 +224,20 @@ INDEX_HTML = """<!doctype html>
   </aside>
 </main>
 <script>
+async function retryNow() {
+  const btn = document.getElementById('btnRetry');
+  btn.disabled = true;
+  btn.textContent = 'Reintentando…';
+  try {
+    await fetch('/api/retry', {method: 'POST'});
+    setTimeout(() => {
+      const img = document.getElementById('video');
+      img.src = '/video?t=' + Date.now();
+    }, 800);
+  } catch (e) { /* el siguiente tick lo refleja */ }
+  setTimeout(() => { btn.disabled = false; btn.textContent = 'Reintentar conexión'; }, 2500);
+}
+
 async function togglePause() {
   const btn = document.getElementById('btnToggle');
   btn.disabled = true;
@@ -203,16 +274,21 @@ async function discoverNow() {
   const btn = document.getElementById('btnDiscover');
   const info = document.getElementById('discoverInfo');
   btn.disabled = true;
-  info.textContent = 'Buscando en la red…';
+  info.textContent = 'Buscando en la red… (puede tardar)';
   try {
     const r = await fetch('/api/discover', {method: 'POST'});
     const j = await r.json();
-    info.textContent = j.found
-      ? 'Encontrada en ' + j.ip
-      : 'No encontrada (' + (j.candidates_tried || 0) + ' direcciones probadas)';
+    if (j.found) {
+      info.textContent = 'Encontrada en ' + j.ip;
+    } else if (j.candidates_tried > 2) {
+      info.textContent = 'No encontrada (' + j.candidates_tried +
+        ' direcciones probadas). Revisa que la ESP32 esté encendida.';
+    } else {
+      info.textContent = 'No encontrada. La ESP32 no responde en la red.';
+    }
     applyDeviceUI(j);
   } catch (e) {
-    info.textContent = 'Error al buscar.';
+    info.textContent = 'No se pudo contactar con el servidor local.';
   } finally {
     btn.disabled = false;
   }
@@ -236,11 +312,12 @@ function applyDeviceUI(dev) {
     box.style.background = '#2a2410';
     box.style.borderColor = '#7a6a1e';
     document.getElementById('alertTitle').textContent =
-      'ESP32-CAM por cable (USB) — no responde en la Wi-Fi';
+      'ESP32-CAM por cable (USB) — el Wi-Fi no responde';
     document.querySelector('.alert-text').innerHTML =
       'Red Wi-Fi: <b>' + (dev.wifi_ssid || '—') + '</b> · ' +
-      'El sistema funciona por cable. Para usar Wi-Fi, carga el firmware ' +
-      '<code>esp32cam_wifi</code> en la placa.';
+      'El sistema funciona por cable. La ESP32 tiene el firmware dual, ' +
+      'así que el Wi-Fi debería responder: comprueba su <b>alimentación</b> ' +
+      'o pulsa <b>Re-escanear red</b>.';
   } else {
     // Nada funciona: aviso fuerte, como pidio el usuario.
     ok.className = 'alert ok-alert';
@@ -253,6 +330,127 @@ function applyDeviceUI(dev) {
       'Red Wi-Fi: <b>' + (dev.wifi_ssid || '—') + '</b> · ' +
       'La placa no responde. Enciéndela y espera unos segundos.';
   }
+}
+
+// ---------- PANEL DE CONEXION ----------
+let _netBusy = false;
+
+async function setSource(mode) {
+  if (_netBusy) return;
+  _netBusy = true;
+  const hint = document.getElementById('netHint');
+  hint.textContent = 'Conmutando a ' + mode + '…';
+  try {
+    const r = await fetch('/api/source', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({mode: mode})
+    });
+    const j = await r.json();
+    hint.textContent = j.ok ? ('Modo: ' + j.mode) : ('Error: ' + (j.error || '?'));
+    // El video cambia de fuente: recargar el stream para engancharlo de nuevo.
+    setTimeout(() => {
+      const img = document.getElementById('video');
+      img.src = '/video?t=' + Date.now();
+    }, 1200);
+  } catch (e) {
+    hint.textContent = 'No se pudo conmutar.';
+  } finally {
+    _netBusy = false;
+    setTimeout(refreshNet, 600);
+  }
+}
+
+async function refreshNet() {
+  try {
+    const r = await fetch('/api/network', {cache: 'no-store'});
+    const n = await r.json();
+    renderNet(n);
+  } catch (e) {
+    document.getElementById('netHint').textContent = 'Sin respuesta de red.';
+  }
+}
+
+function renderNet(n) {
+  const setTxt = (id, txt, cls) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = txt;
+    el.className = el.className.replace(/\b(ok|bad|warn)\b/g, '').trim();
+    if (cls) el.className += ' ' + cls;
+  };
+
+  // Portatil
+  const lap = n.laptop_wifi || {};
+  setTxt('lapSsid', lap.ssid || '(sin Wi-Fi)',
+         lap.connected ? 'ok' : 'bad');
+  setTxt('lapMeta', (lap.connected ? 'Conectado' : 'Desconectado') +
+         (lap.band ? ' · ' + lap.band : '') +
+         (lap.signal ? ' · ' + lap.signal : ''), '');
+
+  // ESP32
+  const esp = n.esp32_wifi || {};
+  const wifiOk = n.wifi && n.wifi.tcp80 && n.wifi.http;
+  setTxt('espSsid', esp.ssid ? esp.ssid : (esp.ip || '(no detectada)'),
+         wifiOk ? 'ok' : (esp.ip ? 'warn' : 'bad'));
+  const espBits = [];
+  if (esp.ip) espBits.push('IP ' + esp.ip);
+  if (esp.rssi !== null && esp.rssi !== undefined) espBits.push('RSSI ' + esp.rssi);
+  if (esp.firmware) espBits.push(esp.firmware);
+  setTxt('espMeta', espBits.length ? espBits.join(' · ') : 'No responde en la red',
+         '');
+
+  // Fuente activa
+  const usb = n.usb || {};
+  const usbOk = usb.enumerated && usb.responsive;
+  setTxt('activeSrc', (n.recommended || 'none').toUpperCase(),
+         n.recommended === 'usb' ? 'ok' : (n.recommended === 'wifi' ? 'ok' : 'bad'));
+  const am = [];
+  am.push('USB ' + (usbOk ? 'OK' : (usb.enumerated ? 'sin respuesta' : 'ausente')));
+  am.push('Wi-Fi ' + (wifiOk ? 'OK' : (n.wifi && n.wifi.tcp80 ? 'sin HTTP' : 'sin servicio')));
+  setTxt('activeMeta', am.join(' · '), '');
+
+  // Aviso accionable
+  const box = document.getElementById('netAlert');
+  let msg = '', cls = 'info';
+  if (usbOk && wifiOk) {
+    msg = 'Ambas conexiones disponibles. <b>USB tiene prioridad.</b> ' +
+          'Puedes desconectar el cable: el Wi-Fi tomaría el relevo.';
+    cls = 'info';
+  } else if (usbOk && !wifiOk) {
+    msg = 'Solo <b>cable USB</b> operativo. <b>No desconectes el cable</b>: ' +
+          'el Wi-Fi de la ESP32 no responde todavía.';
+    cls = 'warn';
+  } else if (!usbOk && wifiOk) {
+    msg = 'Solo <b>Wi-Fi</b> operativo. Conecta el cable USB para volver a USB.';
+    cls = 'info';
+  } else {
+    msg = 'Sin conexión. <b>Conecta la ESP32-CAM</b> (red Wi-Fi: <b>' +
+          (n.target_ssid || '—') + '</b>) o el cable USB.';
+    cls = 'bad';
+  }
+  box.className = 'netalert show ' + cls;
+  box.innerHTML = msg;
+
+  // Marcar el boton de modo activo
+  const pref = (window.__pref || 'auto');
+  for (const [id, mode] of [['btnAuto','auto'],['btnUsb','usb'],['btnWifi','wifi']]) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    b.className = 'ctl src' + (pref === mode ? ' on' + (mode === 'usb' ? ' usbmode' : '') : '');
+  }
+}
+
+async function refreshSource() {
+  try {
+    const r = await fetch('/api/source', {cache: 'no-store'});
+    const j = await r.json();
+    window.__pref = j.preferred || 'auto';
+    const m = document.getElementById('activeMeta');
+    if (m && j.active) {
+      m.textContent = m.textContent;  // se rellena en renderNet
+    }
+  } catch (e) { /* silencioso */ }
 }
 
 // Atajo: barra espaciadora alterna pausa (salvo al escribir en un campo).
@@ -287,6 +485,25 @@ async function tick() {
     const running = s.running && !s.last_error;
     document.getElementById('running').textContent = running ? 'si' : 'no';
     document.getElementById('running').className = 'v ' + (running ? 'green' : 'red');
+
+    // Limite de intentos alcanzado: mostrar boton Reintentar y el aviso.
+    const btnRetry = document.getElementById('btnRetry');
+    if (s.stopped_after_attempts) {
+      btnRetry.style.display = '';
+      document.getElementById('ctlHint').textContent =
+        'Se detuvo tras ' + s.attempts + '/' + s.max_attempts +
+        ' intentos sin imagen. Pulsa Reintentar para volver a probar.';
+    } else {
+      btnRetry.style.display = 'none';
+      if (!s.paused) {
+        document.getElementById('ctlHint').textContent =
+          'El video sigue en vivo; solo se detiene el reconocimiento.';
+      }
+      if (s.attempts > 0 && !running) {
+        document.getElementById('ctlHint').textContent =
+          'Reintento ' + s.attempts + '/' + s.max_attempts + ' en curso…';
+      }
+    }
     set('pausado', s.paused ? 'pausada' : 'activa', s.paused ? 'amber' : 'green');
     if (s.paused) {
       set('identity', 'pausado', 'amber');
@@ -324,15 +541,25 @@ async function tick() {
     document.getElementById('lastError').textContent =
       s.last_error ? 'Ultimo error: ' + s.last_error : '';
   } catch (e) {
-    // El sondeo de estado fallo (p.ej. el servidor se reinicia). No dejamos
-    // el panel en un estado contradictorio: lo marcamos como reconectando.
+    // El sondeo de estado fallo (servidor local caido o reiniciandose).
+    // No se debe mostrar un estado contradictorio: se marca todo como
+    // no disponible y se avisa de que el video congelado NO es actual.
     const ps = document.getElementById('pillSource');
-    ps.textContent = 'reconectando…';
+    ps.textContent = 'sin conexión al servidor local';
     ps.className = 'pill bad';
-    set0('running', '—', 'amber');
-    set0('pausado', '—', 'amber');
+    const pv = document.getElementById('pillVerdict');
+    pv.textContent = '—';
+    pv.className = 'pill bad';
+    document.getElementById('pillLat').textContent = 'latencia: —';
+    ['running','pausado','identity','face','distance','margin','verdict',
+     'latmean','frames','source'].forEach(id => set0(id, '—', 'amber'));
     document.getElementById('lastError').textContent =
-      'Sin respuesta del servidor. Reintentando…';
+      'El servidor local (127.0.0.1:8000) no responde. ' +
+      'El video mostrado está CONGELADO y no es actual.';
+    const box = document.getElementById('netAlert');
+    box.className = 'netalert show bad';
+    box.innerHTML = 'Servidor local detenido. Reinícialo con ' +
+      '<code>scripts\\start_local.ps1</code>.';
   }
 }
 
@@ -342,6 +569,10 @@ function set0(id, txt, cls) {
 }
 setInterval(tick, 1000);
 tick();
+// Panel de red: refresco cada 5 s (las sondas abren puertos, no conviene abusar).
+setInterval(refreshNet, 5000);
+refreshNet();
+refreshSource();
 // Reconectar el MJPEG si el navegador lo corta.
 document.getElementById('video').addEventListener('error', () => {
   const img = document.getElementById('video');
@@ -356,6 +587,7 @@ app = FastAPI(title="Inferencia facial ESP32-CAM", version="1.0")
 
 _pipeline: InferencePipeline | None = None
 _config: dict = {}
+_network_ip: dict = {"ip": ""}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -401,6 +633,58 @@ def api_toggle() -> JSONResponse:
     if _pipeline is None:
         return JSONResponse({"error": "pipeline no iniciado"}, status_code=503)
     return JSONResponse({"paused": _pipeline.toggle_paused()})
+
+
+@app.get("/api/network")
+def api_network() -> JSONResponse:
+    """Estado de red: SSID del portatil, SSID/IP de la ESP32, sondas USB/WiFi."""
+    from src.web.network_state import network_snapshot
+    known = _network_ip.get("ip", "")
+    # La webapp puede poseer COM11: se lo indicamos a la sonda para que no
+    # lo interprete como "sin respuesta".
+    st = _pipeline.snapshot() if _pipeline else {}
+    owner_active = bool(st.get("running"))
+    owner_source = (st.get("source") or {}).get("kind", "")
+    snap = network_snapshot(port=_config.get("port", "COM11"), known_ip=known,
+                            owner_active=owner_active, owner_source=owner_source,
+                            owner_frames=st.get("frames_ok", 0))
+    if snap.get("esp32_wifi", {}).get("ip"):
+        _network_ip["ip"] = snap["esp32_wifi"]["ip"]
+    return JSONResponse(snap)
+
+
+@app.post("/api/retry")
+def api_retry() -> JSONResponse:
+    """Reinicia el contador de intentos tras la parada por limite."""
+    if _pipeline is None:
+        return JSONResponse({"error": "pipeline no iniciado"}, status_code=503)
+    return JSONResponse(_pipeline.retry_now())
+
+
+@app.post("/api/source")
+def api_source(payload: dict | None = None) -> JSONResponse:
+    """Conmuta la fuente activa: auto | usb | wifi."""
+    if _pipeline is None:
+        return JSONResponse({"error": "pipeline no iniciado"}, status_code=503)
+    mode = ""
+    if isinstance(payload, dict):
+        mode = str(payload.get("mode", "")).lower()
+    if not mode:
+        return JSONResponse({"error": "falta 'mode' (auto|usb|wifi)"}, status_code=400)
+    result = _pipeline.switch_source(mode)
+    return JSONResponse(result, status_code=200 if result.get("ok") else 400)
+
+
+@app.get("/api/source")
+def api_source_get() -> JSONResponse:
+    """Fuente activa y modo preferido."""
+    if _pipeline is None:
+        return JSONResponse({"error": "pipeline no iniciado"}, status_code=503)
+    return JSONResponse({
+        "active": _pipeline.current_source_kind(),
+        "preferred": _pipeline.preferred,
+        "paused": _pipeline.is_paused(),
+    })
 
 
 @app.post("/api/discover")
@@ -466,6 +750,8 @@ def main() -> int:
                     help="IP conocida de la ESP32-CAM (repetible)")
     ap.add_argument("--no-discover", action="store_true",
                     help="No buscar la ESP32-CAM en la red")
+    ap.add_argument("--max-attempts", type=int, default=10,
+                    help="Intentos antes de detenerse y notificar (0 = sin limite)")
     args = ap.parse_args()
 
     if args.wifi_ssid:
@@ -477,6 +763,7 @@ def main() -> int:
         detector=args.detector, manifest=args.manifest,
         preferred=args.preferred, wifi_url=args.wifi_url,
         discover=not args.no_discover, extra_hosts=args.device_ip,
+        max_attempts=args.max_attempts,
     )
     _pipeline.start()
 
@@ -488,6 +775,7 @@ def main() -> int:
     print(f"   Estado  : http://{args.host}:{args.http_port}/api/status")
     print(f"   USB     : {args.port} | umbral: {args.threshold} | fuente: {args.preferred}")
     print(f"   Wi-Fi   : SSID '{wifi_ssid()}' | buscando {DEVICE_MDNS} ...")
+    print(f"   Intentos: {args.max_attempts} antes de detenerse y notificar")
     print("=" * 64)
 
     import uvicorn
