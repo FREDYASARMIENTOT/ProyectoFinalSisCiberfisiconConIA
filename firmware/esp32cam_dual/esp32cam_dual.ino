@@ -537,11 +537,17 @@ static void ledGuard() {
     if (millis() - last < 500) return;      // revisar 2 veces por segundo
     last = millis();
 
-    // 1) Si no deberia estar encendido pero el pin esta en LOW, corregir.
-    if (!g_led && digitalRead(LED_GPIO_NUM) == LOW) {
-        digitalWrite(LED_GPIO_NUM, HIGH);
-    }
-    // 2) Proteccion por tiempo: nunca dejar el flash encendido indefinidamente.
+    // CORRECCION 2026-11-12 — el LED parpadeaba cada 5-10 s y el usuario no
+    // tenia control. Causa: aqui habia un `digitalRead(LED_GPIO_NUM)` para
+    // "corregir" el pin si estaba en LOW. En el ESP32-CAM el GPIO4 es el
+    // flash, con carga capacitiva y resistencias externas: digitalRead puede
+    // devolver LOW aunque el latch este en HIGH, asi que el guardia creia
+    // que estaba encendido y reescribia el pin DOS VECES POR SEGUNDO,
+    // produciendo el parpadeo.
+    //
+    // Regla nueva: g_led es la UNICA fuente de verdad. Nunca se lee el pin.
+    // El unico ajuste permitido es por TIEMPO (proteccion termica).
+
     if (g_led && g_led_on_since > 0 &&
         (millis() - g_led_on_since) > LED_MAX_ON_MS) {
         ledWrite(false);
