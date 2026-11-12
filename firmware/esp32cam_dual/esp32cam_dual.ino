@@ -372,8 +372,7 @@ static esp_err_t controlCompatHandler(httpd_req_t *req) {
     char value[16] = {0};
     if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK) {
         if (httpd_query_key_value(query, "status", value, sizeof(value)) == ESP_OK) {
-            g_led = (atoi(value) != 0);
-            digitalWrite(LED_GPIO_NUM, g_led ? LOW : HIGH);
+            ledWrite(atoi(value) != 0);
         }
     }
     httpd_resp_set_type(req, "text/plain");
@@ -408,8 +407,7 @@ static esp_err_t controlApiHandler(httpd_req_t *req) {
     char value[16] = {0};
     if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK) {
         if (httpd_query_key_value(query, "led", value, sizeof(value)) == ESP_OK) {
-            g_led = (atoi(value) != 0);
-            digitalWrite(LED_GPIO_NUM, g_led ? LOW : HIGH);
+            ledWrite(atoi(value) != 0);
         }
         // 'angle' se acepta y se ignora (sin servo en v1).
     }
@@ -515,7 +513,59 @@ static void connectWifiOnce() {
 }
 
 // =========================================================================
+//  GUARDIA TERMICO DEL LED
+// =========================================================================
+// El flash se calienta. Si por cualquier motivo (reinicio, brownout, orden
+// perdida, pin flotante) el LED queda encendido SIN que el usuario lo haya
+// pedido, se apaga automaticamente.
+//
+// Regla: el LED solo puede estar encendido si g_led==true, y g_led solo se
+// pone a true desde el endpoint de control. Ademas, si lleva encendido mas
+// de LED_MAX_ON_MS seguidos, se apaga por proteccion.
+#define LED_MAX_ON_MS 300000UL   // 5 minutos de encendido continuo maximo
+
+static unsigned long g_led_on_since = 0;
+
+static void ledWrite(bool on) {
+    g_led = on;
+    digitalWrite(LED_GPIO_NUM, on ? LOW : HIGH);
+    g_led_on_since = on ? millis() : 0;
+}
+
+static void ledGuard() {
+    static unsigned long last = 0;
+    if (millis() - last < 500) return;      // revisar 2 veces por segundo
+    last = millis();
+
+    // 1) Si no deberia estar encendido pero el pin esta en LOW, corregir.
+    if (!g_led && digitalRead(LED_GPIO_NUM) == LOW) {
+        digitalWrite(LED_GPIO_NUM, HIGH);
+    }
+    // 2) Proteccion por tiempo: nunca dejar el flash encendido indefinidamente.
+    if (g_led && g_led_on_since > 0 &&
+        (millis() - g_led_on_since) > LED_MAX_ON_MS) {
+        ledWrite(false);
+        Serial.println("LED apagado por proteccion termica (5 min)");
+    }
+}
+
+// =========================================================================
 void setup() {
+    // =====================================================================
+    //  1) LED APAGADO LO PRIMERO DE TODO (seguridad termica)
+    // =====================================================================
+    // El flash GPIO4 se CALIENTA y es activo en LOW. Si se deja flotante
+    // aunque sea unos milisegundos, puede quedar encendido. Por eso se
+    // configura y se apaga ANTES de cualquier delay(), Serial.begin() o
+    // inicializacion de camara.
+    //   Nota de hardware: el bootloader enciende brevemente el flash al
+    //   arrancar; eso no lo controla el sketch. Lo que SI controlamos es
+    //   apagarlo en cuanto toma el control y no volver a encenderlo salvo
+    //   orden explicita desde la web.
+    pinMode(LED_GPIO_NUM, OUTPUT);
+    digitalWrite(LED_GPIO_NUM, HIGH);   // HIGH = apagado en esta placa
+    g_led = false;
+
     Serial.begin(SERIAL_BAUD);
     Serial.setTimeout(100);
     delay(800);
@@ -534,16 +584,10 @@ void setup() {
         Serial.println("FB_MUTEX=OK");
     }
 
-    // LED APAGADO POR DEFECTO Y POR SEGURIDAD.
-    // El flash GPIO4 se CALIENTA: no debe quedar encendido solo. Nunca se
-    // enciende en setup() ni en el arranque; solo obedece al boton de la web.
-    // Se escribe varias veces para asegurar el nivel logico (activo en LOW)
-    // incluso si el pin quedo flotante tras un reinicio.
+    // Reafirmar el apagado tras los delays de arranque.
     pinMode(LED_GPIO_NUM, OUTPUT);
     digitalWrite(LED_GPIO_NUM, HIGH);
     g_led = false;
-    delay(10);
-    digitalWrite(LED_GPIO_NUM, HIGH);   // reafirmar tras el delay
     Serial.println("LED_APAGADO_POR_DEFECTO (seguridad termica)");
 
     if (!initCamera()) {
@@ -578,6 +622,9 @@ void loop() {
         // un frame no se interrumpe nunca (era la causa del truncado).
         yield();
     }
+
+    // Guardia termico: nunca dejar el flash encendido sin permiso.
+    ledGuard();
 
     // 2) Reintento de Wi-Fi sin bloquear el serie ni reiniciar la placa.
     static unsigned long last_check = 0;

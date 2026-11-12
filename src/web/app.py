@@ -334,7 +334,7 @@ INDEX_HTML = """<!doctype html>
 <script>
 async function reiniciarEsp32() {
   const btn = document.getElementById('btnReboot');
-  if (!confirm('¿Reiniciar la ESP32-CAM?\n\n' +
+  if (!confirm('¿Reiniciar la ESP32-CAM?\\n\\n' +
       'No borra el firmware ni la configuración: solo reinicia el programa. ' +
       'La conexión se cortará unos segundos.')) return;
   btn.disabled = true;

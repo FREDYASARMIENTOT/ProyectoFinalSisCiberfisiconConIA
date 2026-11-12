@@ -1,0 +1,54 @@
+{
+  "generado": "2026-11-12T08:38:13-05:00",
+  "puerto": "COM11",
+  "ip": "192.168.1.94",
+  "total": 7,
+  "pass": 6,
+  "fail": 1,
+  "resultado": "FAIL",
+  "pruebas": [
+    {
+      "id": "A1",
+      "nombre": "Banner del firmware",
+      "pass": true,
+      "detalle": "=== ESP32-CAM DUAL (USB serie + Wi-Fi HTTP) ==="
+    },
+    {
+      "id": "A2",
+      "nombre": "Mutex del framebuffer",
+      "pass": true,
+      "detalle": ""
+    },
+    {
+      "id": "A3",
+      "nombre": "Camara inicializada",
+      "pass": false,
+      "detalle": "sin PID"
+    },
+    {
+      "id": "A4",
+      "nombre": "LED apagado por defecto",
+      "pass": true,
+      "detalle": ""
+    },
+    {
+      "id": "A5",
+      "nombre": "Wi-Fi con IP privada",
+      "pass": true,
+      "detalle": "192.168.1.94"
+    },
+    {
+      "id": "A6",
+      "nombre": "Servidor HTTP",
+      "pass": true,
+      "detalle": "activo"
+    },
+    {
+      "id": "A7",
+      "nombre": "READY final",
+      "pass": true,
+      "detalle": ""
+    }
+  ],
+  "nota": "Resultados leidos del dispositivo real. Sin secretos."
+}
