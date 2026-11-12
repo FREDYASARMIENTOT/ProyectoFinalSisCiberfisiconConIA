@@ -69,6 +69,19 @@ INDEX_HTML = """<!doctype html>
   .ctlhint { font-size: 11.5px; color: #8b94a3; white-space: nowrap;
              overflow: hidden; text-overflow: ellipsis; }
 
+  /* --- BOTONES DE ALTERNANCIA (TOGGLE) --- */
+  button.tgl { font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+               padding: 5px 12px; border-radius: 7px; line-height: 1.35;
+               white-space: nowrap; flex: 0 0 auto; display: inline-flex;
+               align-items: center; gap: 6px; transition: filter .15s;
+               background: #14402a; border: 1px solid #2f8a55; color: #a8f0c6; }
+  button.tgl .tglicon { font-size: 13px; line-height: 1; }
+  button.tgl:hover { filter: brightness(1.22); }
+  button.tgl:active { transform: translateY(1px); }
+  button.tgl:disabled { opacity: .5; cursor: not-allowed; }
+  /* Estado APAGADO */
+  button.tgl.off { background: #23262e; border-color: #4a5260; color: #98a2b0; }
+
   /* --- DOS COLUMNAS: VIDEO IZQUIERDA, INFO DERECHA --- */
   main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
          gap: 12px; padding: 12px 14px; height: calc(100vh - 92px);
@@ -195,20 +208,29 @@ INDEX_HTML = """<!doctype html>
   <span id="pillHeap" class="pill">ESP32: —</span>
 </header>
 
-<!-- TODOS LOS BOTONES EN UNA SOLA FILA HORIZONTAL -->
+<!-- TODOS LOS CONTROLES SON TOGGLE, EN UNA SOLA FILA HORIZONTAL -->
 <div class="controls">
-  <button id="btnToggle" class="ctl pause" onclick="togglePause()">Pausar</button>
+  <button id="tgFacial" class="tgl" onclick="toggleFacial()" aria-pressed="true">
+    <span class="tglicon">◉</span><span id="tgFacialTxt">Inferencia facial: ACTIVA</span>
+  </button>
+  <button id="tgEmo" class="tgl off" onclick="toggleEmociones()" aria-pressed="false">
+    <span class="tglicon">☺</span><span id="tgEmoTxt">Emociones: PAUSADA</span>
+  </button>
+  <button id="tgVideo" class="tgl" onclick="toggleVideo()" aria-pressed="true">
+    <span class="tglicon">▶</span><span id="tgVideoTxt">Fotogramas: EN VIVO</span>
+  </button>
+  <button id="tgConex" class="tgl" onclick="toggleConexion()" aria-pressed="false">
+    <span class="tglicon">⇄</span><span id="tgConexTxt">Conexión: USB</span>
+  </button>
+  <button id="tgLed" class="tgl off" onclick="toggleLed()" aria-pressed="false">
+    <span class="tglicon">●</span><span id="tgLedTxt">LED: APAGADO</span>
+  </button>
+  <button id="tgRefresh" class="tgl off" onclick="cicloRefresh()" aria-pressed="false">
+    <span class="tglicon">⟳</span><span id="tgRefreshTxt">Refresco web: OFF</span>
+  </button>
   <button id="btnRetry" class="ctl resume" onclick="retryNow()"
           style="display:none">Reintentar</button>
-  <button class="ctl" id="btnAuto" onclick="setSource('auto')">Automático</button>
-  <button class="ctl src" id="btnUsb"  onclick="setSource('usb')">Cable USB</button>
-  <button class="ctl src" id="btnWifi" onclick="setSource('wifi')">Wi‑Fi</button>
-  <button class="ctl ledon" id="btnLedOn" onclick="setLed(true)">LED encender</button>
-  <button class="ctl" id="btnLedOff" onclick="setLed(false)">LED apagar</button>
-  <button class="ctl" id="btnR1" onclick="setRefresh(60)">Refresco 1 min</button>
-  <button class="ctl" id="btnR3" onclick="setRefresh(180)">3 min</button>
-  <button class="ctl src on" id="btnR0" onclick="setRefresh(0)">Refresco off</button>
-  <button class="ctl" onclick="refreshNet()" id="btnRefreshNet">Re‑escanear</button>
+  <button class="ctl" onclick="refreshNet()">Re‑escanear red</button>
   <button class="ctl" onclick="reiniciarEsp32()" id="btnReboot">Reiniciar ESP32</button>
   <span class="ctlhint" id="ctlHint">Listo</span>
 </div>
@@ -385,32 +407,11 @@ async function retryNow() {
   setTimeout(() => { btn.disabled = false; btn.textContent = 'Reintentar conexión'; }, 2500);
 }
 
-async function togglePause() {
-  const btn = document.getElementById('btnToggle');
-  btn.disabled = true;
-  try {
-    const r = await fetch('/api/toggle', {method: 'POST'});
-    const j = await r.json();
-    applyPausedUI(j.paused);
-  } catch (e) {
-    document.getElementById('ctlHint').textContent = 'No se pudo cambiar el estado.';
-  } finally {
-    btn.disabled = false;
-  }
-}
-
+// Mantiene el toggle facial sincronizado con el estado real del backend.
 function applyPausedUI(paused) {
-  const btn = document.getElementById('btnToggle');
-  if (paused) {
-    btn.textContent = 'Continuar';
-    btn.className = 'ctl resume';
-    document.getElementById('ctlHint').textContent =
-      'Inferencia detenida · el video sigue en vivo';
-  } else {
-    btn.textContent = 'Pausar';
-    btn.className = 'ctl pause';
-    document.getElementById('ctlHint').textContent = 'Listo';
-  }
+  _facialOn = !paused;
+  pintarToggle('tgFacial', 'tgFacialTxt', _facialOn,
+               'Inferencia facial: ACTIVA', 'Inferencia facial: PAUSADA');
 }
 
 async function setSource(mode) {
@@ -581,18 +582,18 @@ let _staleReason = '';
 
 function setRefresh(secs) {
   _refreshSecs = secs;
-  for (const [id, s] of [['btnR1',60],['btnR3',180],['btnR0',0]]) {
-    const b = document.getElementById(id);
-    if (b) b.className = 'ctl src' + (secs === s ? ' on' : '');
-  }
+  // Sincronizar el indice del ciclo con el valor aplicado.
+  const idx = _refCiclo.indexOf(secs);
+  if (idx >= 0) _refIdx = idx;
   if (_refreshTimer) { clearInterval(_refreshTimer); _refreshTimer = null; }
+  pintarToggle('tgRefresh', 'tgRefreshTxt', secs > 0,
+               'Refresco web: ' + (secs / 60) + ' min', 'Refresco web: OFF');
   const meta = document.getElementById('refreshMeta');
   if (secs > 0) {
-    meta.textContent = 'Cada ' + (secs/60) + ' min: pausa la inferencia y ' +
-      'espera a que pulses Reactivar.';
+    if (meta) meta.textContent = 'Cada ' + (secs / 60) + ' min';
     _refreshTimer = setInterval(autoRefreshTick, secs * 1000);
   } else {
-    meta.textContent = 'Desactivado';
+    if (meta) meta.textContent = 'Desactivado';
     hideStale();
   }
 }
@@ -643,39 +644,17 @@ async function reactivarTodo() {
 // ---------- LED ----------
 let _ledBusy = false;
 
-async function setLed(on) {
-  if (_ledBusy) return;
-  _ledBusy = true;
-  const meta = document.getElementById('ctlHint');
-  const bOn = document.getElementById('btnLedOn');
-  const bOff = document.getElementById('btnLedOff');
-  if (bOn) bOn.disabled = true;
-  if (bOff) bOff.disabled = true;
-  meta.textContent = 'Enviando… (la ESP32 puede tardar)';
-  try {
-    const r = await fetch('/api/led', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({on: on})
-    });
-    const j = await r.json();
-    if (j.ok) {
-      renderLed(j.led);
-      meta.textContent = j.detail || 'GPIO4';
-    } else {
-      // No se pudo confirmar: NO se afirma un estado falso.
-      meta.textContent = (j.detail || 'Sin respuesta') +
-        ' — el LED puede haber cambiado igualmente; pulsa de nuevo.';
-      renderLed(null);
-      // Reintentar leer el estado real de la placa.
-      setTimeout(refreshLed, 2500);
-    }
-  } catch (e) {
-    meta.textContent = 'Sin respuesta del servidor local';
-  } finally {
-    _ledBusy = false;
-    if (bOn) bOn.disabled = false;
-    if (bOff) bOff.disabled = false;
+function renderLed(state) {
+  // Sincroniza el toggle y el indicador del panel con el estado real.
+  _ledOn = (state === true);
+  pintarToggle('tgLed', 'tgLedTxt', _ledOn, 'LED: ENCENDIDO', 'LED: APAGADO');
+  const dot = document.getElementById('ledDot');
+  if (dot) dot.className = 'leddot' + (state === true ? ' on' : '');
+  const txt = document.getElementById('ledState');
+  if (txt) {
+    txt.textContent = state === true ? 'Encendido'
+      : (state === false ? 'Apagado' : 'sin datos');
+    txt.className = 'v ' + (state === true ? 'amber' : '');
   }
 }
 
@@ -687,19 +666,124 @@ async function refreshLed() {
   } catch (e) { /* silencioso */ }
 }
 
-function renderLed(state) {
-  const dot = document.getElementById('ledDot');
-  const txt = document.getElementById('ledState');
-  const bOn = document.getElementById('btnLedOn');
-  const bOff = document.getElementById('btnLedOff');
-  if (dot) dot.className = 'leddot' + (state === true ? ' on' : '');
-  if (txt) {
-    txt.textContent = state === true ? 'Encendido'
-      : (state === false ? 'Apagado' : 'sin datos');
-    txt.className = 'v ' + (state === true ? 'amber' : '');
+// ==================== CONTROLES TOGGLE ====================
+// Un mismo boton alterna entre dos estados y SIEMPRE dice cual esta activo.
+
+function pintarToggle(id, textoId, activo, textoOn, textoOff) {
+  const b = document.getElementById(id);
+  const t = document.getElementById(textoId);
+  if (!b || !t) return;
+  b.className = 'tgl' + (activo ? '' : ' off');
+  b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+  t.textContent = activo ? textoOn : textoOff;
+}
+
+// --- 1. Inferencia facial (afecta SOLO al reconocimiento facial) ---
+let _facialOn = true;
+async function toggleFacial() {
+  const b = document.getElementById('tgFacial');
+  b.disabled = true;
+  try {
+    const url = _facialOn ? '/api/pause' : '/api/resume';
+    await fetch(url, {method: 'POST'});
+    _facialOn = !_facialOn;
+    pintarToggle('tgFacial', 'tgFacialTxt', _facialOn,
+                 'Inferencia facial: ACTIVA', 'Inferencia facial: PAUSADA');
+  } catch (e) { /* el siguiente tick corrige */ }
+  finally { b.disabled = false; }
+}
+
+// --- 2. Inferencia de emociones (independiente del facial) ---
+async function toggleEmociones() {
+  const b = document.getElementById('tgEmo');
+  b.disabled = true;
+  try {
+    const r = await fetch('/api/emociones/toggle', {method: 'POST'});
+    const j = await r.json();
+    pintarToggle('tgEmo', 'tgEmoTxt', !!j.activo,
+                 'Emociones: ACTIVA', 'Emociones: PAUSADA');
+    if (!j.ok && j.detalle) {
+      document.getElementById('ctlHint').textContent = j.detalle;
+    }
+  } catch (e) {
+    document.getElementById('ctlHint').textContent = 'Sin respuesta del servidor';
+  } finally { b.disabled = false; }
+}
+
+// --- 3. Captura de fotogramas (congela el video, no la inferencia) ---
+let _videoOn = true;
+function toggleVideo() {
+  _videoOn = !_videoOn;
+  const img = document.getElementById('video');
+  if (_videoOn) {
+    img.src = '/video?t=' + Date.now();
+  } else {
+    img.removeAttribute('src');
   }
-  if (bOn) bOn.className = 'ctl ledon';
-  if (bOff) bOff.className = 'ctl ledoff';
+  pintarToggle('tgVideo', 'tgVideoTxt', _videoOn,
+               'Fotogramas: EN VIVO', 'Fotogramas: DETENIDOS');
+}
+
+// --- 4. Conexion: alterna USB <-> Wi-Fi ---
+let _conexWifi = false;
+async function toggleConexion() {
+  const b = document.getElementById('tgConex');
+  b.disabled = true;
+  const destino = _conexWifi ? 'usb' : 'wifi';
+  try {
+    const r = await fetch('/api/source', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({mode: destino})
+    });
+    const j = await r.json();
+    if (j.ok) {
+      _conexWifi = !_conexWifi;
+      pintarToggle('tgConex', 'tgConexTxt', _conexWifi,
+                   'Conexión: Wi‑Fi', 'Conexión: USB');
+      setTimeout(() => {
+        const img = document.getElementById('video');
+        if (_videoOn) img.src = '/video?t=' + Date.now();
+      }, 1500);
+    } else {
+      document.getElementById('ctlHint').textContent = j.error || 'no se pudo conmutar';
+    }
+  } catch (e) {
+    document.getElementById('ctlHint').textContent = 'Sin respuesta del servidor';
+  } finally { b.disabled = false; }
+}
+
+// --- 5. LED ---
+let _ledOn = false;
+async function toggleLed() {
+  const b = document.getElementById('tgLed');
+  b.disabled = true;
+  try {
+    const r = await fetch('/api/led', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({on: !_ledOn})
+    });
+    const j = await r.json();
+    if (j.ok) {
+      _ledOn = !!j.led;
+      pintarToggle('tgLed', 'tgLedTxt', _ledOn,
+                   'LED: ENCENDIDO', 'LED: APAGADO');
+      document.getElementById('ctlHint').textContent = j.detail || '';
+    } else {
+      document.getElementById('ctlHint').textContent =
+        (j.detail || 'no se pudo cambiar el LED');
+    }
+  } catch (e) {
+    document.getElementById('ctlHint').textContent = 'Sin respuesta del servidor';
+  } finally { b.disabled = false; }
+}
+
+// --- 6. Refresco de la pagina: OFF -> 1 min -> 3 min -> OFF ---
+const _refCiclo = [0, 60, 180];
+let _refIdx = 0;
+function cicloRefresh() {
+  _refIdx = (_refIdx + 1) % _refCiclo.length;
+  const secs = _refCiclo[_refIdx];
+  setRefresh(secs);
 }
 
 // Atajo: barra espaciadora alterna pausa (salvo al escribir en un campo).
@@ -1039,6 +1123,28 @@ def api_resources() -> JSONResponse:
     body["reachable"] = True
     body["rssi"] = st.get("rssi")
     return JSONResponse(body)
+
+
+@app.post("/api/emociones/toggle")
+def api_emociones_toggle() -> JSONResponse:
+    """Activa/desactiva la inferencia de emociones (independiente del facial)."""
+    if _pipeline is None:
+        return JSONResponse({"ok": False, "activo": False,
+                             "detalle": "pipeline no iniciado"}, status_code=503)
+    activo = _pipeline.toggle_emociones()
+    detalle = ""
+    if activo and not _pipeline.emociones_listo():
+        detalle = ("Emociones activadas, pero el modelo aún no existe. "
+                   "Captura fotos y entrena: "
+                   "src\\capturar_emociones.py --emocion triste")
+    return JSONResponse({"ok": True, "activo": activo, "detalle": detalle})
+
+
+@app.get("/api/emociones/resumen")
+def api_emociones_resumen() -> JSONResponse:
+    """Estado del dataset y modelo de emociones."""
+    from src.web.emociones import resumen_emociones
+    return JSONResponse(resumen_emociones())
 
 
 @app.post("/api/retry")

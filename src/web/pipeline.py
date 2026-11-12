@@ -89,6 +89,14 @@ class InferenceState:
     max_attempts: int = 10
     stopped_after_attempts: bool = False
     device_rssi: int | None = None
+    # --- Emociones (SDD-EMO-01): independiente del facial ---
+    emociones_activas: bool = False
+    emocion: str = ""
+    emocion_distancia: float | None = None
+    emocion_umbral: float = 90.0
+    emocion_segura: bool = False
+    emocion_error: str = ""
+    emocion_historial: list = field(default_factory=list)
     battery: dict = field(default_factory=dict)
     power: dict = field(default_factory=dict)
     led: bool | None = None
@@ -125,6 +133,15 @@ class InferenceState:
             "battery": self.battery,
             "power": self.power,
             "led": self.led,
+            "emociones": {
+                "activas": self.emociones_activas,
+                "emocion": self.emocion,
+                "distancia": self.emocion_distancia,
+                "umbral": self.emocion_umbral,
+                "segura": self.emocion_segura,
+                "error": self.emocion_error,
+                "historial": self.emocion_historial[-12:],
+            },
             "autonomia": self.autonomia,
             "notes": self.notes,
             "events": self.events[-25:],
@@ -242,6 +259,9 @@ class InferencePipeline:
         self._pause = threading.Event()
         self._attempts = 0
         self._bat_ts = 0.0
+        # Emociones: evento propio, arranca DESACTIVADO (decision del usuario).
+        self._emo_on = threading.Event()
+        self._emo = None
         self._source = None
         self._selection: FrameSourceSelection | None = None
         self._recognizer = None
@@ -372,6 +392,33 @@ class InferencePipeline:
     def is_paused(self) -> bool:
         return self._pause.is_set()
 
+    # ---- emociones (independiente del facial) ------------------------------
+    def toggle_emociones(self) -> bool:
+        if self._emo_on.is_set():
+            self._emo_on.clear()
+            with self._lock:
+                self.state.emociones_activas = False
+                self.state.emocion = ""
+                self.state.emocion_distancia = None
+                self.state.emocion_segura = False
+            self._add_event("emociones", "inferencia de emociones DESACTIVADA")
+            return False
+        self._emo_on.set()
+        with self._lock:
+            self.state.emociones_activas = True
+            self.state.emocion_error = ("" if self.emociones_listo()
+                                        else "modelo de emociones no entrenado")
+        self._add_event("emociones", "inferencia de emociones ACTIVADA")
+        return True
+
+    def emociones_listo(self) -> bool:
+        return self._emo is not None and self._emo.listo()
+
+    @staticmethod
+    def _emo_umbral() -> float:
+        from src.web.emociones import UMBRAL_EMOCIONES
+        return UMBRAL_EMOCIONES
+
     # ---- control de fuente (conmutar USB <-> Wi-Fi) ------------------------
     def switch_source(self, mode: str) -> dict:
         """Cambia la fuente en caliente. mode: 'auto' | 'usb' | 'wifi'.
@@ -499,6 +546,17 @@ class InferencePipeline:
             self._recognizer.read(str(self.model_path))
             self._detector = FaceDetector(self.detector_path)
             self.state.identity = load_identity_name(self.manifest_path)
+            # Emociones: modulo aparte. Si no hay modelo, NO afecta al facial.
+            from src.web.emociones import EmotionRecognizer
+            self._emo = EmotionRecognizer()
+            with self._lock:
+                self.state.emocion_umbral = self._emo_umbral()
+                self.state.emocion_error = ("" if self._emo.listo()
+                                            else self._emo.error)
+            self._add_event(
+                "emociones",
+                "modelo de emociones cargado" if self._emo.listo()
+                else f"emociones sin modelo: {self._emo.error}")
         except Exception as exc:
             self.state.last_error = f"init: {type(exc).__name__}: {exc}"
             self.state.running = False
@@ -648,6 +706,26 @@ class InferencePipeline:
                     label, dist = int(pred), float(d)
                     known = dist <= self.threshold
                     verdict = "conocido" if known else "desconocido"
+                    # --- Emociones: MISMO recorte, OTRO modelo ---
+                    # Solo si el usuario activo el toggle y hay modelo entrenado.
+                    if self._emo_on.is_set() and self._emo is not None:
+                        res = self._emo.predecir(gray)
+                        with self._lock:
+                            if res.get("ok"):
+                                self.state.emocion = res["emocion"]
+                                self.state.emocion_distancia = res["distancia"]
+                                self.state.emocion_segura = res["segura"]
+                                self.state.emocion_error = ""
+                                if res["segura"]:
+                                    h = self.state.emocion_historial
+                                    h.append({"ts": datetime.now().astimezone()
+                                              .isoformat(timespec="seconds"),
+                                              "emocion": res["emocion"],
+                                              "distancia": res["distancia"]})
+                                    if len(h) > 60:
+                                        del h[:-60]
+                            else:
+                                self.state.emocion_error = res.get("error", "")
             latency = (time.perf_counter() - t0) * 1000
             lats.append(latency)
             if len(lats) > 200:

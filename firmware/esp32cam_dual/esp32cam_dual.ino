@@ -534,8 +534,17 @@ void setup() {
         Serial.println("FB_MUTEX=OK");
     }
 
+    // LED APAGADO POR DEFECTO Y POR SEGURIDAD.
+    // El flash GPIO4 se CALIENTA: no debe quedar encendido solo. Nunca se
+    // enciende en setup() ni en el arranque; solo obedece al boton de la web.
+    // Se escribe varias veces para asegurar el nivel logico (activo en LOW)
+    // incluso si el pin quedo flotante tras un reinicio.
     pinMode(LED_GPIO_NUM, OUTPUT);
-    digitalWrite(LED_GPIO_NUM, HIGH);   // apagado (activo en LOW)
+    digitalWrite(LED_GPIO_NUM, HIGH);
+    g_led = false;
+    delay(10);
+    digitalWrite(LED_GPIO_NUM, HIGH);   // reafirmar tras el delay
+    Serial.println("LED_APAGADO_POR_DEFECTO (seguridad termica)");
 
     if (!initCamera()) {
         Serial.println("CAMARA NO INICIALIZADA");
