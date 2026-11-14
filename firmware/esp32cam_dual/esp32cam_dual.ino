@@ -82,6 +82,11 @@
 // interfaz esta capturando, preferimos saltarnos el turno antes que bloquear.
 #define FB_MUTEX_TIMEOUT_MS 1500
 
+// SDD-LED-03: limite de reintentos del servidor HTTP. Sin esto, un fallo de
+// httpd_start() inundaba la CPU y provocaba reinicios (que encienden el
+// flash GPIO4). Con el limite, la placa queda estable aunque no haya HTTP.
+#define HTTP_MAX_RETRIES 4
+
 static sensor_t *g_sensor = nullptr;
 static SemaphoreHandle_t g_fbMutex = nullptr;
 static bool g_led = false;
@@ -435,7 +440,13 @@ static esp_err_t rebootHandler(httpd_req_t *req) {
     return ESP_OK;         // no se alcanza
 }
 
-static void startServer() {
+// Devuelve true SOLO si el servidor quedo escuchando de verdad.
+// SDD-LED-03: antes devolvia void y el loop() marcaba server_started=true
+// aunque httpd_start() hubiera fallado, provocando un bucle de reintentos
+// que inundaba la CPU con "HTTP_SERVER_FAIL" miles de veces por segundo
+// (error in listen 112 = ENOMEM). Esa saturacion causaba los reinicios que,
+// a su vez, encendian el flash GPIO4 en cada arranque.
+static bool startServer() {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = 80;
     config.ctrl_port = 32768;
@@ -447,9 +458,12 @@ static void startServer() {
     config.send_wait_timeout = 15;
 
     httpd_handle_t server = nullptr;
-    if (httpd_start(&server, &config) != ESP_OK) {
-        Serial.println("HTTP_SERVER_FAIL");
-        return;
+    esp_err_t err = httpd_start(&server, &config);
+    if (err != ESP_OK) {
+        // UNA sola linea, sin bucle. Se informa y se deja que el llamador
+        // decida con calma (reintento lento y limitado).
+        Serial.printf("HTTP_SERVER_FAIL err=0x%x (%s)\n", err, esp_err_to_name(err));
+        return false;
     }
     static const httpd_uri_t root = {"/", HTTP_GET, [](httpd_req_t *r) {
         httpd_resp_set_type(r, "text/plain");
@@ -475,6 +489,7 @@ static void startServer() {
     httpd_register_uri_handler(server, &ctl);
     httpd_register_uri_handler(server, &reboot);
     Serial.println("HTTP_SERVER_READY");
+    return true;
 }
 
 // =========================================================================
@@ -605,7 +620,11 @@ void setup() {
     // Wi-Fi es OPCIONAL: si falla, el USB sigue funcionando.
     connectWifiOnce();
     if (WiFi.status() == WL_CONNECTED) {
-        startServer();
+        // Si falla en el arranque NO se insiste aqui: el loop() lo reintenta
+        // con limite y espera creciente (SDD-LED-03).
+        if (!startServer()) {
+            Serial.println("HTTP no disponible en el arranque; se reintentara");
+        }
     } else {
         Serial.println("HTTP_SERVER_SKIPPED (sin Wi-Fi; USB sigue activo)");
     }
@@ -632,20 +651,41 @@ void loop() {
     // Guardia termico: nunca dejar el flash encendido sin permiso.
     ledGuard();
 
-    // 2) Reintento de Wi-Fi sin bloquear el serie ni reiniciar la placa.
+    // 2) Reintento de Wi-Fi y de servidor, con LIMITE ESTRICTO.
+    //    SDD-LED-03: antes se reintentaba cada 15 s sin limite y sin
+    //    comprobar si startServer() habia funcionado. Si fallaba, el bucle
+    //    inundaba la CPU con HTTP_SERVER_FAIL miles de veces por segundo,
+    //    lo que provocaba reinicios y, con ellos, el encendido del flash.
+    //    Ahora: maximo HTTP_MAX_RETRIES intentos, con espera creciente, y
+    //    si se agotan se deja de intentar (la placa queda estable sin HTTP).
     static unsigned long last_check = 0;
     static bool server_started = false;
+    static uint8_t http_retries = 0;
+    static uint32_t retry_delay_ms = 15000;
+
     unsigned long now = millis();
-    if (now - last_check > 15000) {
+    if (!server_started && http_retries < HTTP_MAX_RETRIES &&
+        (now - last_check) > retry_delay_ms) {
         last_check = now;
+
         if (WiFi.status() != WL_CONNECTED) {
+            // Se intenta reconectar el Wi-Fi, pero SIN reiniciar el contador
+            // de reintentos de HTTP de forma indefinida.
             Serial.println("WIFI_RETRY");
             WiFi.disconnect();
             WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-            server_started = false;
-        } else if (!server_started) {
-            startServer();
-            server_started = true;
+        } else {
+            http_retries++;
+            if (startServer()) {
+                server_started = true;
+                Serial.printf("HTTP activo tras %u intento(s)\n", http_retries);
+            } else {
+                // Espera creciente: 15 s, 30 s, 60 s, 120 s. Sin inundar.
+                Serial.printf("HTTP reintento %u/%u; proximo en %u ms\n",
+                              http_retries, HTTP_MAX_RETRIES, retry_delay_ms);
+                retry_delay_ms = retry_delay_ms * 2;
+                if (retry_delay_ms > 120000UL) retry_delay_ms = 120000UL;
+            }
         }
     }
 
