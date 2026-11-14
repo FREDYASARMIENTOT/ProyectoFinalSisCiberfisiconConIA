@@ -1,0 +1,102 @@
+{
+  "generado": "2026-11-14T01:28:50-05:00",
+  "total": 13,
+  "pass": 13,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "Y1",
+      "nombre": "El modelo ONNX existe",
+      "pass": true,
+      "detalle": "232589 bytes",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y2",
+      "nombre": "SHA-256 del modelo registrado",
+      "pass": true,
+      "detalle": "8F2383E4DD3CFBB4553EA8718107FC04…",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y3",
+      "nombre": "FaceDetector carga el modelo sin error",
+      "pass": true,
+      "detalle": "cv2.FaceDetectorYN creado",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y4",
+      "nombre": "Implementa la interfaz que usa pipeline.py",
+      "pass": true,
+      "detalle": "metodos=['best', 'crop_face', 'detect'] faltan=ninguno",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y5",
+      "nombre": "best() sobre imagen sin rostro devuelve None",
+      "pass": true,
+      "detalle": "resultado=None",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y6",
+      "nombre": "crop_face() sin rostro no lanza excepcion",
+      "pass": true,
+      "detalle": "resultado=NoneType",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y7",
+      "nombre": "detect() devuelve una lista",
+      "pass": true,
+      "detalle": "tipo=list n=0",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y8",
+      "nombre": "Imagen real local disponible",
+      "pass": true,
+      "detalle": "640x480",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y9",
+      "nombre": "YuNet detecta un rostro en imagen real",
+      "pass": true,
+      "detalle": "score=0.899 area=50085",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y10",
+      "nombre": "crop_face() produce un recorte 200x200",
+      "pass": true,
+      "detalle": "(200, 200, 3)",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y11",
+      "nombre": "El detector es determinista en la misma imagen",
+      "pass": true,
+      "detalle": "dos pasadas -> mismo resultado",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y12",
+      "nombre": "El detector simulado cumple la interfaz del real",
+      "pass": true,
+      "detalle": "best() y crop_face() compatibles",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "Y13",
+      "nombre": "El modelo NO se modifico durante la prueba",
+      "pass": true,
+      "detalle": "hash identico antes y despues",
+      "origen": "SOFTWARE_ONLY"
+    }
+  ],
+  "modelo_sha256": "8F2383E4DD3CFBB4553EA8718107FC0423210DC964F9F4280604804ED2552FA4",
+  "nota": "Valida la CARGA del modelo y la interfaz. No se abrio la camara ni el puerto COM. No se guardaron imagenes."
+}

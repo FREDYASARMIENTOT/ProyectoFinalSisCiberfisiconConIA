@@ -1,0 +1,121 @@
+{
+  "generado": "2026-11-14T01:28:50-05:00",
+  "total": 15,
+  "pass": 15,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "D1",
+      "nombre": "Se genero al menos un lote agregado",
+      "pass": true,
+      "detalle": "2 lote(s)",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D2",
+      "nombre": "El lote cuenta frames OK",
+      "pass": true,
+      "detalle": "frames_ok=186",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D3",
+      "nombre": "El lote cuenta frames con error",
+      "pass": true,
+      "detalle": "frames_error=3",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D4",
+      "nombre": "NO se escribe una linea por frame",
+      "pass": true,
+      "detalle": "2 lotes para 186 frames",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D5",
+      "nombre": "Registra el tamano medio del JPEG",
+      "pass": true,
+      "detalle": "media=9337 B",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D6",
+      "nombre": "Registra el tamano maximo del JPEG",
+      "pass": true,
+      "detalle": "max=9616 B",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D7",
+      "nombre": "Registra la tasa de frames (fps)",
+      "pass": true,
+      "detalle": "fps=1352.47",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D8",
+      "nombre": "Registra la duracion de la ventana",
+      "pass": true,
+      "detalle": "73 ms",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D9",
+      "nombre": "Detecta el JPEG corrupto (sin EOI)",
+      "pass": true,
+      "detalle": "1 evento(s) frame_integrity_failed",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D10",
+      "nombre": "El evento de integridad marca EOI invalido",
+      "pass": true,
+      "detalle": "soi=False eoi=False",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D11",
+      "nombre": "El lote incluye modo y estado de camara",
+      "pass": true,
+      "detalle": "mode=INFERENCIA_FACIAL cam=ACTIVA",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D12",
+      "nombre": "El estado fisico del flash sigue NOT_VERIFIED",
+      "pass": true,
+      "detalle": "fisico=NOT_VERIFIED",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D13",
+      "nombre": "Ninguna clave prohibida en los eventos",
+      "pass": true,
+      "detalle": "prohibidas=ninguna",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D14",
+      "nombre": "No se guardo ningun JPEG en texto",
+      "pass": true,
+      "detalle": "sin firma JPEG ni base64",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "D15",
+      "nombre": "El volcado final conserva la ultima ventana",
+      "pass": true,
+      "detalle": "notas=['umbral alcanzado', 'fin de sesion']",
+      "origen": "SIMULATED"
+    }
+  ],
+  "eventos_generados": [
+    "frame_integrity_failed",
+    "frame_capture_failed",
+    "frame_capture_batch",
+    "frame_capture_batch"
+  ],
+  "nota": "Agregacion probada con una fuente de frames FALSA. No acredita captura real de la ESP32-CAM."
+}

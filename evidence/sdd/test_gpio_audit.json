@@ -1,0 +1,151 @@
+{
+  "generado": "2026-11-14T01:28:50-05:00",
+  "total": 17,
+  "pass": 17,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "G1",
+      "nombre": "Pinout de camara coincide con AI-Thinker",
+      "pass": true,
+      "detalle": "16/16 pines",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G2",
+      "nombre": "LED_GPIO_NUM declarado como 4 (flash)",
+      "pass": true,
+      "detalle": "LED_GPIO_NUM=4",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G3",
+      "nombre": "Inventario de escrituras de GPIO4",
+      "pass": true,
+      "detalle": "2 digitalWrite + 3 ledWrite",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G4",
+      "nombre": "Todas las digitalWrite directas son HIGH (apagado)",
+      "pass": true,
+      "detalle": "['HIGH', 'HIGH']",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G5",
+      "nombre": "No hay ningun ledWrite(true) en el firmware",
+      "pass": true,
+      "detalle": "solo se enciende por valor de endpoint HTTP",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G6",
+      "nombre": "Un unico propietario de GPIO4 (ledWrite)",
+      "pass": true,
+      "detalle": "una sola definicion de ledWrite",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G7",
+      "nombre": "ledGuard solo apaga, nunca enciende",
+      "pass": true,
+      "detalle": "proteccion termica = apagado",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G8",
+      "nombre": "ledGuard no usa digitalRead (no reenciende)",
+      "pass": true,
+      "detalle": "g_led es la unica fuente de verdad",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G9",
+      "nombre": "GPIO33 NO se usa en el firmware",
+      "pass": true,
+      "detalle": "0 usos",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G10",
+      "nombre": "Sin PWM ni ledcWrite sobre el flash",
+      "pass": true,
+      "detalle": "sin modulacion de anchura de pulso",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G11",
+      "nombre": "Ningun temporizador o tarea de FreeRTOS enciende el flash",
+      "pass": true,
+      "detalle": "sin Ticker/timer/task sobre GPIO4",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G12",
+      "nombre": "setup() apaga el flash ANTES de Serial.begin",
+      "pass": true,
+      "detalle": "pinMode en 5 < Serial.begin en 132",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G13",
+      "nombre": "El apagado se reafirma tras los delays de arranque",
+      "pass": true,
+      "detalle": "2 reafirmaciones",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G14",
+      "nombre": "Polaridad LOW=encendido declarada en el codigo",
+      "pass": true,
+      "detalle": "activo en LOW",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G15",
+      "nombre": "Iluminacion solo por endpoints explicitos",
+      "pass": true,
+      "detalle": "2 endpoint(s)",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G16",
+      "nombre": "El backend no ordena encender el LED automaticamente",
+      "pass": true,
+      "detalle": "0 llamadas con True",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "G17",
+      "nombre": "El endpoint /api/led exige el parametro 'on'",
+      "pass": true,
+      "detalle": "orden explicita obligatoria",
+      "origen": "SOFTWARE_ONLY"
+    }
+  ],
+  "pinout_ai_thinker": {
+    "PWDN_GPIO_NUM": true,
+    "RESET_GPIO_NUM": true,
+    "XCLK_GPIO_NUM": true,
+    "SIOD_GPIO_NUM": true,
+    "SIOC_GPIO_NUM": true,
+    "Y9_GPIO_NUM": true,
+    "Y8_GPIO_NUM": true,
+    "Y7_GPIO_NUM": true,
+    "Y6_GPIO_NUM": true,
+    "Y5_GPIO_NUM": true,
+    "Y4_GPIO_NUM": true,
+    "Y3_GPIO_NUM": true,
+    "Y2_GPIO_NUM": true,
+    "VSYNC_GPIO_NUM": true,
+    "HREF_GPIO_NUM": true,
+    "PCLK_GPIO_NUM": true
+  },
+  "escrituras_digitalWrite": [
+    "HIGH",
+    "HIGH"
+  ],
+  "nota": "Auditoria estatica. No se activo ningun GPIO. La placa permanecio desconectada."
+}

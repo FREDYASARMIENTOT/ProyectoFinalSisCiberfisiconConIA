@@ -776,7 +776,12 @@ class InferencePipeline:
                 self._add_event("fuente-abierta",
                                 f"{kind}: {self._selection.info.detail}")
                 self._add_event("sesion-inicio", f"{kind.upper()} inicio sesion")
-                self._loop_frames()
+                try:
+                    self._loop_frames()
+                finally:
+                    # SDD-P5.5: al salir del bucle (normal, pausa o error) se
+                    # vuelca lo acumulado para no perder metricas.
+                    self._bt_volcar_final()
             except CameraError as exc:
                 self.state.running = False
                 self.state.last_error = str(exc)
@@ -834,18 +839,128 @@ class InferencePipeline:
 
     def _loop_frames(self) -> None:
         lats: list[float] = []
+        # =================================================================
+        #  SDD-P5.5 Fase D — agregacion de metricas para la bitacora
+        # =================================================================
+        # Se acumula EN MEMORIA y se escribe un solo evento cada 100 frames
+        # o cada 30 s (lo que ocurra primero). NUNCA una linea por frame:
+        # eso llenaria el disco y castigaria la CPU.
+        # Todo va en try/except: la observabilidad no puede tumbar el video.
+        bt_ok = 0
+        bt_err = 0
+        bt_t0 = time.time()
+        bt_jpg_min = 0
+        bt_jpg_max = 0
+        bt_jpg_sum = 0
+        bt_soi_ok = 0
+        bt_eoi_ok = 0
+        bt_int_err = 0
+        bt_last_err_log = 0.0
+        bt_last_int_log = 0.0
+
+        def _bt_volcar(motivo: str = "", ultimo_error: str = "") -> None:
+            """Escribe el agregado y reinicia los contadores."""
+            nonlocal bt_ok, bt_err, bt_t0, bt_jpg_min, bt_jpg_max
+            nonlocal bt_jpg_sum, bt_soi_ok, bt_eoi_ok, bt_int_err
+            if bt_ok == 0 and bt_err == 0:
+                bt_t0 = time.time()
+                return
+            ventana = max(0.001, time.time() - bt_t0)
+            try:
+                from src.web import bitacora as _b
+                with self._lock:
+                    modo = self.state.modo
+                    cam_estado = "ACTIVA"
+                    led_logico = self.state.led
+                    kind = (self.state.source or {}).get("kind", "")
+                _b.log_agregado_frames(
+                    ok=bt_ok, err=bt_err, ventana_s=ventana, modo=modo,
+                    source=kind or None, camera_state=cam_estado,
+                    process_state="RUNNING", video_state="ON",
+                    jpeg_size_bytes=(bt_jpg_sum // bt_ok) if bt_ok else None,
+                    jpeg_size_max_bytes=bt_jpg_max or None,
+                    jpeg_size_min_bytes=bt_jpg_min or None,
+                    jpeg_soi_valid=(bt_soi_ok == bt_ok) if bt_ok else None,
+                    jpeg_eoi_valid=(bt_eoi_ok == bt_ok) if bt_ok else None,
+                    frame_integrity_failed=bt_int_err or None,
+                    error_message=(ultimo_error or None),
+                    note=(motivo or None),
+                    **_b.estado_flash(None, led_logico))
+            except Exception:
+                pass
+            bt_ok = 0
+            bt_err = 0
+            bt_t0 = time.time()
+            bt_jpg_min = 0
+            bt_jpg_max = 0
+            bt_jpg_sum = 0
+            bt_soi_ok = 0
+            bt_eoi_ok = 0
+            bt_int_err = 0
+
+        # Se expone para poder volcar lo pendiente al salir del bucle desde
+        # el `finally` de _run (SDD-P5.5). Sin esto se perderian las metricas
+        # del ultimo tramo al detener el proceso.
+        self._bt_volcar = _bt_volcar
+
         while not self._stop.is_set():
             try:
                 frame = self._source.read()
             except CameraError as exc:
+                bt_err += 1
+                # Un error de camara se registra de inmediato, pero con
+                # freno para no inundar si falla en bucle.
+                if time.time() - bt_last_err_log > 10.0:
+                    bt_last_err_log = time.time()
+                    try:
+                        from src.web import bitacora as _b
+                        _b.log("frame_capture_failed", component="camara",
+                               level="ERROR", flush=True,
+                               camera_state="ERROR",
+                               error_message=str(exc)[:200])
+                    except Exception:
+                        pass
                 raise CameraError(f"lectura: {exc}") from exc
             except Exception as exc:
+                bt_err += 1
                 raise CameraError(f"lectura: {type(exc).__name__}: {exc}") from exc
 
             if frame is None:
+                bt_err += 1
                 with self._lock:
                     self.state.frames_error += 1
+                if time.time() - bt_last_err_log > 10.0:
+                    bt_last_err_log = time.time()
+                    try:
+                        from src.web import bitacora as _b
+                        _b.log("frame_capture_failed", component="camara",
+                               level="WARN", flush=True,
+                               error_message="el origen no entrego frame")
+                    except Exception:
+                        pass
                 continue
+
+            # --- Integridad del frame (no se guarda ninguna imagen) ---------
+            # OJO: `frame` es una imagen YA DECODIFICADA (ndarray BGR), no el
+            # JPEG crudo. La comprobacion de SOI/EOI del JPEG se hace en la
+            # capa de fuente (src/web/fuente_frames.py). Aqui se valida que la
+            # imagen sea utilizable; el tamano que se registra es el del JPEG
+            # anotado que se sirve al navegador (mas abajo).
+            valido = (hasattr(frame, "shape") and getattr(frame, "ndim", 0) == 3
+                      and frame.size > 0 and frame.shape[0] >= 16
+                      and frame.shape[1] >= 16)
+            if not valido:
+                bt_err += 1
+                if time.time() - bt_last_int_log > 5.0:
+                    bt_last_int_log = time.time()
+                    try:
+                        from src.web import bitacora as _b
+                        _b.log("frame_integrity_failed", component="camara",
+                               level="ERROR", flush=True,
+                               jpeg_soi_valid=False, jpeg_eoi_valid=False,
+                               error_message="frame ilegible o de tamano invalido")
+                    except Exception:
+                        pass
 
             # Guardar el frame crudo para la captura de emociones desde la web.
             with self._last_frame_lock:
@@ -939,6 +1054,35 @@ class InferencePipeline:
             if ok:
                 with self._frame_lock:
                     self._annotated = buf.tobytes()
+
+            # --- SDD-P5.5: metricas del frame servido ---------------------
+            # El tamano que interesa es el del JPEG que se manda al navegador.
+            if ok:
+                n = len(buf)
+                bt_jpg_sum += n
+                if bt_jpg_min == 0 or n < bt_jpg_min:
+                    bt_jpg_min = n
+                if n > bt_jpg_max:
+                    bt_jpg_max = n
+                # Un JPEG generado por cv2 con bytes validos implica SOI/EOI.
+                bt_soi_ok += 1
+                bt_eoi_ok += 1
+            bt_ok += 1
+            if bt_ok >= 100 or (time.time() - bt_t0) >= 30.0:
+                _bt_volcar("umbral alcanzado")
+
+    def _bt_volcar_final(self) -> None:
+        """Vuelca las metricas pendientes al terminar el bucle (SDD-P5.5).
+
+        Se llama desde el `finally` de _run, de modo que se registran los
+        frames del ultimo tramo aunque el proceso se detenga o falle.
+        """
+        fn = getattr(self, "_bt_volcar", None)
+        if callable(fn):
+            try:
+                fn("fin de sesion")
+            except Exception:
+                pass
 
     def _add_event(self, kind: str, detail: str) -> None:
         with self._lock:
