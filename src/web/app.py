@@ -1413,6 +1413,248 @@ def api_modo_get() -> JSONResponse:
     })
 
 
+@app.get("/api/hardware")
+def api_hardware() -> JSONResponse:
+    """Estado del hardware desacoplado (SDD-P4.2 Fase C).
+
+    Devuelve el estado real del dispositivo: si no hay placa, lo dice; si es
+    el simulador, lo marca como SIMULADO para no confundirlo con hardware.
+    """
+    from src.camera.camera_manager import CameraManager
+    from src.hardware.device_manager import DeviceManager
+    from src.orchestration.process_manager import ProcessManager
+
+    dm = DeviceManager.obtener()
+    cm = CameraManager.obtener()
+    pm = ProcessManager.obtener()
+
+    # Sondeo USB real (con cache interno, sin saturar).
+    usb = dm.sondeo_usb()
+    snap = dm.snapshot()
+    return JSONResponse({
+        "dispositivo": snap,
+        "usb": usb,
+        "camara": cm.snapshot(),
+        "procesos": pm.snapshot(),
+        "modo_operacion": ("SIMULADO" if snap["es_simulado"]
+                           else ("ESPERA_DE_HARDWARE" if not snap["disponible"]
+                                 else "HARDWARE")),
+        "led_confirmado": snap["led"].get("confirmado", False),
+    })
+
+
+@app.post("/api/hardware/simulador")
+def api_hardware_simulador(payload: dict | None = None) -> JSONResponse:
+    """Activa el dispositivo SIMULADO para desarrollar sin placa."""
+    from src.hardware.device_manager import DeviceManager
+    presente = True
+    fallo = 0.0
+    if isinstance(payload, dict):
+        presente = bool(payload.get("presente", True))
+        try:
+            fallo = float(payload.get("fallo_camara", 0.0))
+        except Exception:
+            fallo = 0.0
+    dm = DeviceManager.obtener()
+    r = dm.usar_simulador(presente=presente, fallo_camara=fallo)
+    return JSONResponse({**r.as_dict(), "aviso":
+                         "DISPOSITIVO SIMULADO — NO ES HARDWARE REAL"})
+
+
+@app.post("/api/hardware/desconectar")
+def api_hardware_desconectar() -> JSONResponse:
+    """Simula o registra la desconexion: libera todo con orden."""
+    from src.camera.camera_manager import CameraManager
+    from src.hardware.device_manager import DeviceManager
+    from src.orchestration.process_manager import ProcessManager
+    detenidos = ProcessManager.obtener().detener_todo("por desconexion")
+    res = CameraManager.obtener().detener("desconexion")
+    DeviceManager.obtener().desconectar()
+    return JSONResponse({"ok": True, "procesos_detenidos": detenidos,
+                         "camara": res.as_dict()})
+
+
+@app.post("/api/proceso/iniciar")
+def api_proceso_iniciar(payload: dict | None = None) -> JSONResponse:
+    """Inicia UNO de los cuatro procesos (exclusion mutua)."""
+    from src.camera.camera_manager import CameraManager
+    from src.hardware.device_manager import DeviceManager
+    from src.orchestration.process_manager import PROCESOS, ProcessManager
+
+    nombre = ""
+    if isinstance(payload, dict):
+        nombre = str(payload.get("proceso", "")).upper()
+    if nombre not in PROCESOS:
+        return JSONResponse({"ok": False, "error": f"proceso invalido: {nombre}",
+                             "disponibles": list(PROCESOS)}, status_code=400)
+
+    pm = ProcessManager.obtener()
+    ok, motivo = pm.puede_iniciar(nombre)
+    if not ok:
+        return JSONResponse({"ok": False, "error": motivo}, status_code=409)
+
+    dm = DeviceManager.obtener()
+    if not dm.disponible():
+        return JSONResponse({
+            "ok": False,
+            "error": "hardware no disponible",
+            "mensaje": ("Para iniciar este proceso necesitas conectar la "
+                        "ESP32-CAM por USB, o activar el dispositivo simulado."),
+            "requiere_hardware": True,
+        }, status_code=503)
+
+    if PROCESOS[nombre]["requiere_camara"]:
+        cm = CameraManager.obtener()
+        r = cm.abrir(nombre)
+        if not r.ok:
+            pm.error(nombre, r.detalle)
+            return JSONResponse({"ok": False, "error": r.detalle},
+                                status_code=503)
+
+    # Iluminacion solo si el proceso la necesita (regla de la Fase 6).
+    if PROCESOS[nombre]["requiere_led"] and dm.hw is not None:
+        dm.hw.led(True)
+
+    res = pm.iniciar(nombre)
+    pm.marcar_activo(nombre)
+    return JSONResponse({**res, "requiere_led": PROCESOS[nombre]["requiere_led"]})
+
+
+@app.post("/api/proceso/detener")
+def api_proceso_detener(payload: dict | None = None) -> JSONResponse:
+    """Detiene un proceso: apaga LED, para video y libera la camara."""
+    from src.camera.camera_manager import CameraManager
+    from src.hardware.device_manager import DeviceManager
+    from src.orchestration.process_manager import ProcessManager
+
+    nombre = ""
+    if isinstance(payload, dict):
+        nombre = str(payload.get("proceso", "")).upper()
+    dm = DeviceManager.obtener()
+    if dm.hw is not None:
+        dm.hw.led(False)                 # unica ruta de escritura del LED
+    cam = CameraManager.obtener().detener(nombre)
+    res = ProcessManager.obtener().detener(nombre)
+    return JSONResponse({**res, "camara": cam.as_dict(), "led": "apagado"})
+
+
+@app.post("/api/proceso/pausar")
+def api_proceso_pausar(payload: dict | None = None) -> JSONResponse:
+    """Pausa: se detienen capturas y se apaga el LED; la sesion es recuperable."""
+    from src.hardware.device_manager import DeviceManager
+    from src.orchestration.process_manager import ProcessManager
+    nombre = ""
+    if isinstance(payload, dict):
+        nombre = str(payload.get("proceso", "")).upper()
+    dm = DeviceManager.obtener()
+    if dm.hw is not None:
+        dm.hw.led(False)
+    res = ProcessManager.obtener().pausar(nombre)
+    return JSONResponse(res)
+
+
+@app.post("/api/proceso/reanudar")
+def api_proceso_reanudar(payload: dict | None = None) -> JSONResponse:
+    """Reanuda: valida camara, reactiva iluminacion si toca y continua."""
+    from src.hardware.device_manager import DeviceManager
+    from src.orchestration.process_manager import PROCESOS, ProcessManager
+    nombre = ""
+    if isinstance(payload, dict):
+        nombre = str(payload.get("proceso", "")).upper()
+    pm = ProcessManager.obtener()
+    res = pm.reanudar(nombre)
+    if res.get("ok") and nombre in PROCESOS and PROCESOS[nombre]["requiere_led"]:
+        dm = DeviceManager.obtener()
+        if dm.hw is not None:
+            dm.hw.led(True)
+    return JSONResponse(res)
+
+
+@app.get("/api/procesos")
+def api_procesos() -> JSONResponse:
+    """Estado de los cuatro procesos."""
+    from src.orchestration.process_manager import ProcessManager
+    return JSONResponse(ProcessManager.obtener().snapshot())
+
+
+@app.get("/api/emociones/v2/resumen")
+def api_emociones_v2_resumen() -> JSONResponse:
+    """Resumen del entrenamiento emocional con versionado (SDD-P4.2)."""
+    from src.training.emotional import dataset as ds
+    return JSONResponse(ds.resumen())
+
+
+@app.post("/api/emociones/v2/sesion")
+def api_emociones_v2_sesion(payload: dict | None = None) -> JSONResponse:
+    """Crea una sesion de captura persistente para una clase."""
+    from src.training.emotional import dataset as ds
+    clase = ""
+    objetivo = ds.OBJETIVO_POR_CLASE
+    if isinstance(payload, dict):
+        clase = str(payload.get("clase", "")).lower()
+        try:
+            objetivo = max(1, min(1000, int(payload.get("objetivo", objetivo))))
+        except Exception:
+            pass
+    r = ds.nueva_sesion(clase, objetivo)
+    return JSONResponse(r, status_code=200 if r.get("ok") else 400)
+
+
+@app.post("/api/emociones/v2/cerrar")
+def api_emociones_v2_cerrar(payload: dict | None = None) -> JSONResponse:
+    """Cierra una sesion de captura."""
+    from src.training.emotional import dataset as ds
+    sid = ""
+    if isinstance(payload, dict):
+        sid = str(payload.get("sesion", ""))
+    r = ds.cerrar_sesion(sid)
+    return JSONResponse(r, status_code=200 if r.get("ok") else 404)
+
+
+@app.get("/api/emociones/v2/muestras")
+def api_emociones_v2_muestras(clase: str = "") -> JSONResponse:
+    """Lista las muestras capturadas (metadatos; no expone las imagenes)."""
+    from src.training.emotional import dataset as ds
+    rows = ds.listar_muestras(clase)
+    return JSONResponse({"total": len(rows), "muestras": rows,
+                         "conteo": ds.conteo()})
+
+
+@app.post("/api/emociones/v2/eliminar")
+def api_emociones_v2_eliminar(payload: dict | None = None) -> JSONResponse:
+    """Elimina UNA muestra concreta."""
+    from src.training.emotional import dataset as ds
+    proc = ""
+    if isinstance(payload, dict):
+        proc = str(payload.get("procesado", ""))
+    if not proc:
+        return JSONResponse({"ok": False, "error": "falta 'procesado'"},
+                            status_code=400)
+    r = ds.eliminar_muestra(proc)
+    return JSONResponse(r, status_code=200 if r.get("ok") else 404)
+
+
+@app.post("/api/emociones/v2/entrenar")
+def api_emociones_v2_entrenar(payload: dict | None = None) -> JSONResponse:
+    """Entrena una VERSION NUEVA (nunca sobrescribe la anterior)."""
+    from src.training.emotional import dataset as ds
+    minimo = 20
+    if isinstance(payload, dict):
+        try:
+            minimo = max(3, min(500, int(payload.get("minimo", 20))))
+        except Exception:
+            pass
+    r = ds.entrenar(min_por_clase=minimo)
+    return JSONResponse(r, status_code=200 if r.get("ok") else 409)
+
+
+@app.get("/api/emociones/v2/versiones")
+def api_emociones_v2_versiones() -> JSONResponse:
+    """Historial de versiones de modelo entrenadas."""
+    from src.training.emotional import dataset as ds
+    return JSONResponse({"versiones": ds.versiones()})
+
+
 @app.post("/api/retry")
 def api_retry() -> JSONResponse:
     """Reinicia el contador de intentos tras la parada por limite."""

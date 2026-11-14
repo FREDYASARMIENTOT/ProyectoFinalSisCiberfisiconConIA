@@ -1,0 +1,16 @@
+DIAGNOSTICO LOCALHOST — 20261113_233241
+Proyecto: D:\Proyectos\ProyectoFinalSisCiberfisiconConIA
+URL: http://127.0.0.1:8000
+
+Directorio actual: D:\Proyectos\ProyectoFinalSisCiberfisiconConIA
+scripts\start_local.ps1 : True
+scripts\servir.py : True
+servir.py : False
+src\web\app.py : True
+Puerto 8000 ocupado por PID 22500: D:\Proyectos\ProyectoFinalSisCiberfisiconConIA\.venv\Scripts\python.exe -m src.web.app --http-port 8000
+Python PID 21164: D:\Proyectos\ProyectoFinalSisCiberfisiconConIA\.venv\Scripts\python.exe -m src.web.app --http-port 8000
+Python PID 22500: D:\Proyectos\ProyectoFinalSisCiberfisiconConIA\.venv\Scripts\python.exe -m src.web.app --http-port 8000
+Estado inicial: ACTIVO — HTTP 200
+RESULTADO FINAL: PASS
+HTTP: 200
+URL: http://127.0.0.1:8000

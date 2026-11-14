@@ -1,0 +1,122 @@
+{
+  "generado": "2026-11-13T23:32:10-05:00",
+  "total": 16,
+  "pass": 16,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "T1",
+      "nombre": "Tres clases (alegre, triste, sorprendido)",
+      "pass": true,
+      "detalle": "['alegre', 'triste', 'sorprendido']",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T2",
+      "nombre": "Objetivo configurable por clase",
+      "pass": true,
+      "detalle": "100",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T3",
+      "nombre": "Resumen con clases y rutas",
+      "pass": true,
+      "detalle": "data/emociones",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T4",
+      "nombre": "Sesion persistente con identificador",
+      "pass": true,
+      "detalle": "id=20261113_233210",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T5",
+      "nombre": "La sesion persiste en disco",
+      "pass": true,
+      "detalle": "sesiones guardadas=3",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T6",
+      "nombre": "Clase invalida rechazada",
+      "pass": true,
+      "detalle": "clase invalida: enfadado",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T7",
+      "nombre": "Division sin filtracion por sesion",
+      "pass": true,
+      "detalle": "train=30 val=10 compartidos=0",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T8",
+      "nombre": "Metricas: accuracy, MC, precision, recall, F1",
+      "pass": true,
+      "detalle": "accuracy=83.33 clases=3",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T9",
+      "nombre": "La matriz de confusion cuadra con lo evaluado",
+      "pass": true,
+      "detalle": "MC=6 evaluado=6",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T10",
+      "nombre": "Accuracy calculada correctamente",
+      "pass": true,
+      "detalle": "accuracy=100.0",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T11",
+      "nombre": "Eliminar muestra inexistente da error claro",
+      "pass": true,
+      "detalle": "muestra no encontrada",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T12",
+      "nombre": "Entrenar sin muestras da error claro",
+      "pass": true,
+      "detalle": "no hay muestras capturadas",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T13",
+      "nombre": "Historial de versiones existe (lista)",
+      "pass": true,
+      "detalle": "0 versiones",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T14",
+      "nombre": "Las muestras sinteticas se marcan SIMULATED",
+      "pass": true,
+      "detalle": "origen=SIMULATED",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T15",
+      "nombre": "Muestra de tamano incorrecto rechazada",
+      "pass": true,
+      "detalle": "la muestra debe ser 200x200 en gris",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "T16",
+      "nombre": "Eliminar una muestra existente funciona",
+      "pass": true,
+      "detalle": "conteo tras borrar={'alegre': 0, 'triste': 0, 'sorprendido': 0}",
+      "origen": "SOFTWARE_ONLY"
+    }
+  ],
+  "nota": "Pruebas del backend emocional sin hardware."
+}

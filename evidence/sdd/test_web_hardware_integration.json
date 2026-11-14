@@ -1,0 +1,136 @@
+{
+  "generado": "2026-11-13T23:34:12-05:00",
+  "total": 18,
+  "pass": 18,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "W1",
+      "nombre": "La app arranca SIN ESP32-CAM conectada",
+      "pass": true,
+      "detalle": "HTTP 200",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W2",
+      "nombre": "/api/hardware responde",
+      "pass": true,
+      "detalle": "modo=ESPERA_DE_HARDWARE",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W3",
+      "nombre": "Sin placa el LED queda NO confirmado",
+      "pass": true,
+      "detalle": "confirmado=False",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W4",
+      "nombre": "Modo inicial honesto (ESPERA_DE_HARDWARE o SIMULADO)",
+      "pass": true,
+      "detalle": "ESPERA_DE_HARDWARE",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W5",
+      "nombre": "Camara INACTIVA en reposo",
+      "pass": true,
+      "detalle": "activa=False",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W6",
+      "nombre": "Ningun proceso activo al abrir",
+      "pass": true,
+      "detalle": "NINGUNO",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W7",
+      "nombre": "Sin hardware, iniciar proceso informa (no error 500)",
+      "pass": true,
+      "detalle": "HTTP 503: Para iniciar este proceso necesitas conectar la ESP32-C",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W8",
+      "nombre": "El mensaje indica que hace falta la ESP32-CAM",
+      "pass": true,
+      "detalle": "Para iniciar este proceso necesitas conectar la ESP32-CAM po",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W9",
+      "nombre": "Proceso invalido rechazado",
+      "pass": true,
+      "detalle": "HTTP 400",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W10",
+      "nombre": "Se puede activar el dispositivo SIMULADO",
+      "pass": true,
+      "detalle": "DISPOSITIVO SIMULADO — NO ES HARDWARE REAL",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W11",
+      "nombre": "Con simulador, el proceso se inicia",
+      "pass": true,
+      "detalle": "HTTP 200 proceso=INFERENCIA_FACIAL",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W12",
+      "nombre": "Exclusion mutua: el 2do proceso se bloquea",
+      "pass": true,
+      "detalle": "HTTP 409: hay otro proceso activo (Inferencia facial). Deten",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W13",
+      "nombre": "El LED del simulador se marca SIMULATED (no hardware)",
+      "pass": true,
+      "detalle": "origen=SIMULATED",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W14",
+      "nombre": "Detener apaga el LED y libera la camara",
+      "pass": true,
+      "detalle": "led=False camara_activa=False",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W15",
+      "nombre": "Backend emocional v2 expone 3 clases",
+      "pass": true,
+      "detalle": "clases=['alegre', 'triste', 'sorprendido']",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W16",
+      "nombre": "Un solo socket en escucha en :8000",
+      "pass": true,
+      "detalle": "escuchan=1 pid=[22372] (procesos src.web.app=2, pueden ser padre-hijo)",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W17",
+      "nombre": "Refrescar la pagina NO activa la camara",
+      "pass": true,
+      "detalle": "activa=False",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "W18",
+      "nombre": "Consultar estado NO cambia el LED",
+      "pass": true,
+      "detalle": "False -> False",
+      "origen": "SOFTWARE_ONLY"
+    }
+  ],
+  "nota": "Integracion web sin placa. Criterios fisicos NOT TESTED."
+}

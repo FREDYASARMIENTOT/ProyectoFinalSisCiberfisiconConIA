@@ -88,3 +88,6 @@ evidence/**/face_capture_*.jpg
 # Secretos copiados dentro de sketches
 secrets.h
 firmware/**/secrets.h
+# SDD-P4.2: versiones del modelo emocional en modelos/emociones/
+modelos/emociones/**/*.yml
+modelos/emociones/**/*.yaml
