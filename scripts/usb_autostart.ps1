@@ -295,7 +295,9 @@ function Get-InstanciaUnica {
         ([ordered]@{
             pid        = $PID
             started_at = (Get-Date).ToString('o')
-            script     = $MyInvocation.MyCommand.Path
+            # $PSCommandPath SI funciona dentro de una funcion; $MyInvocation
+            # devolvia null y el lock quedaba con "script": null.
+            script     = $PSCommandPath
         } | ConvertTo-Json -Compress) | Set-Content -Path $lockFile -Encoding UTF8
     } catch { }
     return $true
@@ -472,6 +474,7 @@ try {
 
                 # --- 3. Servidor: reutilizar o arrancar ---
                 if (Test-WebApp) {
+                    $script:ServerAlive = $true
                     Write-Host "  servidor ya activo: se reutiliza (no se duplica)" -ForegroundColor DarkGray
                     Write-Event -Kind 'servidor_reutilizado' -Detail 'ya respondia HTTP 200' `
                         -Origin 'SOFTWARE_ONLY' -InstanceId $inst -Com $com
@@ -496,6 +499,7 @@ try {
                         Write-Event -Kind 'servidor_arrancado' -Detail "PID $($proc.Id)" `
                             -Origin 'SOFTWARE_ONLY' -InstanceId $inst -Com $com
                         if (Wait-WebApp) {
+                            $script:ServerAlive = $true
                             Write-Host "  servidor LISTO -> $APP_URL" -ForegroundColor Green
                             Write-Event -Kind 'servidor_listo' -Detail 'HTTP 200 en /api/status' `
                                 -Origin 'SOFTWARE_ONLY' -InstanceId $inst -Com $com
@@ -513,6 +517,7 @@ try {
 
                 # --- 4. Navegador: una sola vez por conexion ---
                 if (Test-WebApp) {
+                    $script:ServerAlive = $true
                     $estado = Get-Estado
                     if ($estado.browser_instance -ne $inst) {
                         if (Open-AppBrowser -InstanceId $inst) {
