@@ -1,0 +1,109 @@
+{
+  "generado": "2026-11-13T23:18:40-05:00",
+  "total": 14,
+  "pass": 14,
+  "fail": 0,
+  "resultado": "PASS",
+  "origen": "SIMULATED",
+  "pruebas": [
+    {
+      "id": "S1",
+      "nombre": "Sondeo USB sin hardware no falla",
+      "pass": true,
+      "detalle": "puertos=0 placa=False",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "S2",
+      "nombre": "VIDs ajenos conocidos (no confundir con la placa)",
+      "pass": true,
+      "detalle": "excluidos: 1a86, 10c4, 2341",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "S3",
+      "nombre": "El simulador declara ser SIMULADO",
+      "pass": true,
+      "detalle": "DISPOSITIVO SIMULADO — NO ES HARDWARE REAL",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S4",
+      "nombre": "Estado inicial CONNECTED_IDLE",
+      "pass": true,
+      "detalle": "CONNECTED_IDLE",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S5",
+      "nombre": "LED apagado por defecto",
+      "pass": true,
+      "detalle": "encendido=False confirmado=True",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S6",
+      "nombre": "La lectura de estado no cambia el LED",
+      "pass": true,
+      "detalle": "False -> False",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S7",
+      "nombre": "Escritura del LED idempotente",
+      "pass": true,
+      "detalle": "on=True,True off=False",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S8",
+      "nombre": "Camara INACTIVA al inicio",
+      "pass": true,
+      "detalle": "INACTIVA",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S9",
+      "nombre": "Capturar sin inicializar NO devuelve frame",
+      "pass": true,
+      "detalle": "camara no LISTA",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S10",
+      "nombre": "Camara LISTA tras inicializar",
+      "pass": true,
+      "detalle": "LISTA",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S11",
+      "nombre": "El frame simulado lleva marca de SIMULADO",
+      "pass": true,
+      "detalle": "pixeles de aviso=2022 (debe ser >500)",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S12",
+      "nombre": "Fallo de camara simulado (50 % real)",
+      "pass": true,
+      "detalle": "CAMERA_INIT=ESP_FAIL (0xffffffff) [SIMULADO: fallo intermite",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S13",
+      "nombre": "Tras desconectar, el estado del LED es NO confirmado",
+      "pass": true,
+      "detalle": "confirmado=False detalle=desconectado: estado del LED desconocido",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "S14",
+      "nombre": "Detener camara no afirma corte electrico",
+      "pass": true,
+      "detalle": "capturas detenidas (estaba LISTA). NO implica corte de alimentacion de",
+      "origen": "SIMULATED"
+    }
+  ],
+  "nota": "Pruebas SIMULADAS. No acreditan funcionamiento del hardware."
+}

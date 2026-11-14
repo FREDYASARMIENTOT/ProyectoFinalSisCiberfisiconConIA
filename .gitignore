@@ -27,6 +27,16 @@ models/*.npz
 models/*.pkl
 !models/README.md
 
+# SDD-P4.1 — datos de entrenamiento de emociones (fotos personales).
+# NUNCA se versionan. Solo los .gitkeep y los metadatos anonimos.
+data/
+!data/.gitkeep
+!data/**/.gitkeep
+
+# Modelos de emociones entrenados (derivados de datos personales)
+modelos/lbph/emociones/*.yml
+modelos/lbph/emociones/*.yaml
+
 # Fase 2 — fotografías faciales (solo locales, no se versionan)
 Fotografias/**
 !Fotografias/**/

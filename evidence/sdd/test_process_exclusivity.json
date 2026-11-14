@@ -1,0 +1,94 @@
+{
+  "generado": "2026-11-13T23:19:03-05:00",
+  "total": 12,
+  "pass": 12,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "E1",
+      "nombre": "Estado inicial sin proceso activo",
+      "pass": true,
+      "detalle": "NINGUNO",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E2",
+      "nombre": "Existen los 4 procesos",
+      "pass": true,
+      "detalle": "4 procesos",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E3",
+      "nombre": "Un proceso activo bloquea los otros 3",
+      "pass": true,
+      "detalle": "bloqueados: 3/3",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E4",
+      "nombre": "No se puede iniciar dos veces el mismo",
+      "pass": true,
+      "detalle": "INFERENCIA_FACIAL ya esta activo",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E5",
+      "nombre": "Al detener se libera el turno",
+      "pass": true,
+      "detalle": "siguiente proceso aceptado",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E6",
+      "nombre": "PAUSAR y REANUDAR funcionan",
+      "pass": true,
+      "detalle": "PAUSADO -> ACTIVO",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E7",
+      "nombre": "detener_todo libera todos los procesos",
+      "pass": true,
+      "detalle": "detenidos: ['ENTRENAMIENTO_FACIAL']",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E8",
+      "nombre": "La camara rechaza un segundo propietario",
+      "pass": true,
+      "detalle": "la camara ya la tiene 'proceso_A'. Deten ese proceso antes d",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E9",
+      "nombre": "Detener la camara apaga el LED",
+      "pass": true,
+      "detalle": "led=False",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E10",
+      "nombre": "Sin camara abierta no se entrega frame",
+      "pass": true,
+      "detalle": "camara no abierta",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E11",
+      "nombre": "Sin dispositivo, abrir camara falla claro",
+      "pass": true,
+      "detalle": "no hay dispositivo disponible. Conecta la ESP32-CAM o usa el",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "E12",
+      "nombre": "No se afirma corte electrico del sensor",
+      "pass": true,
+      "detalle": "capturas detenidas (estaba LISTA). NO implica corte de alimentaci",
+      "origen": "SIMULATED"
+    }
+  ],
+  "nota": "Pruebas simuladas de exclusion mutua y ciclo de vida."
+}
