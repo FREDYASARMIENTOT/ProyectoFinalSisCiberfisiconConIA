@@ -95,3 +95,6 @@ modelos/emociones/**/*.yaml
 # SDD-P5.3 — logs operativos (se conservan en disco, no se versionan)
 logs/
 !logs/.gitkeep
+
+# SDD-P5.3 — estado efimero del supervisor (se regenera solo)
+evidence/usb/usb_autostart.lock
