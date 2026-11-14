@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-13T23:35:21-05:00",
+  "updated": "2026-11-14T00:37:45-05:00",
   "sessions": [],
   "attempts": [
     {
@@ -121,6 +121,36 @@
       "attempt": 10,
       "total": 10,
       "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+    },
+    {
+      "at": "2026-11-13T23:52:15-05:00",
+      "attempt": 1,
+      "total": 10,
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-13T23:53:02-05:00",
+      "attempt": 3,
+      "total": 10,
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-13T23:53:42-05:00",
+      "attempt": 4,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T23:54:39-05:00",
+      "attempt": 5,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-14T00:37:45-05:00",
+      "attempt": 1,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
     }
   ]
 }

@@ -1,0 +1,235 @@
+{
+  "generado": "2026-11-14T00:39:25.9270968-05:00",
+  "total": 32,
+  "pass": 32,
+  "fail": 0,
+  "resultado": "PASS",
+  "origen": "SOFTWARE_ONLY",
+  "nota": "Pruebas de software/simulacion. No acreditan funcionamiento fisico del USB ni de la camara.",
+  "pruebas": [
+    {
+      "id": "A1",
+      "nombre": "Proyecto y entorno encontrados",
+      "pass": true,
+      "detalle": "python=True",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A2",
+      "nombre": "Scripts del autostart presentes",
+      "pass": true,
+      "detalle": "supervisor + instalador + desinstalador",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A3",
+      "nombre": "Lanzador oficial servir.py presente",
+      "pass": true,
+      "detalle": "servir.py (mecanismo oficial del proyecto)",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A4",
+      "nombre": "Sintaxis PowerShell valida",
+      "pass": true,
+      "detalle": "3/3 scripts",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A5",
+      "nombre": "El servidor responde /api/status",
+      "pass": true,
+      "detalle": "HTTP 200",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A6",
+      "nombre": "Un solo listener en el puerto web",
+      "pass": true,
+      "detalle": "listeners=1",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A7",
+      "nombre": "Ruta de salud correcta (/api/status, no /health)",
+      "pass": true,
+      "detalle": "la web Python no expone /health",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A8",
+      "nombre": "Navegador predeterminado identificable",
+      "pass": true,
+      "detalle": "CometHTM",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B1",
+      "nombre": "FTDI simulado se detecta",
+      "pass": true,
+      "detalle": "origen SIMULATED",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "B2",
+      "nombre": "El modo simulado se declara como SIMULADO",
+      "pass": true,
+      "detalle": "no se presenta como hardware",
+      "origen": "SIMULATED"
+    },
+    {
+      "id": "B3",
+      "nombre": "VID 0403 y PID 6001 configurados",
+      "pass": true,
+      "detalle": "VID/PID del FTDI del proyecto",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B4",
+      "nombre": "COM se descubre dinamicamente (no fijo a COM11)",
+      "pass": true,
+      "detalle": "funcion Get-ComDelPuerto",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B5",
+      "nombre": "NO abre el puerto COM",
+      "pass": true,
+      "detalle": "solo enumeracion PnP",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B6",
+      "nombre": "Filtra por dispositivo validado si esta configurado",
+      "pass": true,
+      "detalle": "config\\usb_device.json",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B7",
+      "nombre": "Debounce de 2 a 5 segundos",
+      "pass": true,
+      "detalle": "por defecto 3s",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B8",
+      "nombre": "Sondeo controlado (>= 2 s)",
+      "pass": true,
+      "detalle": "por defecto 3s",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B9",
+      "nombre": "Reconoce la desconexion del FTDI",
+      "pass": true,
+      "detalle": "evento ftdi_desconectado",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C1",
+      "nombre": "Bloqueo de instancia unica implementado",
+      "pass": true,
+      "detalle": "lock por PID",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C2",
+      "nombre": "Dos ejecuciones no duplican el servidor",
+      "pass": true,
+      "detalle": "listeners antes=1 despues=1",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C3",
+      "nombre": "Apertura del navegador controlada por estado",
+      "pass": true,
+      "detalle": "archivo de estado por InstanceId",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C4",
+      "nombre": "Instalador idempotente (-Force)",
+      "pass": true,
+      "detalle": "reemplaza, no duplica",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C5",
+      "nombre": "Instalador exige -ConfirmarInstalacion",
+      "pass": true,
+      "detalle": "dry-run por defecto",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C6",
+      "nombre": "Desinstalador exige -ConfirmarDesinstalacion",
+      "pass": true,
+      "detalle": "dry-run por defecto",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C7",
+      "nombre": "Sin supervisores huerfanos tras -Once",
+      "pass": true,
+      "detalle": "ninguno",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D1",
+      "nombre": "NO ejecuta flasheo ni escribe Flash",
+      "pass": true,
+      "detalle": "sin esptool ni upload",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D2",
+      "nombre": "NO reinicia la placa (sin RESET/BOOT)",
+      "pass": true,
+      "detalle": "no conmuta DTR/RTS",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D3",
+      "nombre": "NO envia comandos serie al firmware",
+      "pass": true,
+      "detalle": "no usa P/C/S/W",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D4",
+      "nombre": "NO activa GPIO4 ni el LED blanco",
+      "pass": true,
+      "detalle": "codigo efectivo sin iluminacion",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D5",
+      "nombre": "NO inicia camara, inferencia ni entrenamiento",
+      "pass": true,
+      "detalle": "solo arranca el servidor web",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D6",
+      "nombre": "El log no expone secretos",
+      "pass": true,
+      "detalle": "18 lineas, sin patrones sensibles",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D7",
+      "nombre": "No mata procesos ajenos si el puerto esta ocupado",
+      "pass": true,
+      "detalle": "registra conflicto y se detiene; no mata nada",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D8",
+      "nombre": "No cierra el servidor al desconectar el USB",
+      "pass": true,
+      "detalle": "el servidor se mantiene",
+      "origen": "SOFTWARE_ONLY"
+    }
+  ]
+}

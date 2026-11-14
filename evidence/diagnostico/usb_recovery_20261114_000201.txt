@@ -1,0 +1,47 @@
+======================================================================
+ DIAGNOSTICO USB — SOLO LECTURA (SDD-P4 Fase 1)
+======================================================================
+ fecha: 2026-11-14T00:02:01-05:00
+ NO se abre ningun puerto COM. NO se envia ningun comando.
+
+--- NIVEL 1 y 2: ENUMERACION (sin abrir el puerto) ---
+  puertos serie totales : 1
+    COM11  vid=0403 pid=6001 ftdi=True  USB Serial Port (COM11)
+
+  N1 FTDI_DETECTADO   : SI
+  N2 COM_DISPONIBLE   : SI  (COM11)
+  -> ESP32-CAM probable en COM11 (USB Serial Port (COM11))
+
+--- DISPOSITIVOS USB-SERIE Y ESTADO PnP ---
+  USB Serial Converter                   [OK]
+      USB\VID_0403&PID_6001\A5069RR4
+  USB Serial Port (COM11)                [OK]
+      FTDIBUS\VID_0403+PID_6001+A5069RR4A\0000
+
+--- EVENTOS PnP RECIENTES (conexion/desconexion) ---
+  (sin eventos accesibles; requiere privilegios el diario)
+
+--- PROCESOS QUE PODRIAN OCUPAR RECURSOS (no se terminan) ---
+  PID   9232  ARDUINO_IDE      javaw.exe
+  PID  12184  PROYECTO_OTRO    python.exe
+  PID    944  PROYECTO_OTRO    python.exe
+  AVISO: Arduino IDE abierto. Si tienes el Monitor Serie activo,
+         ocupara el COM y el servidor no podra usarlo.
+
+--- SERVIDOR LOCAL (puerto 8000) ---
+  sockets en escucha : 0
+  responde HTTP 200  : NO
+
+--- NIVEL 3: FIRMWARE RESPONDE (por HTTP, sin abrir COM) ---
+  FW 3.0.0-dual, camara=True
+  firmware   : 3.0.0-dual
+  camara     : True (PID=0x3660)
+  uptime     : 40.6 s
+  LED        : False
+  N3 DISPOSITIVO_VALIDADO : SI
+  N4 CAMARA_VALIDADA      : SI (requiere ademas un JPEG decodificable)
+
+======================================================================
+ CONCLUSION
+======================================================================
+  ESTADO: DISPOSITIVO_VALIDADO

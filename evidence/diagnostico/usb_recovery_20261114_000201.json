@@ -1,0 +1,15 @@
+{
+  "generado": "2026-11-14T00:02:05-05:00",
+  "estado": "DISPOSITIVO_VALIDADO",
+  "n1_ftdi": true,
+  "n2_com": "COM11",
+  "n3_dispositivo": true,
+  "n4_camara": true,
+  "servidor": {
+    "escuchan": [],
+    "responde_http200": false,
+    "sockets": 0
+  },
+  "arduino_abierto": true,
+  "origen": "HARDWARE_VERIFIED"
+}

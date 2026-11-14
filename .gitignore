@@ -91,3 +91,7 @@ firmware/**/secrets.h
 # SDD-P4.2: versiones del modelo emocional en modelos/emociones/
 modelos/emociones/**/*.yml
 modelos/emociones/**/*.yaml
+
+# SDD-P5.3 — logs operativos (se conservan en disco, no se versionan)
+logs/
+!logs/.gitkeep

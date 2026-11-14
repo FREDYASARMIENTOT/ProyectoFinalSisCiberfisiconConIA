@@ -191,11 +191,29 @@ static bool initCamera() {
     config.pixel_format = PIXFORMAT_JPEG;
     config.frame_size = FRAMESIZE_VGA;      // VGA validado; no se cambia
     config.jpeg_quality = 12;
-    // 2 framebuffers: uno se sirve mientras el otro se llena. Sin esto el
-    // stream por Wi-Fi se entrecorta al compartir con el serie.
-    config.fb_count = psramFound() ? 2 : 1;
+
+    // ---------------------------------------------------------------------
+    //  FRAMEBUFFER — CORRECCION 2026-11-14 (SDD-P4 Fase 5)
+    // ---------------------------------------------------------------------
+    // ANTES: fb_count=2 + CAMERA_GRAB_LATEST.
+    //   Con GRAB_LATEST el driver mantiene los dos framebuffers en vuelo
+    //   de forma permanente. Al pedir uno con esp_camera_fb_get(), ambos
+    //   pueden estar ocupados y devuelve NULL: el sintoma medido fue
+    //     HTTP /capture -> 503 "camara ocupada"
+    //     serie   'P'   -> FRAME BUSY
+    //   de forma PERSISTENTE, con heap suficiente (165 KB) y fb_busy_skips=0.
+    //
+    // AHORA: fb_count=1 + CAMERA_GRAB_WHEN_EMPTY.
+    //   Es EXACTAMENTE la configuracion del firmware serie
+    //   esp32cam_capture_recovery, que capturaba correctamente:
+    //     config.fb_count = 1;
+    //     config.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
+    //   Con un solo framebuffer y GRAB_WHEN_EMPTY, fb_get() espera a que
+    //   haya uno disponible en vez de competir con el driver.
+    // ---------------------------------------------------------------------
+    config.fb_count = 1;
     config.fb_location = psramFound() ? CAMERA_FB_IN_PSRAM : CAMERA_FB_IN_DRAM;
-    config.grab_mode = CAMERA_GRAB_LATEST;
+    config.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
 
     esp_err_t err = esp_camera_init(&config);
     Serial.printf("CAMERA_INIT=%s (0x%x)\n", esp_err_to_name(err), err);
