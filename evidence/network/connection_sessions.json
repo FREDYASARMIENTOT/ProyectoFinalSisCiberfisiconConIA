@@ -1,6 +1,17 @@
 {
-  "updated": "2026-11-12T09:08:26-05:00",
-  "sessions": [],
+  "updated": "2026-11-13T22:38:17-05:00",
+  "sessions": [
+    {
+      "source": "usb",
+      "started": "2026-11-13T22:24:56-05:00",
+      "ended": "2026-11-13T22:38:17-05:00",
+      "duration_s": 801.3,
+      "duration_human": "13 min 21 s",
+      "frames": 218,
+      "ip": "192.168.1.94",
+      "rssi": -61
+    }
+  ],
   "attempts": [
     {
       "at": "2026-11-12T09:06:32-05:00",
@@ -25,6 +36,120 @@
       "attempt": 5,
       "total": 10,
       "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-13T22:15:36-05:00",
+      "attempt": 1,
+      "total": 10,
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-13T22:16:47-05:00",
+      "attempt": 2,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:17:24-05:00",
+      "attempt": 3,
+      "total": 10,
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-13T22:18:24-05:00",
+      "attempt": 4,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:19:14-05:00",
+      "attempt": 5,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:20:06-05:00",
+      "attempt": 6,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:21:04-05:00",
+      "attempt": 7,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:22:23-05:00",
+      "attempt": 8,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:23:25-05:00",
+      "attempt": 9,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:31:31-05:00",
+      "attempt": 1,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:31:50-05:00",
+      "attempt": 2,
+      "total": 10,
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-13T22:32:28-05:00",
+      "attempt": 3,
+      "total": 10,
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-13T22:33:22-05:00",
+      "attempt": 4,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:34:11-05:00",
+      "attempt": 5,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:34:48-05:00",
+      "attempt": 6,
+      "total": 10,
+      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+    },
+    {
+      "at": "2026-11-13T22:35:37-05:00",
+      "attempt": 7,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:36:28-05:00",
+      "attempt": 8,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:37:18-05:00",
+      "attempt": 9,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-13T22:38:17-05:00",
+      "attempt": 10,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
     }
   ]
 }

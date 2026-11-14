@@ -691,7 +691,7 @@ class InferencePipeline:
             # Bateria/alimentacion: si aun no tenemos datos y la placa responde,
             # se consulta ahora (con cache de 20 s para no saturar).
             need = not self.state.battery
-            stale = (time.time() - self._bat_ts) > 20.0
+            stale = (time.time() - self._bat_ts) > 60.0
             ip = self.state.device_ip or self.state.wifi_url
             if ip and (need or stale):
                 self._bat_ts = time.time()
@@ -702,7 +702,9 @@ class InferencePipeline:
         if consultar:
             try:
                 from src.web.network_state import esp32_status
-                st = esp32_status(ip, timeout=2.0)
+                # Timeout generoso: la placa tarda hasta 3.6 s cuando esta
+                # sirviendo video. Con 2 s se perdian lecturas validas.
+                st = esp32_status(ip, timeout=8.0)
                 if st.get("reachable"):
                     with self._lock:
                         self.state.battery = st.get("battery", {}) or {}

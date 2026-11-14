@@ -1,0 +1,66 @@
+{
+  "generado": "2026-11-13T22:38:47-05:00",
+  "web": "http://127.0.0.1:8000",
+  "placa": "192.168.1.94",
+  "estabilidad_s": 22.0,
+  "total": 9,
+  "pass": 9,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "W1",
+      "nombre": "La webapp responde",
+      "pass": true,
+      "detalle": "HTTP 200"
+    },
+    {
+      "id": "W2",
+      "nombre": "/api/led valida el parametro",
+      "pass": true,
+      "detalle": "HTTP 400 sin 'on' -> falta 'on' (true|false)"
+    },
+    {
+      "id": "W3",
+      "nombre": "El estado del LED es legible",
+      "pass": true,
+      "detalle": "led=False"
+    },
+    {
+      "id": "W4",
+      "nombre": "Punto de partida apagado (web y placa)",
+      "pass": true,
+      "detalle": "web=False placa=False"
+    },
+    {
+      "id": "W5",
+      "nombre": "Encender desde la web -> LED encendido",
+      "pass": true,
+      "detalle": "HTTP 200 ok=True led=True intentos=1 | web=True placa=True"
+    },
+    {
+      "id": "W6",
+      "nombre": "Apagar desde la web -> LED apagado",
+      "pass": true,
+      "detalle": "HTTP 200 ok=True led=False intentos=1 | web=False placa=False"
+    },
+    {
+      "id": "W7",
+      "nombre": "Se mantiene apagado (sin parpadeo)",
+      "pass": true,
+      "detalle": "lecturas=11 encendidos_inesperados=0"
+    },
+    {
+      "id": "W8",
+      "nombre": "Se mantiene encendido (sin parpadeo)",
+      "pass": true,
+      "detalle": "lecturas=11 apagados_inesperados=0"
+    },
+    {
+      "id": "W9",
+      "nombre": "Estado final SEGURO (apagado en web y placa)",
+      "pass": true,
+      "detalle": "web=False placa=False"
+    }
+  ]
+}

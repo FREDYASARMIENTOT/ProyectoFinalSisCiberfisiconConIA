@@ -1257,8 +1257,12 @@ def api_led(payload: dict | None = None) -> JSONResponse:
                                     "Pulsa 'Re-escanear red'."},
             status_code=503)
     result = esp32_led(ip, on)
-    # Siempre 200 con el detalle: la UI muestra el motivo real en vez de
-    # un error HTTP opaco.
+    # Reflejar el cambio INMEDIATAMENTE en el estado, sin esperar al sondeo
+    # de 20 s: si no, la web muestra el valor viejo y parece que el boton
+    # no funciona aunque la placa ya obedecio (visto 2026-11-13).
+    if result.get("ok") and _pipeline is not None:
+        with _pipeline._lock:
+            _pipeline.state.led = result.get("led")
     return JSONResponse(result, status_code=200)
 
 
