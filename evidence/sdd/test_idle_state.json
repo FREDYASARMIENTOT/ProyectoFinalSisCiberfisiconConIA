@@ -1,0 +1,234 @@
+{
+  "generado": "2026-11-14T01:01:19-05:00",
+  "total": 32,
+  "pass": 32,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "A1",
+      "nombre": "/api/status responde",
+      "pass": true,
+      "detalle": "HTTP 200",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A2",
+      "nombre": "El pipeline NO esta arrancado",
+      "pass": true,
+      "detalle": "arrancado=False",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A3",
+      "nombre": "Estado general = IDLE",
+      "pass": true,
+      "detalle": "estado=IDLE",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A4",
+      "nombre": "running = False",
+      "pass": true,
+      "detalle": "running=False",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A5",
+      "nombre": "Cero frames capturados al inicio",
+      "pass": true,
+      "detalle": "frames_ok=0",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "A6",
+      "nombre": "Ningun modo seleccionado",
+      "pass": true,
+      "detalle": "modo=NINGUNO",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B1",
+      "nombre": "Recargar la pagina no arranca el pipeline",
+      "pass": true,
+      "detalle": "arrancado=False",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B2",
+      "nombre": "Recargar la pagina no captura frames",
+      "pass": true,
+      "detalle": "frames=0",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B3",
+      "nombre": "El HTML no carga /video automaticamente",
+      "pass": true,
+      "detalle": "html=55903 bytes",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B4",
+      "nombre": "El video arranca en OFF (_videoOn = false)",
+      "pass": true,
+      "detalle": "toggle inicial detenido",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B5",
+      "nombre": "Sin modo preseleccionado en el JS",
+      "pass": true,
+      "detalle": "modo inicial NINGUNO",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B6",
+      "nombre": "Los 4 botones de modo arrancan apagados",
+      "pass": true,
+      "detalle": "4/4 con clase off",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "B7",
+      "nombre": "El reintento de /video exige _videoOn",
+      "pass": true,
+      "detalle": "listener condicionado",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C1",
+      "nombre": "Solo hay UNA llamada real a _pipeline.start()",
+      "pass": true,
+      "detalle": "llamadas=1 (debe estar en /api/resume)",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C2",
+      "nombre": "main() NO arranca el pipeline",
+      "pass": true,
+      "detalle": "el arranque se delega a /api/resume",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "C3",
+      "nombre": "Existe /api/stop para volver a IDLE",
+      "pass": true,
+      "detalle": "detencion explicita",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D1",
+      "nombre": "El frontend no enciende el flash automaticamente",
+      "pass": true,
+      "detalle": "sin llamada automatica a /api/led",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D2",
+      "nombre": "El firmware no tiene ningun ledWrite(true)",
+      "pass": true,
+      "detalle": "solo apaga",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D3",
+      "nombre": "Todas las escrituras directas de GPIO4 son HIGH (apagado)",
+      "pass": true,
+      "detalle": "2 escrituras, todas HIGH",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "D4",
+      "nombre": "ledGuard no lee el pin (no puede reencender)",
+      "pass": true,
+      "detalle": "g_led es la unica verdad (verificado en codigo efectivo)",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E1",
+      "nombre": "/api/bitacora responde",
+      "pass": true,
+      "detalle": "HTTP 200",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E2",
+      "nombre": "La bitacora vive en el PC",
+      "pass": true,
+      "detalle": "D:\\Proyectos\\ProyectoFinalSisCiberfisiconConIA\\logs\\camera\\camera_activity.jsonl",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E3",
+      "nombre": "La bitacora NO usa la ESP32-CAM",
+      "pass": true,
+      "detalle": "solo_en_pc=True",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E4",
+      "nombre": "El archivo JSONL existe en disco",
+      "pass": true,
+      "detalle": "3149 bytes",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E5",
+      "nombre": "Todas las lineas son JSON valido",
+      "pass": true,
+      "detalle": "7/7",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E6",
+      "nombre": "Cada evento tiene los campos obligatorios",
+      "pass": true,
+      "detalle": "schema_version, event_id, timestamps, session_id, event, level",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E7",
+      "nombre": "Sin imagenes, nombres ni secretos en la bitacora",
+      "pass": true,
+      "detalle": "sin patrones sensibles",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E8",
+      "nombre": "El estado fisico del flash es NOT_VERIFIED",
+      "pass": true,
+      "detalle": "nunca se afirma lo fisico sin medirlo",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "E9",
+      "nombre": "Politica de rotacion: 10 MB / 10 historicos / 30 dias",
+      "pass": true,
+      "detalle": "10485760 / 10 / 30",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "F1",
+      "nombre": "Modelo facial LBPH intacto",
+      "pass": true,
+      "detalle": "B043DDEF6C2AC828CD1CAFC2…",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "F2",
+      "nombre": "Umbral LBPH 106 sin cambios",
+      "pass": true,
+      "detalle": "sin modificar",
+      "origen": "SOFTWARE_ONLY"
+    },
+    {
+      "id": "F3",
+      "nombre": "Firmware sin cambios en git",
+      "pass": true,
+      "detalle": "sin modificaciones pendientes",
+      "origen": "SOFTWARE_ONLY"
+    }
+  ],
+  "nota": "Pruebas de software y simulacion. NO acreditan el estado fisico del LED ni de la camara."
+}

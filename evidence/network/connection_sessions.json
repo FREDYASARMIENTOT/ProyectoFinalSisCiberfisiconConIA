@@ -1,6 +1,17 @@
 {
-  "updated": "2026-11-14T00:43:11-05:00",
-  "sessions": [],
+  "updated": "2026-11-14T00:47:33-05:00",
+  "sessions": [
+    {
+      "source": "usb",
+      "started": "2026-11-14T00:37:18-05:00",
+      "ended": "2026-11-14T00:47:33-05:00",
+      "duration_s": 615.7,
+      "duration_human": "10 min 15 s",
+      "frames": 151,
+      "ip": "192.168.1.94",
+      "rssi": -62
+    }
+  ],
   "attempts": [
     {
       "at": "2026-11-13T23:32:38-05:00",
@@ -157,6 +168,36 @@
       "attempt": 2,
       "total": 10,
       "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-14T00:43:52-05:00",
+      "attempt": 4,
+      "total": 10,
+      "error": "lectura: SerialException: ClearCommError failed (PermissionError(13, 'Acceso denegado.', None, 5))"
+    },
+    {
+      "at": "2026-11-14T00:44:57-05:00",
+      "attempt": 6,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-14T00:46:03-05:00",
+      "attempt": 8,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-14T00:47:02-05:00",
+      "attempt": 9,
+      "total": 10,
+      "error": "lectura: Timeout esperando JPEG_BEGIN"
+    },
+    {
+      "at": "2026-11-14T00:47:33-05:00",
+      "attempt": 10,
+      "total": 10,
+      "error": "lectura: TypeError: byref() argument 1 must be _ctypes._CData, not None"
     }
   ]
 }

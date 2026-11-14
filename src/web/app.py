@@ -204,6 +204,27 @@ INDEX_HTML = """<!doctype html>
   .ledstate { font-size: 15px; font-weight: 700; }
   button.ctl.ledon  { background: #3a3012; border-color: #8a741e; color: #ffe08a; }
   button.ctl.ledoff { background: #23262e; border-color: #3a4150; color: #aab3c0; }
+
+  /* ---- Panel de estado en reposo (SDD-P5.4) ---- */
+  .idlepanel { margin: 10px 14px 4px; padding: 10px 12px;
+               background: #171a21; border: 1px solid #262b36;
+               border-radius: 10px; }
+  .idlerow { display: flex; align-items: center; gap: 10px;
+             flex-wrap: wrap; margin-bottom: 8px; }
+  .idlebadge { font-size: 13px; font-weight: 800; letter-spacing: .06em;
+               padding: 3px 10px; border-radius: 999px;
+               background: #1f2a3a; color: #8fb8e8;
+               border: 1px solid #2f4a6e; }
+  .idlebadge.run { background: #14261a; color: #7ee2a0; border-color: #2f6e45; }
+  .idlebadge.err { background: #2a1618; color: #ff9aa4; border-color: #6e2f36; }
+  .idlehint { font-size: 12.5px; color: #9aa4b2; }
+  .idlegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+              gap: 4px 14px; font-size: 12.5px; }
+  .idlek { color: #7c8697; }
+  .idlev { color: #d7dee8; font-weight: 600; }
+  .idlev.ok   { color: #7ee2a0; }
+  .idlev.warn { color: #ffcf6e; }
+  .idlev.bad  { color: #ff8a95; }
 </style>
 </head>
 <body>
@@ -215,10 +236,40 @@ INDEX_HTML = """<!doctype html>
   <span id="pillHeap" class="pill">ESP32: —</span>
 </header>
 
+<!-- ===================================================================
+     PANEL DE ESTADO EN ESPERA (SDD-P5.4)
+     Abrir esta pagina NO inicia nada: ni inferencia, ni entrenamiento,
+     ni video, ni camara, ni iluminacion. Este panel lo deja claro y
+     muestra el estado real en lugar de suponerlo.
+     =================================================================== -->
+<div id="idlePanel" class="idlepanel">
+  <div class="idlerow">
+    <span class="idlebadge" id="idleBadge">EN ESPERA</span>
+    <span class="idlehint" id="idleHint">
+      Ningun proceso activo. Elige un modo abajo para comenzar.
+    </span>
+  </div>
+  <div class="idlegrid">
+    <span class="idlek">Servidor web</span><span class="idlev" id="stServidor">—</span>
+    <span class="idlek">Conexion USB</span><span class="idlev" id="stUsb">—</span>
+    <span class="idlek">Camara</span><span class="idlev" id="stCamara">INACTIVA</span>
+    <span class="idlek">Vista previa</span><span class="idlev" id="stVideo">OFF</span>
+    <span class="idlek">Inferencia facial</span><span class="idlev" id="stMdFacialInf">INACTIVA</span>
+    <span class="idlek">Entrenamiento facial</span><span class="idlev" id="stMdFacialTra">INACTIVO</span>
+    <span class="idlek">Inferencia emocional</span><span class="idlev" id="stMdEmoInf">INACTIVA</span>
+    <span class="idlek">Entrenamiento emocional</span><span class="idlev" id="stMdEmoTra">INACTIVO</span>
+    <span class="idlek">Flash blanco</span><span class="idlev" id="stFlashOrden">ORDEN OFF</span>
+    <span class="idlek">Flash fisico</span><span class="idlev warn" id="stFlashFisico">NO VERIFICADO</span>
+    <span class="idlek">LED rojo</span><span class="idlev" id="stLedRojo">NO IDENTIFICADO</span>
+    <span class="idlek">Refresco de camara</span><span class="idlev" id="stRefresco">OFF</span>
+    <span class="idlek">Bitacora local</span><span class="idlev ok" id="stBitacora">—</span>
+  </div>
+</div>
+
 <!-- MODOS MUTUAMENTE EXCLUYENTES + CONTROLES -->
 <div class="controls">
   <span class="ctlhint" style="font-weight:600;color:#9aa4b2">MODO:</span>
-  <button id="mdFacialInf" class="tgl" onclick="setModo('INFERENCIA_FACIAL')">
+  <button id="mdFacialInf" class="tgl off" onclick="setModo('INFERENCIA_FACIAL')">
     <span class="tglicon">◉</span>Inferencia facial
   </button>
   <button id="mdFacialTra" class="tgl off" onclick="setModo('ENTRENAMIENTO_FACIAL')">
@@ -231,8 +282,8 @@ INDEX_HTML = """<!doctype html>
     <span class="tglicon">✍</span>Entrenamiento emocional
   </button>
   <span class="sep"></span>
-  <button id="tgVideo" class="tgl" onclick="toggleVideo()" aria-pressed="true">
-    <span class="tglicon">▶</span><span id="tgVideoTxt">Fotogramas: EN VIVO</span>
+  <button id="tgVideo" class="tgl off" onclick="toggleVideo()" aria-pressed="false">
+    <span class="tglicon">■</span><span id="tgVideoTxt">Fotogramas: DETENIDOS</span>
   </button>
   <button id="tgConex" class="tgl" onclick="toggleConexion()" aria-pressed="false">
     <span class="tglicon">⇄</span><span id="tgConexTxt">Conexión: USB</span>
@@ -266,7 +317,7 @@ INDEX_HTML = """<!doctype html>
 <main>
   <!-- COLUMNA IZQUIERDA: SOLO EL VIDEO -->
   <div class="video-col">
-    <div class="video-wrap"><img id="video" src="/video" alt="video anotado"></div>
+    <div class="video-wrap"><img id="video" alt="vista previa detenida (SDD-P5.4)"></div>
     <div class="muted">
       Recuadro <b class="red">rojo</b> = sin inferencia ·
       <b class="green">verde</b> = inferencia confirmada · umbral <span id="thr">—</span>
@@ -716,17 +767,23 @@ function pintarToggle(id, textoId, activo, textoOn, textoOff) {
 }
 
 // --- Captura de fotogramas (congela el video, no la inferencia) ---
-let _videoOn = true;
-function toggleVideo() {
+// SDD-P5.4: arranca DETENIDO. Abrir la pagina no pide /video ni inicializa la
+// camara. Solo se pide el stream cuando el usuario pulsa el boton.
+let _videoOn = false;
+async function toggleVideo() {
   _videoOn = !_videoOn;
   const img = document.getElementById('video');
   if (_videoOn) {
+    // SDD-P5.4: pedir el video es una orden explicita del usuario. Aqui si
+    // se arranca el pipeline (antes arrancaba solo al abrir la pagina).
+    try { await fetch('/api/resume', {method: 'POST'}); } catch (e) {}
     img.src = '/video?t=' + Date.now();
   } else {
     img.removeAttribute('src');
   }
   pintarToggle('tgVideo', 'tgVideoTxt', _videoOn,
                'Fotogramas: EN VIVO', 'Fotogramas: DETENIDOS');
+  refreshIdle();
 }
 
 // --- 4. Conexion: alterna USB <-> Wi-Fi ---
@@ -901,12 +958,16 @@ async function recargarEmociones() {
 }
 
 // ---- MODOS MUTUAMENTE EXCLUYENTES (SDD-EMO-02 M3) ----
-let _modoActivo = 'INFERENCIA_FACIAL';
+// SDD-P5.4: al abrir la pagina NO hay modo elegido. El usuario decide.
+let _modoActivo = 'NINGUNO';
 
 async function setModo(modo) {
   const btn = document.getElementById('ctlHint');
   if (btn) btn.textContent = 'Cambiando a ' + modo + '…';
   try {
+    // SDD-P5.4: elegir un modo es la orden explicita del usuario. Aqui se
+    // arranca el pipeline si estaba en reposo; abrir la pagina no lo hace.
+    try { await fetch('/api/resume', {method: 'POST'}); } catch (e) {}
     const r = await fetch('/api/modo', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({modo: modo})
@@ -916,12 +977,14 @@ async function setModo(modo) {
       _modoActivo = j.modo;
       pintarModos(j.modo);
       if (btn) btn.textContent = j.etiqueta + ': ' + j.descripcion;
-      // El modo cambia QUE se hace con el frame: reconectar el stream.
+      // El modo cambia QUE se hace con el frame: reconectar el stream,
+      // pero SOLO si el usuario ya habia pedido el video.
       setTimeout(() => {
         const img = document.getElementById('video');
         if (img && _videoOn) img.src = '/video?t=' + Date.now();
       }, 900);
       setTimeout(refreshEmociones, 500);
+      refreshIdle();
     } else if (btn) {
       btn.textContent = j.error || 'modo no valido';
     }
@@ -1135,14 +1198,108 @@ function set0(id, txt, cls) {
   const el = document.getElementById(id);
   if (el) { el.textContent = txt; if (cls !== undefined) el.className = 'v ' + cls; }
 }
+// =====================================================================
+//  PANEL DE ESTADO EN REPOSO (SDD-P5.4)
+//  Refleja lo que el backend reporta. NO inicia nada: solo pinta.
+// =====================================================================
+function pintarIdle(s) {
+  const badge = document.getElementById('idleBadge');
+  const hint  = document.getElementById('idleHint');
+  if (!badge) return;
+
+  const arrancado = (s && s.arrancado === true);
+  const pausado = (s && s.pausado === true);
+  // Bandera global para que el resto del JS sepa si hay proceso activo
+  // (SDD-P5.4 Fase F: el sondeo de recursos solo corre si esto es true).
+  window.__arrancado = arrancado;
+  if (arrancado && !pausado) {
+    badge.textContent = 'EN EJECUCION';
+    badge.className = 'idlebadge run';
+    if (hint) hint.textContent = 'Hay un proceso activo. Puedes detenerlo con DETENER.';
+  } else if (arrancado && pausado) {
+    badge.textContent = 'PAUSADO';
+    badge.className = 'idlebadge';
+    if (hint) hint.textContent = 'Proceso en pausa. Reanuda o detiene.';
+  } else {
+    badge.textContent = 'EN ESPERA';
+    badge.className = 'idlebadge';
+    if (hint) hint.textContent = 'Ningun proceso activo. Elige un modo abajo para comenzar.';
+  }
+
+  const setv = (id, txt, cls) => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = txt; el.className = 'idlev' + (cls ? ' ' + cls : ''); }
+  };
+
+  setv('stServidor', 'DISPONIBLE', 'ok');
+  // USB: el backend no puede validar la placa por si solo; se informa el
+  // estado real de la fuente sin afirmar que este "conectada y validada".
+  const src = (s && s.source) || {};
+  if (src.kind === 'usb') setv('stUsb', 'USB (en uso)', 'ok');
+  else if (src.kind === 'wifi') setv('stUsb', 'Wi-Fi (en uso)', 'ok');
+  else setv('stUsb', 'NO VALIDADA', 'warn');
+
+  setv('stCamara', arrancado ? 'ACTIVA' : 'INACTIVA', arrancado ? 'ok' : null);
+  setv('stVideo', _videoOn ? 'EN VIVO' : 'OFF', _videoOn ? 'ok' : null);
+
+  const modo = _modoActivo || 'NINGUNO';
+  const mapa = {
+    'INFERENCIA_FACIAL': 'stMdFacialInf',
+    'ENTRENAMIENTO_FACIAL': 'stMdFacialTra',
+    'INFERENCIA_EMOCIONAL': 'stMdEmoInf',
+    'ENTRENAMIENTO_EMOCIONAL': 'stMdEmoTra'
+  };
+  for (const [k, id] of Object.entries(mapa)) {
+    const on = (k === modo) && arrancado;
+    setv(id, on ? 'ACTIVA' : (k.indexOf('ENTRENAMIENTO') === 0 ? 'INACTIVO' : 'INACTIVA'),
+         on ? 'ok' : null);
+  }
+
+  // Flash: se distingue ORDEN, LOGICO y FISICO. Nunca se afirma lo fisico.
+  const ledLogico = (s && s.led === true);
+  setv('stFlashOrden', ledLogico ? 'ORDEN ON' : 'ORDEN OFF', ledLogico ? 'warn' : null);
+  setv('stFlashFisico', 'NO VERIFICADO', 'warn');
+  setv('stRefresco', arrancado ? 'ON' : 'OFF', arrancado ? 'ok' : null);
+}
+
+async function refreshIdle() {
+  try {
+    const r = await fetch('/api/status', {cache: 'no-store'});
+    if (!r.ok) throw new Error('status');
+    const s = await r.json();
+    pintarIdle(s);
+  } catch (e) {
+    const b = document.getElementById('idleBadge');
+    if (b) { b.textContent = 'SIN SERVIDOR'; b.className = 'idlebadge err'; }
+    const sv = document.getElementById('stServidor');
+    if (sv) { sv.textContent = 'NO RESPONDE'; sv.className = 'idlev bad'; }
+  }
+}
+
+async function refreshBitacora() {
+  try {
+    const r = await fetch('/api/bitacora', {cache: 'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    const el = document.getElementById('stBitacora');
+    if (!el) return;
+    const kb = Math.round((j.total_bytes || 0) / 1024);
+    el.textContent = 'ACTIVA (' + kb + ' KB, ' + (j.historicos || 0) + ' hist.)';
+    el.className = 'idlev ok';
+  } catch (e) { /* silencioso */ }
+}
+
 setInterval(tick, 1000);
 tick();
 // Red cada 20 s (abre puertos: no conviene abusar) y recursos cada 10 s.
 setInterval(refreshNet, 20000);
 refreshNet();
 refreshSource();
-setInterval(refreshResources, 10000);
-refreshResources();
+// SDD-P5.4 Fase F: NO sondear la placa en reposo. /api/resources consulta
+// la ESP32-CAM; hacerlo cada 10 s en IDLE es consumo innecesario. Solo se
+// sondea cuando hay un proceso activo, y como maximo cada 30 s.
+setInterval(() => { if (window.__arrancado) refreshResources(); }, 30000);
+if (window.__arrancado) refreshResources();
 // Emociones: cada 2 s mientras hay una tarea, si no cada 15 s.
 setInterval(() => {
   if (window.__emoFast) refreshEmociones();
@@ -1151,10 +1308,21 @@ setInterval(refreshEmociones, 15000);
 refreshEmociones();
 refreshModo();
 setInterval(refreshModo, 10000);
+// SDD-P5.4: panel de reposo y bitacora. Solo LEEN estado; no inician nada.
+refreshIdle();
+setInterval(refreshIdle, 2000);
+refreshBitacora();
+setInterval(refreshBitacora, 30000);
 // Reconectar el MJPEG si el navegador lo corta.
+// SDD-P5.4: SOLO si el usuario pidio el video. Antes este listener reintentaba
+// /video cada 1.5 s aunque el video estuviera en OFF, generando trafico
+// continuo y pudiendo arrancar el stream sin que nadie lo pidiera.
 document.getElementById('video').addEventListener('error', () => {
+  if (!_videoOn) return;
   const img = document.getElementById('video');
-  setTimeout(() => { img.src = '/video?t=' + Date.now(); }, 1500);
+  setTimeout(() => {
+    if (_videoOn) img.src = '/video?t=' + Date.now();
+  }, 1500);
 });
 </script>
 </body>
@@ -1164,6 +1332,10 @@ document.getElementById('video').addEventListener('error', () => {
 app = FastAPI(title="Inferencia facial ESP32-CAM", version="1.0")
 
 _pipeline: InferencePipeline | None = None
+# SDD-P5.4: el pipeline se construye en reposo. Este flag dice si su hilo
+# esta realmente en marcha. Solo pasa a True cuando el usuario lo pide
+# (POST /api/resume) y vuelve a False al detener (POST /api/stop).
+_arrancado: bool = False
 _config: dict = {}
 _network_ip: dict = {"ip": ""}
 
@@ -1176,8 +1348,21 @@ def index() -> HTMLResponse:
 @app.get("/api/status")
 def api_status() -> JSONResponse:
     if _pipeline is None:
-        return JSONResponse({"running": False, "last_error": "pipeline no iniciado"}, status_code=503)
-    return JSONResponse(_pipeline.snapshot())
+        return JSONResponse({"running": False, "last_error": "pipeline no iniciado"},
+                            status_code=503)
+    snap = _pipeline.snapshot()
+    # SDD-P5.4: se distingue el estado del HILO de la maquina de estados.
+    #   arrancado=False, estado=IDLE  -> reposo real, nada capturando
+    snap["arrancado"] = _arrancado
+    snap["estado"] = "RUNNING" if _arrancado else "IDLE"
+    # Mientras el pipeline NO corre, no hay modo elegido. El pipeline conserva
+    # internamente su modo por defecto para no tocar su logica, pero la web
+    # debe mostrar que no hay nada seleccionado (ningun boton encendido).
+    if not _arrancado and isinstance(snap.get("modo"), dict):
+        snap["modo"]["activo"] = "NINGUNO"
+        snap["modo"]["etiqueta"] = "Ninguno"
+        snap["modo"]["descripcion"] = "Ningun proceso activo."
+    return JSONResponse(snap)
 
 
 @app.get("/api/events")
@@ -1185,6 +1370,20 @@ def api_events() -> JSONResponse:
     if _pipeline is None:
         return JSONResponse([])
     return JSONResponse(_pipeline.snapshot().get("events", []))
+
+
+@app.get("/api/bitacora")
+def api_bitacora() -> JSONResponse:
+    """Estado de la bitacora local (SDD-P5.4 Fase E).
+
+    La bitacora vive SOLO en el PC. La ESP32-CAM no almacena nada.
+    """
+    from src.web import bitacora as _b
+    return JSONResponse({
+        **_b.resumen_archivos(),
+        "sesion": _b.session_id(),
+        "esquema": _b.SCHEMA_VERSION,
+    })
 
 
 @app.post("/api/pause")
@@ -1198,11 +1397,68 @@ def api_pause() -> JSONResponse:
 
 @app.post("/api/resume")
 def api_resume() -> JSONResponse:
-    """Reanuda la inferencia."""
+    """Reanuda la inferencia.
+
+    SDD-P5.4: este es el UNICO sitio que arranca el pipeline. Si estaba en
+    reposo (IDLE) al abrir la web, aqui se inicia el hilo. Asi el primer clic
+    del usuario funciona como antes y nada arranca por su cuenta.
+    """
+    global _arrancado
     if _pipeline is None:
         return JSONResponse({"error": "pipeline no iniciado"}, status_code=503)
+    arrancado_ahora = False
+    if not _arrancado:
+        _pipeline.start()
+        _arrancado = True
+        arrancado_ahora = True
     _pipeline.set_paused(False)
-    return JSONResponse({"paused": False})
+    try:
+        from src.web import bitacora as _b
+        _b.log("process_start_requested" if arrancado_ahora
+               else "process_start_accepted",
+               component="proceso", level="INFO", flush=True,
+               process_state="RUNNING",
+               camera_state="INICIALIZANDO" if arrancado_ahora else "ACTIVA",
+               video_state="ON", device_connection="VALIDADO")
+    except Exception:
+        pass
+    return JSONResponse({"paused": False, "arrancado": True,
+                         "arrancado_ahora": arrancado_ahora})
+
+
+@app.post("/api/stop")
+def api_stop() -> JSONResponse:
+    """Detiene la inferencia y deja el pipeline en reposo (IDLE).
+
+    SDD-P5.4: apaga el LED por la ruta centralizada, para el hilo y libera la
+    camara. La web vuelve al estado inicial sin reiniciar el servidor.
+    """
+    global _arrancado
+    if _pipeline is None:
+        return JSONResponse({"error": "pipeline no iniciado"}, status_code=503)
+    # 1) Orden explicita de apagar el LED (unica ruta de escritura).
+    aviso_led = ""
+    try:
+        from src.web.network_state import esp32_led as _led_off, find_esp32_ip
+        ip = find_esp32_ip() or ""
+        if ip:
+            _led_off(ip, False)
+    except Exception as exc:
+        aviso_led = f"no se pudo confirmar el apagado del LED: {type(exc).__name__}"
+    # 2) Parar el pipeline.
+    _pipeline.stop()
+    _arrancado = False
+    with _pipeline._lock:
+        _pipeline.state.led = False
+    try:
+        from src.web import bitacora as _b
+        _b.log("process_stopped", component="proceso", level="INFO", flush=True,
+               process_state="IDLE", camera_state="INACTIVA", video_state="OFF",
+               **_b.estado_flash(False, False))
+    except Exception:
+        pass
+    return JSONResponse({"ok": True, "arrancado": False, "estado": "IDLE",
+                         "aviso_led": aviso_led})
 
 
 @app.post("/api/toggle")
@@ -1263,6 +1519,15 @@ def api_led(payload: dict | None = None) -> JSONResponse:
     if result.get("ok") and _pipeline is not None:
         with _pipeline._lock:
             _pipeline.state.led = result.get("led")
+    # SDD-P5.4 Fase E: registrar la ORDEN y el estado logico.
+    # El estado FISICO no se puede confirmar desde aqui: queda NOT_VERIFIED.
+    try:
+        from src.web import bitacora as _b
+        _b.log("flash_on_requested" if on else "flash_off_requested",
+               component="iluminacion", level="INFO", flush=True,
+               **_b.estado_flash(on, result.get("led")))
+    except Exception:
+        pass
     return JSONResponse(result, status_code=200)
 
 
@@ -1775,7 +2040,7 @@ def video():
 
 
 def main() -> int:
-    global _pipeline, _config
+    global _pipeline, _config, _arrancado
     ap = argparse.ArgumentParser(description="Web local de inferencia facial (SDD-WEB-01)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--http-port", type=int, default=8000)
@@ -1806,7 +2071,32 @@ def main() -> int:
         discover=not args.no_discover, extra_hosts=args.device_ip,
         max_attempts=args.max_attempts,
     )
-    _pipeline.start()
+    # =====================================================================
+    #  SDD-P5.4 — ARRANQUE EN REPOSO (IDLE)
+    # =====================================================================
+    # ANTES: _pipeline.start() arrancaba el hilo de inferencia al iniciar el
+    # servidor. Consecuencia: al abrir la web (o al conectar el USB, que
+    # arranca el servidor) la inferencia ya estaba corriendo, la camara
+    # capturando y el video en vivo SIN que el usuario pidiera nada.
+    #
+    # AHORA: el pipeline se CONSTRUYE pero NO se arranca. Queda en IDLE.
+    # El hilo solo se inicia cuando el usuario pulsa un modo o pide video
+    # (POST /api/resume). El descubrimiento de la placa tampoco corre solo.
+    #
+    # No se pierde funcionalidad: /api/resume arranca el pipeline si hace
+    # falta, asi que el primer clic del usuario lo pone en marcha igual.
+    # =====================================================================
+    print("   Estado inicial : IDLE (sin inferencia, sin camara, sin video)")
+
+    # SDD-P5.4 Fase E: bitacora persistente SOLO en el PC.
+    from src.web import bitacora as _bit
+    _bit.iniciar_sesion()
+    _bit.log("web_started", component="servidor", level="INFO", flush=True,
+             source="arranque", mode="NINGUNO", process_state="IDLE",
+             camera_state="INACTIVA", video_state="OFF",
+             device_connection="NO_VALIDADO",
+             **_bit.estado_flash(None, None))
+    print(f"   Bitacora       : {_bit.ARCHIVO}")
 
     from src.web.red import DEVICE_MDNS, wifi_ssid
     print("=" * 64)
@@ -1824,6 +2114,12 @@ def main() -> int:
         uvicorn.run(app, host=args.host, port=args.http_port, log_level="warning")
     finally:
         _pipeline.stop()
+        try:
+            from src.web import bitacora as _bit2
+            _bit2.log("web_stopped", component="servidor", level="INFO",
+                      flush=True, process_state="IDLE")
+        except Exception:
+            pass
     return 0
 
 
