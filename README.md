@@ -6,8 +6,14 @@ Prototipo académico de sistema ciberfísico: **ESP32-CAM → Wi-Fi → Python/O
 |---|---|
 | Asignatura | Sistemas Ciberfísicos — Maestría en Ingeniería, Ciencia y Tecnología, Universidad del Rosario |
 | Autor | Fredy Alejandro Sarmiento Torres |
+| Repositorio | <https://github.com/FREDYASARMIENTOT/ProyectoFinalSisCiberfisiconConIA> |
 | Estado | **Fase 0–1 (diagnóstico)** · recuperación **NO validada** · Fase 2–4 en curso |
 | Documento de auditoría | [`evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md`](evidence/environment/INITIAL_ENVIRONMENT_AUDIT.md) |
+
+> 📄 **Documento final de entrega:** [`docs/ENTREGA_FINAL_ESP32CAM_2026-12-02.docx`](docs/ENTREGA_FINAL_ESP32CAM_2026-12-02.docx)
+> (versión en pantalla: [`docs/ENTREGA_FINAL_ESP32CAM_2026-12-02.md`](docs/ENTREGA_FINAL_ESP32CAM_2026-12-02.md)).
+> Incluye estado real del hardware, correcciones aplicadas, compilación del firmware,
+> pruebas ejecutadas y 8 figuras de evidencia.
 
 > ✅ **Estado del hardware (2026-11-08):** la ESP32-CAM está en `COM11` (FTDI FT232R), identificada como **ESP32-D0WD-V3 rev 3.1**, 4 MB flash, PSRAM OK, MAC `20:50:0d:8d:0e:14`. **Fase 1 COMPLETA (VGA):** respaldo **64/64** (4 194 304 bytes, SHA-256 `254D91B5…61ADA`); OV3660 inicializa con `ESP_OK` y entrega frames **640×480**; se capturaron un frame de prueba y una foto del usuario. El firmware original fallaba en **UXGA 1600×1200** (`0x20002`), no en VGA. Se cargó **solo la app de prueba** en `0x10000`; la app original está respaldada. Limitaciones: UXGA no retested y modelo comercial no confirmado. Ver [`evidence/environment/PHASE1_FINAL_REPORT.md`](evidence/environment/PHASE1_FINAL_REPORT.md) y [`evidence/camera/CAMERA_CAPTURE_REPORT.md`](evidence/camera/CAMERA_CAPTURE_REPORT.md).
 
