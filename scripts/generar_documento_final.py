@@ -258,49 +258,73 @@ r.font.color.rgb = AZUL
 
 doc.add_page_break()
 
-# ------------------------------------------------------------- RESUMEN
-titulo(doc, "Resumen ejecutivo", 1)
+# ------------------------------------- LECCIONES APRENDIDAS Y AGRADECIMIENTO
+titulo(doc, "Lecciones aprendidas y agradecimiento", 1)
 
 parrafo(doc,
-        "Este documento cierra la intervención sobre el sistema ESP32-CAM con "
-        "inferencia facial. Se exponen el estado real del hardware, las "
-        "correcciones aplicadas al software, la compilación del firmware y las "
-        "pruebas ejecutadas, con la evidencia gráfica y los datos HTTP "
-        "capturados durante la sesión.")
+        "Este proyecto cerró un recorrido que empezó lejos de mi zona de "
+        "confort. Soy psicólogo y también ingeniero informático; aun así, buena "
+        "parte de los campos que atraviesa la asignatura —la electrónica del "
+        "sensor, el bus SCCB, la gestión de energía de un microcontrolador, el "
+        "despliegue de un portal local y los gemelos digitales— quedaba fuera "
+        "de lo que dominaba. Eso terminó siendo, precisamente, el mayor valor "
+        "del curso: me obligó a aprender con método y a aceptar que un problema "
+        "real no se resuelve desde una sola disciplina.")
+
+parrafo(doc, "Algunas lecciones concretas que me llevo:", negrita=True)
+vineta(doc, "el error 0x20002 parecía un fallo de firmware, pero la "
+            "evidencia mostró que el mismo binario funcionaba a veces y fallaba "
+            "otras. Aprendí a separar hechos de hipótesis antes de tocar una "
+            "línea de código.",
+       "Un síntoma no es una causa. ")
+vineta(doc, "medir el uptime, leer /api/status, contar fotogramas corruptos: "
+            "cada dato cambió el diagnóstico. Sin esa trazabilidad habría "
+            "seguido corrigiendo el lugar equivocado.",
+       "La instrumentación vale más que la intuición. ")
+vineta(doc, "los reinicios de la placa no se resolvían con código: eran "
+            "brownout por alimentación insuficiente. Reconocer el límite de lo "
+            "que uno controla también es ingeniería.",
+       "El software no puede compensar el hardware. ")
+vineta(doc, "el portal ahora distingue «sin imagen» de «sin rostro», y «no "
+            "verificado» de «apagado». Un sistema que no inventa estados es más "
+            "útil que uno que siempre responde algo.",
+       "Diseñar para la honestidad. ")
+vineta(doc, "la bitácora, los scripts de prueba y este documento no son un "
+            "trámite: son lo que permite que otro —o yo mismo dentro de un "
+            "mes— entienda qué se probó y qué no.",
+       "La documentación es parte del producto. ")
 
 parrafo(doc,
-        "Se distingue de forma explícita entre lo verificado y lo que sigue "
-        "pendiente de comprobación física. Ninguna afirmación sobre el "
-        "comportamiento del hardware se da por buena sin evidencia.")
+        "En el plano académico, la asignatura me mostró áreas del conocimiento "
+        "que no había explorado y me dejó un interés concreto: los gemelos "
+        "digitales como puente entre un sistema físico y su representación "
+        "viva. Es una línea que pienso seguir explorando por mi cuenta.")
 
-parrafo(doc,
-        "El código completo, la evidencia y este mismo documento están "
-        "publicados en el repositorio del proyecto:")
 p = doc.add_paragraph()
-p.paragraph_format.left_indent = Cm(0.5)
-r = p.add_run(REPO)
-r.font.name = "Consolas"
-r.font.size = Pt(9)
-r.font.color.rgb = AZUL
+p.paragraph_format.space_before = Pt(8)
+p.paragraph_format.space_after = Pt(6)
+r1 = p.add_run("Agradecimiento. ")
+r1.bold = True
+r1.font.size = Pt(10.5)
+r1.font.name = "Calibri"
+r1.font.color.rgb = AZUL
+r2 = p.add_run(
+    "Gracias al profesor por la exigencia y por el rigor. Un curso que no se "
+    "conforma con que el prototipo «más o menos funcione» es el que deja "
+    "aprendizaje, y esa exigencia se nota en cada decisión de este documento. "
+    "Agradezco también la paciencia frente a un proyecto que, como todo "
+    "sistema ciberfísico real, se resistió más de lo previsto. La asignatura "
+    "fue reveladora y me dejó, además de conocimiento, ganas de seguir.")
+r2.font.size = Pt(10.5)
+r2.font.name = "Calibri"
 
-titulo(doc, "Hallazgos principales", 2)
-vineta(doc, "la cadena de software completa funciona: el portal envía la orden, "
-            "el firmware la aplica y publica el resultado.",
-       "El control del flash: ")
-vineta(doc, "el portal arranca en IDLE, nunca afirma «sin rostro» sin "
-            "fotograma y no reinicia la placa por software.",
-       "El arranque y los modos: ")
-vineta(doc, "de 0 errores y 28 avisos benignos con el toolchain real de "
-            "Arduino (core ESP32 3.3.12).",
-       "La compilación: ")
-vineta(doc, "la ESP32-CAM se reinicia cada pocos segundos, muy "
-            "probablemente por alimentación insuficiente (brownout) desde el "
-            "adaptador FTDI. Es la causa de que no haya captura sostenida.",
-       "El bloqueo real: ")
-
-nota(doc,
-     "Conclusión honesta: el sistema es correcto en software; la captura de "
-     "imagen depende de estabilizar la alimentación de la placa.")
+parrafo(doc,
+        "El resto del documento recoge el estado real del hardware, las "
+        "correcciones aplicadas al software, la compilación del firmware y las "
+        "pruebas ejecutadas, con su evidencia. Se distingue en todo momento "
+        "entre lo verificado y lo pendiente: el software es correcto y la "
+        "limitación que persiste es eléctrica.",
+        espacio_antes=8)
 
 doc.add_page_break()
 

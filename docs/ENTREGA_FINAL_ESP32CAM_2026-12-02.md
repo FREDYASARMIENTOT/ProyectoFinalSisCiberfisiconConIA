@@ -17,36 +17,51 @@
 
 ---
 
-## Resumen ejecutivo
+## Lecciones aprendidas y agradecimiento
 
-Este documento cierra la intervención sobre el sistema ESP32-CAM con inferencia
-facial. Expone el estado real del hardware, las correcciones aplicadas al
-software, la compilación del firmware y las pruebas ejecutadas, con la evidencia
-gráfica y los datos HTTP capturados durante la sesión.
+Este proyecto cerró un recorrido que empezó lejos de mi zona de confort. Soy
+psicólogo y también ingeniero informático; aun así, buena parte de los campos que
+atraviesa la asignatura —la electrónica del sensor, el bus SCCB, la gestión de
+energía de un microcontrolador, el despliegue de un portal local y los gemelos
+digitales— quedaba fuera de lo que dominaba. Eso terminó siendo, precisamente, el
+mayor valor del curso: me obligó a aprender con método y a aceptar que un problema
+real no se resuelve desde una sola disciplina.
 
-Se distingue de forma explícita entre lo verificado y lo que sigue pendiente de
-comprobación física. Ninguna afirmación sobre el comportamiento del hardware se
-da por buena sin evidencia.
+Algunas lecciones concretas que me llevo:
 
-El código completo, la evidencia y este mismo documento están publicados en el
-repositorio del proyecto:
+- **Un síntoma no es una causa.** El error `0x20002` parecía un fallo de
+  firmware, pero la evidencia mostró que el mismo binario funcionaba a veces y
+  fallaba otras. Aprendí a separar hechos de hipótesis antes de tocar una línea
+  de código.
+- **La instrumentación vale más que la intuición.** Medir el `uptime`, leer
+  `/api/status`, contar fotogramas corruptos: cada dato cambió el diagnóstico.
+  Sin esa trazabilidad habría seguido corrigiendo el lugar equivocado.
+- **El software no puede compensar el hardware.** Los reinicios de la placa no se
+  resolvían con código: eran *brownout* por alimentación insuficiente. Reconocer
+  el límite de lo que uno controla también es ingeniería.
+- **Diseñar para la honestidad.** El portal ahora distingue «sin imagen» de «sin
+  rostro», y «no verificado» de «apagado». Un sistema que no inventa estados es
+  más útil que uno que siempre responde algo.
+- **La documentación es parte del producto.** La bitácora, los scripts de prueba
+  y este documento no son un trámite: son lo que permite que otro —o yo mismo
+  dentro de un mes— entienda qué se probó y qué no.
 
-<https://github.com/FREDYASARMIENTOT/ProyectoFinalSisCiberfisiconConIA>
+En el plano académico, la asignatura me mostró áreas del conocimiento que no había
+explorado y me dejó un interés concreto: los **gemelos digitales** como puente
+entre un sistema físico y su representación viva. Es una línea que pienso seguir
+explorando por mi cuenta.
 
-### Hallazgos principales
+**Agradecimiento.** Gracias al profesor por la exigencia y por el rigor. Un curso
+que no se conforma con que el prototipo «más o menos funcione» es el que deja
+aprendizaje, y esa exigencia se nota en cada decisión de este documento. Agradezco
+también la paciencia frente a un proyecto que, como todo sistema ciberfísico real,
+se resistió más de lo previsto. La asignatura fue reveladora y me dejó, además de
+conocimiento, ganas de seguir.
 
-- **El control del flash funciona en software:** el portal envía la orden, el
-  firmware la aplica y publica el resultado.
-- **El arranque y los modos son correctos:** el portal arranca en IDLE, nunca
-  afirma «sin rostro» sin fotograma y no reinicia la placa por software.
-- **La compilación es limpia:** 0 errores y 28 avisos benignos con el toolchain
-  real de Arduino (core ESP32 3.3.12).
-- **El bloqueo real es eléctrico:** la ESP32-CAM se reinicia cada pocos segundos,
-  muy probablemente por alimentación insuficiente (brownout) desde el adaptador
-  FTDI. Es la causa de que no haya captura sostenida.
-
-**Conclusión honesta:** el sistema es correcto en software; la captura de imagen
-depende de estabilizar la alimentación de la placa.
+El resto del documento recoge el estado real del hardware, las correcciones
+aplicadas al software, la compilación del firmware y las pruebas ejecutadas, con
+su evidencia. Se distingue en todo momento entre lo verificado y lo pendiente: el
+software es correcto y la limitación que persiste es eléctrica.
 
 ---
 
