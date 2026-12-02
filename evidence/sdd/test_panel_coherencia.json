@@ -1,0 +1,216 @@
+{
+  "generado": "2026-11-14T09:11:25-05:00",
+  "total": 23,
+  "pass": 23,
+  "fail": 0,
+  "resultado": "PASS",
+  "pruebas": [
+    {
+      "id": "A1",
+      "nombre": "reposo -> no en marcha",
+      "pass": true,
+      "detalle": "_thread=None",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": [
+        "InferencePipeline (real, sin hilo)"
+      ]
+    },
+    {
+      "id": "A2",
+      "nombre": "reconciliar no altera IDLE limpio",
+      "pass": true,
+      "detalle": "_arrancado=False",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "A3",
+      "nombre": "estado=IDLE",
+      "pass": true,
+      "detalle": "estado=IDLE",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "A4",
+      "nombre": "arrancado=False",
+      "pass": true,
+      "detalle": "",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "A5",
+      "nombre": "modo.activo=NINGUNO en reposo",
+      "pass": true,
+      "detalle": "activo=NINGUNO",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "B1",
+      "nombre": "deteccion: hilo muerto no 'en marcha'",
+      "pass": true,
+      "detalle": "",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": [
+        "_HiloDummy(vivo=False)"
+      ]
+    },
+    {
+      "id": "B2",
+      "nombre": "estado residual reconciliado -> estado=IDLE",
+      "pass": true,
+      "detalle": "estado=IDLE",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": [
+        "_HiloDummy(vivo=False)"
+      ]
+    },
+    {
+      "id": "B3",
+      "nombre": "status concilia -> arrancado=False",
+      "pass": true,
+      "detalle": "arrancado=False",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "B4",
+      "nombre": "status concilia -> modo.activo=NINGUNO",
+      "pass": true,
+      "detalle": "",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "B5",
+      "nombre": "_arrancado global reconciliado a False",
+      "pass": true,
+      "detalle": "_arrancado=False",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": [
+        "_reconciliar_arrancado() sobre hilo muerto"
+      ]
+    },
+    {
+      "id": "B6",
+      "nombre": "estado logico confirmado IDLE tras reconciliar",
+      "pass": true,
+      "detalle": "",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "B7",
+      "nombre": "precondicion de re-inicio satisfecha (if not _arrancado)",
+      "pass": true,
+      "detalle": "precondicion_start=True",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": [
+        "Solo logica: no hubo start() ni api_resume()"
+      ]
+    },
+    {
+      "id": "C1",
+      "nombre": "hilo vivo -> en marcha",
+      "pass": true,
+      "detalle": "",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": [
+        "_HiloDummy(vivo=True)"
+      ]
+    },
+    {
+      "id": "C2",
+      "nombre": "reconciliar NO borra un RUNNING legitimo",
+      "pass": true,
+      "detalle": "_arrancado=True",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "C3",
+      "nombre": "estado=RUNNING",
+      "pass": true,
+      "detalle": "estado=RUNNING",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "C4",
+      "nombre": "arrancado=True",
+      "pass": true,
+      "detalle": "",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "C5",
+      "nombre": "modo.activo se conserva (no NINGUNO)",
+      "pass": true,
+      "detalle": "activo=INFERENCIA_FACIAL",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "D1",
+      "nombre": "hilo vivo aunque paused -> en marcha (no detencion)",
+      "pass": true,
+      "detalle": "",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": [
+        "_HiloDummy(vivo=True), state.paused=True"
+      ]
+    },
+    {
+      "id": "D2",
+      "nombre": "pause conserva _arrancado=True",
+      "pass": true,
+      "detalle": "",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "D3",
+      "nombre": "estado distinto de IDLE mientras hay hilo vivo",
+      "pass": true,
+      "detalle": "estado=RUNNING",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "S1",
+      "nombre": "ningun pipeline de prueba dejo un threading.Thread real",
+      "pass": true,
+      "detalle": "todos los _thread son _HiloDummy",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "S2",
+      "nombre": "ningun pipeline invoco start() (no hay hilo real)",
+      "pass": true,
+      "detalle": "verificacion de que la suite es 100% software-only",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    },
+    {
+      "id": "S3",
+      "nombre": "no se invoco /api/resume ni start en ningun escenario",
+      "pass": true,
+      "detalle": "_reconciliar_arrancado() solo lee el estado",
+      "origen": "SOFTWARE_ONLY",
+      "objetos": []
+    }
+  ],
+  "nota": "Prueba de SOFTWARE de la correccion de coherencia del panel. NO acredita la camara ni el video. NO se invoco /api/resume ni start(); solo se valido la precondicion logica de re-inicio.",
+  "seguridad": {
+    "serial_abierto": false,
+    "hilo_real_creado": false,
+    "api_resume_invocado": false,
+    "start_invocado": false,
+    "dtr_rts": "no tocado",
+    "reset_fisico": "no invocado"
+  }
+}

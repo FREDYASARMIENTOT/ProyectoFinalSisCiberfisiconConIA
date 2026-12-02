@@ -64,7 +64,11 @@ def esp32_status(ip: str, timeout: float = 2.5) -> dict:
         res["detail"] = "sin IP"
         return res
     try:
-        with urllib.request.urlopen(f"http://{ip}/api/status", timeout=timeout) as r:
+        # Connection: close — el HTTPD del firmware dual es mono-tarea; con
+        # keep-alive la lectura puede quedarse esperando (ver esp32_led).
+        req = urllib.request.Request(f"http://{ip}/api/status")
+        req.add_header("Connection", "close")
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             data = json.loads(r.read().decode("utf-8", "replace"))
         res["reachable"] = True
         res["ssid"] = (data.get("wifi") or {}).get("ssid", "")
@@ -90,8 +94,11 @@ def esp32_led(ip: str, on: bool, timeout: float = 10.0, retries: int = 3) -> dic
     Usa la API autenticada /api/control con Authorization: Bearer.
     El token se lee de config/secrets.h y NUNCA se expone ni se registra.
 
-    La placa puede tardar varios segundos en responder (su HTTPD compite con
-    la captura de camara), por eso hay reintentos.
+    CORRECCION 2026-11-14 (v2): al APAGAR se comprueba la confirmacion del
+    firmware y, si no queda apagado, se REINTENTA el apagado (hasta 2 veces).
+    El HTTPD de la placa es mono-tarea: una peticion puede tardar hasta 15 s
+    (send_wait_timeout) y en ese intervalo la respuesta puede perderse. Como
+    apagar es la accion SEGURA, se insiste; encender NO se reintenta nunca.
     """
     from src.web.secrets_local import device_token
 
@@ -110,6 +117,13 @@ def esp32_led(ip: str, on: bool, timeout: float = 10.0, retries: int = 3) -> dic
         res["attempts"] = i
         req = urllib.request.Request(url)
         req.add_header("Authorization", "Bearer " + token)
+        # CORRECCION 2026-11-14: el HTTPD del firmware dual es mono-tarea y
+        # con keep-alive (HTTP/1.1) la lectura se quedaba esperando hasta
+        # agotar el timeout: la orden de APAGAR llegaba a la placa pero el
+        # portal no recibia la confirmacion, asi que el estado del LED no se
+        # actualizaba y parecia que "no se apagaba". Cerrando la conexion la
+        # respuesta llega en ~0.2 s (verificado contra 192.168.1.94).
+        req.add_header("Connection", "close")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 data = json.loads(r.read().decode("utf-8", "replace"))
@@ -118,11 +132,21 @@ def esp32_led(ip: str, on: bool, timeout: float = 10.0, retries: int = 3) -> dic
             res["led"] = applied
             res["detail"] = (f"LED {'encendido' if applied else 'apagado'}"
                              + (f" (intento {i})" if i > 1 else ""))
+            # Al APAGAR: si la placa confirma el apagado, ya esta.
+            if not on and applied is False:
+                return res
+            # Al apagar, si NO lo aplico, se reintenta (accion segura).
+            if not on and applied is True:
+                last = "la placa respondio applied.led=true al pedir apagado"
+                time.sleep(0.8)
+                continue
             return res
         except Exception as exc:
             last = f"{type(exc).__name__}: {exc}"
             time.sleep(0.6)
-    res["detail"] = f"la ESP32 no respondio tras {retries} intentos ({last})"
+    res["detail"] = (f"la ESP32 no confirmo el apagado tras {res['attempts']} "
+                     f"intentos ({last})" if not on
+                     else f"la ESP32 no respondio tras {res['attempts']} intentos ({last})")
     return res
 
 

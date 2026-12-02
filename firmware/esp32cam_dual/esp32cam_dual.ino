@@ -560,9 +560,20 @@ static void connectWifiOnce() {
 static unsigned long g_led_on_since = 0;
 
 static void ledWrite(bool on) {
-    g_led = on;
+    // CORRECCION 2026-11-14 (v2): se REAFIRMA pinMode(OUTPUT) en cada
+    // escritura. Motivo: el driver de camara configura el XCLK con LEDC y en
+    // algunas placas ESP32-CAM reasigna funciones de pin al inicializar el
+    // sensor; si GPIO4 quedara controlado por un periferico, digitalWrite no
+    // tendria efecto fisico aunque g_led y la respuesta JSON dijeran
+    // "apagado". Reafirmar el modo antes de escribir garantiza que el pin
+    // este bajo control del GPIO en el momento de la orden.
+    pinMode(LED_GPIO_NUM, OUTPUT);
     digitalWrite(LED_GPIO_NUM, on ? LOW : HIGH);
+    g_led = on;
     g_led_on_since = on ? millis() : 0;
+    // Traza para diagnostico: se puede observar por serie sin ambiguedad.
+    Serial.printf("LED_GPIO4=%s (nivel=%s)\n", on ? "ON" : "OFF",
+                  on ? "LOW" : "HIGH");
 }
 
 static void ledGuard() {

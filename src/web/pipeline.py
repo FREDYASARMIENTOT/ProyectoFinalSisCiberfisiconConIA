@@ -59,8 +59,28 @@ MODOS = {
     },
 }
 MODO_POR_DEFECTO = "INFERENCIA_FACIAL"
+# CORRECCION 2026-11-14 (demo): el sistema arranca SIN modo elegido. La web
+# exige que el usuario seleccione un modo y pulse INICIAR. ANTES el estado
+# interno nacia como INFERENCIA_FACIAL, lo que hacia que el panel mostrara
+# "Inferencia facial: ACTIVA" desde el arranque contradiciendo el requisito.
+MODO_INICIAL = "NINGUNO"
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# ============================================================================
+#  MAQUINA DE ESTADOS DE LA CAMARA (requisito 2026-11-14)
+# ============================================================================
+#   IDLE -> STARTING -> READY -> RUNNING -> STOPPING -> IDLE
+#   ERROR -> IDLE
+# Un unico propietario de la camara: solo el hilo del pipeline la abre, y solo
+# cuando el usuario pulsa INICIAR. No hay reinicio automatico de la placa ni
+# reset por DTR/RTS como mecanismo de recuperacion.
+ESTADO_IDLE = "IDLE"
+ESTADO_STARTING = "STARTING"
+ESTADO_READY = "READY"
+ESTADO_RUNNING = "RUNNING"
+ESTADO_STOPPING = "STOPPING"
+ESTADO_ERROR = "ERROR"
 
 NAME_FULL = "Fredy Alejandro Sarmiento Torres"
 COLOR_OK = (0, 200, 0)      # verde BGR
@@ -106,6 +126,9 @@ class InferenceState:
     paused: bool = False
     paused_at: str = ""
     frames_paused: int = 0
+    # Maquina de estados de la camara (IDLE/STARTING/READY/RUNNING/STOPPING/ERROR).
+    camara_estado: str = ESTADO_IDLE
+    camara_estado_desde: str = ""
     # Descubrimiento de la ESP32-CAM en la red (Wi-Fi).
     wifi_ssid: str = ""
     device_found: bool = False
@@ -131,7 +154,7 @@ class InferenceState:
     emocion_error: str = ""
     emocion_historial: list = field(default_factory=list)
     # --- Modo de operacion (mutuamente excluyente) ---
-    modo: str = MODO_POR_DEFECTO
+    modo: str = MODO_INICIAL
     modo_etiqueta: str = ""
     modo_descripcion: str = ""
     # --- Guia de captura sobre el video ---
@@ -151,6 +174,8 @@ class InferenceState:
             "paused": self.paused,
             "paused_at": self.paused_at,
             "frames_paused": self.frames_paused,
+            "camara_estado": self.camara_estado,
+            "camara_estado_desde": self.camara_estado_desde,
             "face_detected": self.face_detected,
             "known": self.known,
             "identity": self.identity,
@@ -188,6 +213,9 @@ class InferenceState:
                 "etiqueta": self.modo_etiqueta or MODOS.get(self.modo, {}).get("etiqueta", ""),
                 "descripcion": self.modo_descripcion
                                or MODOS.get(self.modo, {}).get("descripcion", ""),
+                # True solo si el proceso esta realmente capturando. Permite
+                # distinguir "modo elegido" de "modo en ejecucion".
+                "ejecutando": bool(self.running),
                 "disponibles": {k: v["etiqueta"] for k, v in MODOS.items()},
             },
             "guia": {
@@ -439,10 +467,12 @@ class InferencePipeline:
         return probe.as_dict()
 
     def stop(self) -> None:
+        self._set_camara_estado(ESTADO_STOPPING)
         self._stop.set()
         if self._thread:
             self._thread.join(timeout=10.0)
         self.state.running = False
+        self._set_camara_estado(ESTADO_IDLE)
 
     def annotated_jpeg(self) -> bytes | None:
         with self._frame_lock:
@@ -481,9 +511,30 @@ class InferencePipeline:
         la actividad elegida; lo que cambia es QUE se hace con el frame.
         """
         modo = (modo or "").upper()
+        # CORRECCION 2026-11-14 (demo): NINGUNO vuelve a IDLE sin camara.
+        # Es la transicion que usa DETENER para dejar el sistema en reposo.
+        if modo == MODO_INICIAL:
+            previo = self.state.modo
+            self._pause.set()
+            self._emo_on.clear()
+            with self._lock:
+                self.state.modo = MODO_INICIAL
+                self.state.modo_etiqueta = ""
+                self.state.modo_descripcion = ""
+                self.state.emociones_activas = False
+                self.state.paused = True
+                self.state.face_detected = False
+                self.state.known = False
+                self.state.distance = None
+                self.state.verdict = "detenido"
+                self._guia_para(MODO_INICIAL)
+            self._add_event("modo", f"{previo} -> {MODO_INICIAL} (reposo)")
+            return {"ok": True, "modo": MODO_INICIAL, "etiqueta": "Ninguno",
+                    "descripcion": "Ningun proceso activo.", "previo": previo,
+                    "facial_activo": False, "emociones_activas": False}
         if modo not in MODOS:
             return {"ok": False, "error": f"modo invalido: {modo}",
-                    "disponibles": list(MODOS)}
+                    "disponibles": list(MODOS) + [MODO_INICIAL]}
         previo = self.state.modo
 
         # 1) Desactivar TODO lo que el modo nuevo no necesite.
@@ -748,17 +799,30 @@ class InferencePipeline:
                 # La camara de la ESP32 falla al inicializar de forma
                 # intermitente (~10-25%). Reabrir el puerto NO la recupera:
                 # hace falta un pulso de reset. Se hace antes de cada intento.
-                if self._attempts > 0:
+                #
+                # CORRECCION 2026-11-14 (demo): el pulso de reset abre COM11 y
+                # conmuta DTR/RTS. Cuando la fuente elegida es Wi-Fi eso es
+                # incorrecto por tres motivos:
+                #   1) reinicia la placa por software sin necesidad (el usuario
+                #      lo tiene prohibido);
+                #   2) interrumpe el arranque de la camara que se esta intentando
+                #      recuperar por red, empeorando la intermitencia;
+                #   3) ignora la orden explicita --preferred wifi.
+                # Solo se resetea si la fuente preferida NO es Wi-Fi.
+                if self._attempts > 0 and self.preferred != "wifi":
                     self._reset_board_if_usb()
                 self._attempts += 1
 
                 # Si el descubrimiento hallo la placa y no hay USB, usarla.
                 effective_wifi = self.wifi_url or self.state.wifi_url
+                self._set_camara_estado(ESTADO_STARTING)
                 self._selection = select_source(self.preferred, self.port, effective_wifi)
                 self._source = self._selection.source
                 with self._lock:
                     self.state.notes = list(self._selection.notes)
                 self._source.open()
+                self._set_camara_estado(ESTADO_READY)
+                self._set_camara_estado(ESTADO_RUNNING)
                 self.state.running = True
                 self.state.last_error = ""
                 kind = self._selection.info.kind.value
@@ -785,6 +849,7 @@ class InferencePipeline:
             except CameraError as exc:
                 self.state.running = False
                 self.state.last_error = str(exc)
+                self._set_camara_estado(ESTADO_ERROR)
                 if self._selection:
                     with self._lock:
                         self.state.notes = list(self._selection.notes)
@@ -810,11 +875,17 @@ class InferencePipeline:
             # --- Limite de reintentos (peticion del usuario, 2026-11-11) ---
             # Tras MAX_ATTEMPTS fallos consecutivos se PARA y se notifica.
             # No hay bucle infinito: se evitan reintentos y resets sin fin.
+            #
+            # CORRECCION 2026-11-14 (demo): la maquina de estados pasa a ERROR
+            # explicito y el motivo queda en `camara_estado` para que la UI lo
+            # muestre. El usuario decide cuando reintentar (POST /api/retry);
+            # NO hay reintento automatico ni reset de placa.
             if self._attempts >= self.max_attempts:
                 self.tracker.close_session()
                 with self._lock:
                     self.state.stopped_after_attempts = True
                     self.state.attempts = self._attempts
+                    self.state.camara_estado = ESTADO_ERROR
                     self.state.alert = (
                         f"Se detuvo tras {self._attempts} intentos sin lograr "
                         f"imagen de la camara. Red Wi-Fi: '{wifi_ssid()}'. "
@@ -826,6 +897,7 @@ class InferencePipeline:
                     f"{self._attempts} intentos fallidos; se detiene hasta que "
                     "el usuario pulse Reintentar")
                 self.state.running = False
+                self._set_camara_estado(ESTADO_IDLE)
                 return
 
             # Espera antes de reintentar (permite tambien el fallback Wi-Fi).
@@ -929,6 +1001,13 @@ class InferencePipeline:
                 bt_err += 1
                 with self._lock:
                     self.state.frames_error += 1
+                    # Se conserva el motivo real del fallo para la UI.
+                    src = self.state.source or {}
+                    self.state.last_error = src.get("last_error") or ""
+                # CORRECCION 2026-11-14 (demo): si el origen no entrega frame
+                # se ESPERA antes de reintentar. Antes el bucle volvia de
+                # inmediato y generaba millones de fallos por segundo,
+                # saturando la placa hasta atascar su HTTPD.
                 if time.time() - bt_last_err_log > 10.0:
                     bt_last_err_log = time.time()
                     try:
@@ -938,6 +1017,8 @@ class InferencePipeline:
                                error_message="el origen no entrego frame")
                     except Exception:
                         pass
+                # Pausa de cortesia: 1 s entre intentos fallidos.
+                self._stop.wait(1.0)
                 continue
 
             # --- Integridad del frame (no se guarda ninguna imagen) ---------
@@ -1083,6 +1164,22 @@ class InferencePipeline:
                 fn("fin de sesion")
             except Exception:
                 pass
+
+    def _set_camara_estado(self, estado: str) -> None:
+        """Cambia el estado de la camara y deja traza (maquina de estados).
+
+        Transiciones validas:
+            IDLE -> STARTING -> READY -> RUNNING -> STOPPING -> IDLE
+            (cualquiera) -> ERROR -> IDLE
+        """
+        with self._lock:
+            previo = self.state.camara_estado
+            if previo == estado:
+                return
+            self.state.camara_estado = estado
+            self.state.camara_estado_desde = datetime.now().astimezone().isoformat(
+                timespec="seconds")
+        self._add_event("camara-estado", f"{previo} -> {estado}")
 
     def _add_event(self, kind: str, detail: str) -> None:
         with self._lock:

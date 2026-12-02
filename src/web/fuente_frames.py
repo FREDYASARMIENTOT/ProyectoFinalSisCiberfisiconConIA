@@ -44,6 +44,9 @@ class SourceInfo:
     last_error: str = ""
     frames: int = 0
     frames_corrupt: int = 0
+    # CORRECCION 2026-11-14: causa real del ultimo fallo de captura, para que
+    # la UI pueda mostrar un mensaje concreto en vez de "sin rostro".
+    last_error: str = ""
 
     def as_dict(self) -> dict:
         return {
@@ -155,6 +158,9 @@ class WifiFrameSource:
         self._buffer = b""
         self._first_frame: np.ndarray | None = None
         self._last_capture_ms: float = 0.0
+        # CORRECCION 2026-11-14: cortesia entre intentos y marca del ultimo.
+        self._last_capture_attempt: float = 0.0
+        self.INTERVALO_MIN_ENTRE_CAPTURAS: float = 0.8
 
     def open(self) -> None:
         import urllib.request
@@ -208,22 +214,45 @@ class WifiFrameSource:
         self.info.started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
     def _read_one_jpeg(self, timeout: float = 8.0) -> np.ndarray | None:
-        """Lee del stream hasta obtener un JPEG completo y valido."""
+        """Lee del stream hasta obtener un JPEG completo y valido.
+
+        CORRECCION 2026-11-14 (demo): antes, si el stream devolvia b"" (cadena
+        vacia en vez de None) o bytes basura sin SOI/EOI, el bucle giraba sin
+        limite: se contaron 20.9 millones de 'frames_corrupt' en 4 segundos,
+        quemando CPU y saturando a peticiones la ESP32 (que acababa atascando
+        su HTTPD). Ahora hay tres frenos:
+          - numero maximo de iteraciones por llamada;
+          - descarte del buffer si crece demasiado sin encontrar marcadores;
+          - corte inmediato si el stream se queda sin datos.
+        """
         if self._stream is None:
             return None
         deadline = time.time() + timeout
-        while time.time() < deadline:
-            chunk = self._stream.read(8192)
+        max_iter = 400          # tope de lecturas por intento (anti-bucle)
+        iters = 0
+        while time.time() < deadline and iters < max_iter:
+            iters += 1
+            try:
+                chunk = self._stream.read(8192)
+            except Exception:
+                return None     # stream roto: no insistir
             if not chunk:
-                return None
+                return None     # el stream se cerro: no hay mas datos
             self._buffer += chunk
             start = self._buffer.find(b"\xff\xd8")
             if start < 0:
+                # Sin SOI: el buffer solo acumula ruido -> descartar.
                 if len(self._buffer) > 4_000_000:
                     self._buffer = b""
                 continue
             end = self._buffer.find(b"\xff\xd9", start + 2)
             if end < 0:
+                # Hay SOI pero aun no EOI. Si el buffer crece sin control el
+                # frame esta truncado: se descarta para no arrastrar basura.
+                if len(self._buffer) > 4_000_000:
+                    self._buffer = self._buffer[start:]
+                    if len(self._buffer) > 4_000_000:
+                        self._buffer = b""
                 continue
             jpg = self._buffer[start:end + 2]
             self._buffer = self._buffer[end + 2:]
@@ -242,24 +271,50 @@ class WifiFrameSource:
         0.14 fps porque send_chunk x3 por frame + CAMERA_GRAB_LATEST deja
         el sensor sin framebuffer. /capture da ~1 frame cada 0.3-0.5 s, que
         es suficiente para inferencia (no para video fluido).
+
+        CORRECCION 2026-11-14 (demo): se aplica un ESPERA MINIMA entre
+        intentos fallidos. Antes, si /capture fallaba, el bucle de inferencia
+        volvia a llamar de inmediato: se contaron 73 millones de fallos y la
+        placa acababa con el HTTPD atascado. Ahora hay un intervalo de
+        cortesia (no se martillea la placa) y se distingue la causa real del
+        fallo para poder mostrarla en la UI.
         """
+        # Intervalo de cortesia entre intentos: evita martillear la placa.
+        espera = self.INTERVALO_MIN_ENTRE_CAPTURAS
+        desde = time.time() - self._last_capture_attempt
+        if desde < espera:
+            time.sleep(espera - desde)
+        self._last_capture_attempt = time.time()
+
         base = self.url.rsplit("/", 1)[0]  # quita /mjpeg
         cap_url = f"{base}/capture"
         try:
             t0 = time.time()
             with urllib.request.urlopen(cap_url, timeout=timeout) as r:
+                code = getattr(r, "status", 200)
                 jpg = r.read()
+            if code != 200:
+                # 503 = el sensor no entrega framebuffer: causa distinta de
+                # "bytes corruptos". Se registra para que la UI lo distinga.
+                self.info.last_error = f"/capture respondio HTTP {code}"
+                self.info.frames_corrupt += 1
+                return None
             if len(jpg) < 1000 or jpg[:2] != b"\xff\xd8" or jpg[-2:] != b"\xff\xd9":
+                self.info.last_error = ("JPEG incompleto: falta SOI/EOI o es "
+                                        "demasiado corto")
                 self.info.frames_corrupt += 1
                 return None
             img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
             if img is None:
+                self.info.last_error = "OpenCV no pudo decodificar el JPEG"
                 self.info.frames_corrupt += 1
                 return None
             self.info.frames += 1
+            self.info.last_error = ""
             self._last_capture_ms = (time.time() - t0) * 1000
             return img
-        except Exception:
+        except Exception as exc:
+            self.info.last_error = f"{type(exc).__name__}: {exc}"
             self.info.frames_corrupt += 1
             return None
 

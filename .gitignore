@@ -98,3 +98,7 @@ logs/
 
 # SDD-P5.3 — estado efimero del supervisor (se regenera solo)
 evidence/usb/usb_autostart.lock
+
+# Artefactos temporales de compilacion de firmware (scripts/_compilar_firmware.py)
+*.ino.unidad.cpp
+*.ino.protos.h

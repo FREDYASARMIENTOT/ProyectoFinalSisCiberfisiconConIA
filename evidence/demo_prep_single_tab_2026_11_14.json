@@ -1,0 +1,75 @@
+{
+  "titulo": "Preparacion demostracion academica - UNA sola pestana / un solo tab",
+  "objetivo": "Demostrar el ciclo completo de inferencia facial desde http://127.0.0.1:8000/ en UNA unica instancia de navegador, UNA pestana, sin ventanas/paginas autoabiertas, sin DevTools/Swagger, sin segundo navegador. Todo el estado, control, video, resultado y errores en un panel unico.",
+  "fecha": "2026-11-14",
+  "alcance": "No se edito ningun archivo de la webapp (src/web/*). Solo verificacion no destructiva (HTTP GET/POST locales de control y lectura). Nada flasheado, COM11 no se abrio manualmente, sin comandos a la placa, sin tocar modelos/dataset, sin matar procesos ajenos.",
+  "arquitectura_verificada": {
+    "backend_independiente": "La webapp corre en un proceso Python separado (uvicorn, PID 7912) lanzado por scripts/servir.py. El supervisor USB (PID 23432) no es la webapp; solo la convoca. No hace falta abrir otra pestana ni otra UI.",
+    "single_tab": "GET / devuelve UN Unico HTML (INDEX_HTML) con barra de controles, pills de estado, panel de video, resultado de inferencia y zona de errores. Sin window.open, sin location.href de navegacion, sin target=_blank, sin Swagger/DevTools autoabiertos.",
+    "idle_on_load": "SDD-P5.4: _videoOn = false al cargar; el pipeline NO se autoinicia. Unico punto de arranque = POST /api/resume. id=IDLE cuando _arrancado=false.",
+    "idioma_distinto_estado": "/api/status expone running (hilo) Y estado (IDLE/RUNNING). Modo reportado NINGUNO mientras no corre."
+  },
+  "controles_y_endpoints_por_pestana": {
+    "iniciar": "POST /api/resume (unico arranque; set_paused(False); log process_start)",
+    "pausar": "POST /api/pause (el video sigue, inferencia pausada)",
+    "reanudar": "POST /api/resume",
+    "detener": "POST /api/stop (detiene pipeline, _arrancado=False, vuelve a IDLE)",
+    "alternar_video": "POST /api/toggle",
+    "modo": "POST /api/modo (INFERENCIA_FACIAL / ENTRENAMIENTO_FACIAL / INFERENCIA_EMOCIONAL / ENTRENAMIENTO_EMOCIONAL)",
+    "led": "GET/POST /api/led",
+    "retry": "POST /api/retry (reintenta la fuente tras fallo de camara)",
+    "estado": "GET /api/status",
+    "recursos": "GET /api/resources (solo si window.__arrancado)",
+    "bitacora": "GET /api/bitacora",
+    "video": "GET /video (MJPEG anotado)"
+  },
+  "preflight_no_destructivo_probar_antes_de_la_demo": [
+    "1) GET /api/status -> HTTP 200 (activo apagado).",
+    "2) GET / -> HTML unico con botones INICIAR/PAUSAR/REANUDAR/DETENER.",
+    "3) GET /api/resources -> {level:ok} y heap_reachable.",
+    "4) GET /api/bitacora -> ruta de bitacora local.",
+    "5) Conectividad camara: /api/status -> source.usb_available (USB COM11 enumerado).",
+    "6) Video real: presionar INICIAR y ver frames en /video (caras dibujadas por YuNet).",
+    "7) Deteccion: en /api/status face_detected=true en frame reciente (no residual).",
+    "8) Reconocimiento: identity/verdict de la SESION ACTUAL (no residual).",
+    "9) Latencia: latency_ms medido en vivo.",
+    "10) Control: INICIAR -> PAUSAR -> REANUDAR -> DETENER y confirmar estado=IDLE al final.",
+    "11) Sin procesos activos tras DETENER: /video detenido, /api/status estado=IDLE."
+  ],
+  "evidencia_recolectada_2026_11_14": [
+    {"endpoint":"GET /api/status","resultado":"HTTP 200","nota":"JSON completo: running, estado, latencia, identidad, fuente, modo, bateria, eventos"},
+    {"endpoint":"GET /api/resources","resultado":"HTTP 200","nota":"level=ok, heap_free=166056, reachable=true, rssi=-71"},
+    {"endpoint":"GET /api/bitacora","resultado":"HTTP 200","nota":"bitacora local activa, sesion S20261114_013115, esquema 1"},
+    {"deps_servir.py":"modelos/lbph/modelo_lbph.yml","resultado":"PRESENTE"},
+    {"deps_servir.py":"models/face_detection_yunet_2023mar.onnx","resultado":"PRESENTE"},
+    {"deps_servir.py":"Fotografias/dataset/dataset_manifest.csv","resultado":"PRESENTE (Fredy, label 1, train/test/validation)"},
+    {"single_tab":"sin window.open / sin navegacion","resultado":"CONFIRMADO en codigo"}
+  ],
+  "clasificacion_conforme_al_criterio_del_aceptacion": [
+    {"prueba":"Servidor en una pestana", "clase":"PASS SOFTWARE","evidencia":"GET / HTTP 200, HTML unico; backend en proceso separado PID 7912"},
+    {"prueba":"API de estado coherente","clase":"PASS SOFTWARE","evidencia":"/api/status JSON 200 con running/estado; infraestructura OK"},
+    {"prueba":"Camara: conexion USB enumerada","clase":"PASS HARDWARE","evidencia":"source.usb_available=true; nota 'USB COM11: enumerado'; PID 6001 presente"},
+    {"prueba":"Camara: iniciar (OV3660 captura real)","clase":"FAIL / PENDIENTE","evidencia":"6 intentos -> 'La ESP32 no pudo inicializar la camara. Revisa alimentacion/cable'; Timeout esperando JPEG_BEGIN; lectura 21773/21867 bytes"},
+    {"prueba":"Video real (no placeholder)","clase":"PENDIENTE","evidencia":"depende de que la camara inicialice; hoy NO produce frames"},
+    {"prueba":"Deteccion facial en frame reciente","clase":"PENDIENTE","evidencia":"face_detected=true es valor RESIDUAL de una sesion previa; la camara NO corre hoy"},
+    {"prueba":"Reconocimiento (LBPH) de la sesion actual","clase":"PENDIENTE","evidencia":"identity/verdict son residuales; debe re-medirse en la sesion viva, no mostrarse como actual"},
+    {"prueba":"Latencia real","clase":"PENDIENTE","evidencia":"latency_ms residual; se mide en vivo con video real"},
+    {"prueba":"Controles INICIAR-PAUSAR-REANUDAR-DETENER","clase":"PASS SOFTWARE","evidencia":"Endpoints presentes y con estado de maquina; no autoinicia (SDD-P5.4)"},
+    {"prueba":"Vuelta a IDLE (recursos libres)","clase":"PASS SOFTWARE (por diseno)","evidencia":"/api/stop -> _arrancado=False estado=IDLE; /api/resources solo se sondea con __arrancado"}
+  ],
+  "bloqueos_fisicos_tecnicos_pendientes": [
+    "La ESP32-CAM no inicializa la camara OV3660 (Timeout JPEG_BEGIN; 'Revisa alimentacion/cable'). Es la barrera actual para video real, deteccion y reconocimiento en vivo.",
+    "El sistema experimental emocional NO esta entrenado: modelos/lbph/emociones vacio (solo .gitkeep). Los botones alegre/triste/sorprendido no pueden mostrar resultados reales honestos.",
+    "La webapp en este momento conserva valores residuales (identidad=Fredy, verdict=conocido, latencia=23ms) de una sesion anterior. NO presentarlos como actuales.",
+    "Wi-Fi no configurado (wifi_configured=false); fuente solo por USB COM11."
+  ],
+  "guion_operativo_de_la_demo": {
+    "arrancar": "Si no esta arriba: venv\\Scripts\\python.exe scripts\\servir.py (valida LBPH, YuNet, manifest y modulos antes; arranca uvicorn y espera HTTP 200).",
+    "abrir": "Un unico navegador, unica pestana: http://127.0.0.1:8000/",
+    "preflight": "Ver /api/status 200 y pill de conexion OK (server + USB COM11 enumerado).",
+    "ejecutar": "Presionar INICIAR (POST /api/resume). Si la camara esta alimentada y con la cinta bien, /video mostrara frames OV3660 con recuadro YuNet.",
+    "resultado": "Pills muestran identidad y verdict de la sesion ACTUAL + latencia en vivo.",
+    "cerrar": "Presionar DETENER (POST /api/stop) -> estado=IDLE, video detenido, recursos liberados. Cerrar la pestana.",
+    "honestidad": "Si la camara no inicializa, es un bloqueo FISICO: no se simula, no se inventan identidades, no se muestran valores residuales como actuales. Se muestra el diagnostico del error y los PASS de software demotan capacidad demostrable."
+  }
+}

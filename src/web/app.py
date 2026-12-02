@@ -291,6 +291,12 @@ INDEX_HTML = """<!doctype html>
   <button id="tgLed" class="tgl off" onclick="toggleLed()" aria-pressed="false">
     <span class="tglicon">●</span><span id="tgLedTxt">LED: APAGADO</span>
   </button>
+  <!-- Accion directa e inequivoca: envia led=0 SIEMPRE, sin depender del
+       estado mostrado. Es la via segura para apagar el flash blanco GPIO4. -->
+  <button class="ctl" onclick="apagarFlash()" id="btnApagarFlash"
+          title="Envia led=0 a la placa (GPIO4)" style="border-color:#c0392b">
+    ⏻ APAGAR FLASH
+  </button>
   <button id="tgRefresh" class="tgl off" onclick="cicloRefresh()" aria-pressed="false">
     <span class="tglicon">⟳</span><span id="tgRefreshTxt">Refresco web: OFF</span>
   </button>
@@ -629,6 +635,11 @@ async function refreshSource() {
     const r = await fetch('/api/source', {cache: 'no-store'});
     const j = await r.json();
     window.__pref = j.preferred || 'auto';
+    // CORRECCION 2026-11-14 (demo): recordar si el servidor fue arrancado con
+    // una fuente FIJA (usb|wifi). Si lo fue, el auto-refresco no debe
+    // revertirla a 'auto': hacerlo reactivaba la via USB y con ella los
+    // pulsos de reset DTR/RTS y el reencendido del LED.
+    window.__prefFija = (j.preferred === 'usb' || j.preferred === 'wifi');
     const m = document.getElementById('activeMeta');
     if (m && j.active) {
       m.textContent = m.textContent;  // se rellena en renderNet
@@ -689,9 +700,16 @@ function setRefresh(secs) {
 async function autoRefreshTick() {
   // 1) Pausar la inferencia (el video sigue).
   try { await fetch('/api/pause', {method: 'POST'}); } catch (e) {}
-  try { await fetch('/api/source', {method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({mode:'auto'})}); } catch (e) {}
+  // CORRECCION 2026-11-14 (demo): ANTES se forzaba aqui {mode:'auto'}. Eso
+  // revertia el --preferred wifi fijado al arrancar el servidor y devolvia la
+  // seleccion a USB (COM11 esta enumerado), lo que reactivaba los pulsos de
+  // reset por DTR/RTS y reencendia el LED sin que el usuario lo pidiera.
+  // Ahora solo se conmuta si el servidor NO fue arrancado con fuente fija.
+  if (!window.__prefFija) {
+    try { await fetch('/api/source', {method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({mode:'auto'})}); } catch (e) {}
+  }
   // 2) Marcar como NO actualizada y avisar.
   showStale('Refresco automático de ' + (_refreshSecs/60) + ' min: ' +
     'la inferencia se detuvo y los datos mostrados pueden no ser actuales. ' +
@@ -716,10 +734,15 @@ function hideStale() {
 }
 
 async function reactivarTodo() {
+  // CORRECCION 2026-11-14 (demo): no forzar 'auto' si la fuente es fija.
+  if (!window.__prefFija) {
+    try {
+      await fetch('/api/source', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({mode:'auto'})});
+    } catch (e) {}
+  }
   try {
-    await fetch('/api/source', {method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({mode:'auto'})});
     await fetch('/api/resume', {method: 'POST'});
     await fetch('/api/retry', {method: 'POST'});
   } catch (e) {}
@@ -731,27 +754,44 @@ async function reactivarTodo() {
 
 // ---------- LED ----------
 let _ledBusy = false;
+// Marca de tiempo de la ultima orden de LED: refreshLed la respeta 20 s para
+// no pisar el resultado con una lectura lenta (15 s) del HTTPD mono-tarea.
+let _ledOrdenTs = 0;
 
 function renderLed(state) {
-  // Sincroniza el toggle y el indicador del panel con el estado real.
+  // Sincroniza el toggle y el indicador del panel con el estado REAL.
+  // CORRECCION 2026-11-14: si la placa no informa (null/undefined) NO se
+  // afirma "apagado": se muestra NO VERIFICADO. Antes, un null se pintaba
+  // como apagado, lo que ocultaba fallos de comunicacion.
+  const conocido = (state === true || state === false);
   _ledOn = (state === true);
+  if (!conocido) {
+    marcarLedNoVerificado('La placa no informa del estado del flash.');
+    return;
+  }
   pintarToggle('tgLed', 'tgLedTxt', _ledOn, 'LED: ENCENDIDO', 'LED: APAGADO');
   const dot = document.getElementById('ledDot');
-  if (dot) dot.className = 'leddot' + (state === true ? ' on' : '');
+  if (dot) dot.className = 'leddot' + (_ledOn ? ' on' : '');
   const txt = document.getElementById('ledState');
   if (txt) {
-    txt.textContent = state === true ? 'Encendido'
-      : (state === false ? 'Apagado' : 'sin datos');
-    txt.className = 'v ' + (state === true ? 'amber' : '');
+    txt.textContent = _ledOn ? 'Encendido' : 'Apagado';
+    txt.className = 'v ' + (_ledOn ? 'amber' : '');
   }
 }
 
 async function refreshLed() {
+  // CORRECCION 2026-11-14 (v2): este refresco NO debe pisar lo que el usuario
+  // acaba de ordenar. Si una operacion esta en curso o se acaba de completar,
+  // se respeta el resultado de la orden y no se sobrescribe con una lectura
+  // que puede llegar con 15 s de retraso (el HTTPD de la placa es mono-tarea).
+  if (_ledBusy) return;
+  if (Date.now() - _ledOrdenTs < 20000) return;   // 20 s de gracia
   try {
     const r = await fetch('/api/led', {cache: 'no-store'});
     const j = await r.json();
     if (j.led !== null && j.led !== undefined) renderLed(j.led);
-  } catch (e) { /* silencioso */ }
+    else marcarLedNoVerificado(j.detail || 'la placa no informa del flash.');
+  } catch (e) { /* silencioso: sin datos no se afirma nada */ }
 }
 
 // ==================== CONTROLES TOGGLE ====================
@@ -814,29 +854,119 @@ async function toggleConexion() {
   } finally { b.disabled = false; }
 }
 
-// --- 5. LED ---
+// --- 5. LED (flash GPIO4) ---
 let _ledOn = false;
+// CORRECCION 2026-11-14 (v2): el boton APAGAR debe enviar SIEMPRE led=0.
+//
+// Defecto real detectado con comprobacion fisica del usuario: el portal
+// mostraba "LED: ENCENDIDO" y al pulsar APAGAR la luz blanca seguia (o
+// volvia) encendida, porque el clic podia enviar on=true.
+//
+// Causa: la orden se derivaba de `!_ledOn`, no de la etiqueta visible. Si
+// `_ledOn` valia false mientras la etiqueta decia ENCENDIDO (p. ej. porque
+// refreshLed aun no habia sincronizado, o porque la lectura de /api/led
+// tardo 15 s y dejo el valor viejo), el primer clic ENCENDIA en vez de
+// apagar. El usuario veia "APAGAR" y el sistema encendia.
+//
+// Solucion: la intencion se decide por lo que el boton MUESTRA. Si muestra
+// ENCENDIDO -> se envia 0 (apagar). Si muestra APAGADO -> se envia 1.
+// Asi el clic hace exactamente lo que el usuario espera, siempre.
+function ledEstaMostrandoEncendido() {
+  const t = document.getElementById('tgLedTxt');
+  const txt = t ? (t.textContent || '') : '';
+  // Se usa la ETIQUETA como fuente de verdad de la intencion del usuario.
+  if (txt.indexOf('ENCENDIDO') >= 0) return true;
+  if (txt.indexOf('APAGADO') >= 0) return false;
+  // Sin etiqueta reconocible (NO VERIFICADO): se asume encendido, porque
+  // la accion segura es APAGAR, nunca encender por accidente.
+  return true;
+}
+
 async function toggleLed() {
   const b = document.getElementById('tgLed');
-  b.disabled = true;
+  if (b) b.disabled = true;
+  _ledBusy = true;
+  // Intencion segura: si el boton dice ENCENDIDO, se APAGA.
+  const mostrarEncendido = ledEstaMostrandoEncendido();
+  const orden = !mostrarEncendido;
   try {
     const r = await fetch('/api/led', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({on: !_ledOn})
+      body: JSON.stringify({on: orden})
     });
     const j = await r.json();
     if (j.ok) {
-      _ledOn = !!j.led;
+      // Solo se afirma el estado que el FIRMWARE confirmo en applied.led.
+      _ledOn = (j.led === true);
       pintarToggle('tgLed', 'tgLedTxt', _ledOn,
                    'LED: ENCENDIDO', 'LED: APAGADO');
       document.getElementById('ctlHint').textContent = j.detail || '';
     } else {
-      document.getElementById('ctlHint').textContent =
-        (j.detail || 'no se pudo cambiar el LED');
+      // Sin confirmacion: NO se afirma nada. El toggle pasa a NO VERIFICADO.
+      marcarLedNoVerificado(j.detail || 'no se pudo cambiar el LED');
     }
   } catch (e) {
-    document.getElementById('ctlHint').textContent = 'Sin respuesta del servidor';
-  } finally { b.disabled = false; }
+    marcarLedNoVerificado('Sin respuesta del servidor');
+  } finally {
+    // Marca temporal: evita que refreshLed pise este resultado durante 20 s.
+    _ledOrdenTs = Date.now();
+    _ledBusy = false;
+    if (b) b.disabled = false;
+  }
+}
+
+// Accion DIRECTA: apagar el flash GPIO4. Envia on=false SIEMPRE, sin mirar
+// el estado mostrado. Es la via inequivoca para el caso "la luz blanca sigue
+// encendida": no depende de ninguna sincronizacion previa.
+async function apagarFlash() {
+  const b = document.getElementById('btnApagarFlash');
+  const tgl = document.getElementById('tgLed');
+  if (b) b.disabled = true;
+  if (tgl) tgl.disabled = true;
+  _ledBusy = true;
+  const h = document.getElementById('ctlHint');
+  if (h) h.textContent = 'Enviando orden de APAGADO a la placa…';
+  try {
+    const r = await fetch('/api/led', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({on: false})       // SIEMPRE apagar
+    });
+    const j = await r.json();
+    if (j.ok && j.led === false) {
+      _ledOn = false;
+      pintarToggle('tgLed', 'tgLedTxt', false, 'LED: ENCENDIDO', 'LED: APAGADO');
+      const txt = document.getElementById('ledState');
+      if (txt) { txt.textContent = 'Apagado'; txt.className = 'v'; }
+      const dot = document.getElementById('ledDot');
+      if (dot) dot.className = 'leddot';
+      if (h) h.textContent = 'Flash APAGADO y confirmado por la placa. '
+        + 'Si la luz blanca sigue encendida, es un problema físico de GPIO4 '
+        + '(no de software).';
+    } else {
+      marcarLedNoVerificado(j.detail || 'la placa no confirmo el apagado');
+    }
+  } catch (e) {
+    marcarLedNoVerificado('Sin respuesta del servidor');
+  } finally {
+    _ledOrdenTs = Date.now();
+    _ledBusy = false;
+    if (b) b.disabled = false;
+    if (tgl) tgl.disabled = false;
+  }
+}
+
+// Estado NO VERIFICADO: no se sabe si el flash esta encendido o apagado.
+function marcarLedNoVerificado(motivo) {
+  _ledOn = false;
+  pintarToggle('tgLed', 'tgLedTxt', false, 'LED: ENCENDIDO', 'LED: APAGADO');
+  const t = document.getElementById('tgLedTxt');
+  if (t) t.textContent = 'LED: NO VERIFICADO';
+  const dot = document.getElementById('ledDot');
+  if (dot) dot.className = 'leddot';
+  const st = document.getElementById('ledState');
+  if (st) { st.textContent = 'no verificado'; st.className = 'v warn'; }
+  const h = document.getElementById('ctlHint');
+  if (h) h.textContent = motivo;
 }
 
 // --- 6. Refresco de la pagina: OFF -> 1 min -> 3 min -> OFF ---
@@ -1077,8 +1207,31 @@ async function tick() {
           'Reintento ' + s.attempts + '/' + s.max_attempts + ' en curso…';
       }
     }
-    set('pausado', s.paused ? 'pausada' : 'activa', s.paused ? 'amber' : 'green');
-    if (s.paused) {
+    // CORRECCION 2026-11-14 (demo): si NO hay fotograma valido, nunca se
+    // afirma "sin rostro". Se muestra el motivo real (sin imagen, fotograma
+    // invalido, camara no disponible).
+    const img = s.imagen || {estado: 'sin_imagen', detalle: ''};
+    const msgImg = {
+      'sin_imagen': 'Esperando imagen de camara',
+      'frame_invalido': 'Fotograma invalido',
+      'camara_no_disp': 'Camara no disponible'
+    };
+    if (img.estado !== 'ok') {
+      const txt = msgImg[img.estado] || 'Esperando imagen de camara';
+      set('identity', '—');
+      set('face', '—', 'amber');
+      set('distance', '—');
+      set('margin', '—');
+      set('verdict', txt, 'amber');
+      set('frames', s.frames_ok + ' ok / ' + s.frames_error + ' err');
+      const pv0 = document.getElementById('pillVerdict');
+      pv0.textContent = txt;
+      pv0.className = 'pill';
+      if (s.running) {
+        document.getElementById('ctlHint').textContent =
+          txt + (img.detalle ? ' — ' + img.detalle : '');
+      }
+    } else if (s.paused) {
       set('identity', 'pausado', 'amber');
       set('face', '—', '');
       set('distance', '—');
@@ -1086,13 +1239,15 @@ async function tick() {
       set('verdict', 'pausado', 'amber');
       set('frames', s.frames_ok + ' ok / ' + s.frames_paused + ' en pausa');
     } else {
+      // Solo aqui hay imagen valida: se puede hablar de rostro.
       set('identity', s.known ? s.identity : (s.face_detected ? 'no reconocido' : '—'),
           s.known ? 'green' : 'amber');
       set('face', s.face_detected ? 'si' : 'no', s.face_detected ? 'green' : 'red');
       set('distance', s.distance === null ? '—' : s.distance.toFixed(1));
       set('margin', s.distance === null ? '—' : (s.threshold - s.distance).toFixed(1),
           s.distance !== null && s.distance <= s.threshold ? 'green' : 'red');
-      set('verdict', s.verdict, s.known ? 'green' : (s.face_detected ? 'red' : 'amber'));
+      set('verdict', s.face_detected ? s.verdict : 'No se detecta rostro en el fotograma actual',
+          s.known ? 'green' : (s.face_detected ? 'red' : 'amber'));
       set('frames', s.frames_ok + ' ok / ' + s.frames_error + ' err');
     }
     set('latmean', s.paused ? '—' : (s.latency_mean_ms || 0).toFixed(1) + ' ms');
@@ -1102,8 +1257,22 @@ async function tick() {
     ps.textContent = 'fuente: ' + ((s.source && s.source.kind) || '—');
     ps.className = 'pill ' + (running ? 'ok' : 'bad');
     const pv = document.getElementById('pillVerdict');
-    pv.textContent = s.paused ? 'en pausa' : s.verdict;
-    pv.className = 'pill ' + (s.paused ? '' : (s.known ? 'ok' : 'bad'));
+    // CORRECCION 2026-11-14: sin fotograma valido la pildora muestra el motivo,
+    // nunca "sin_rostro" (que afirmaria haber analizado una imagen inexistente).
+    const imgP = s.imagen || {estado: 'sin_imagen'};
+    const msgP = {'sin_imagen': 'esperando imagen',
+                  'frame_invalido': 'fotograma invalido',
+                  'camara_no_disp': 'camara no disponible'};
+    if (s.paused) {
+      pv.textContent = 'en pausa';
+      pv.className = 'pill';
+    } else if (imgP.estado !== 'ok') {
+      pv.textContent = msgP[imgP.estado] || 'esperando imagen';
+      pv.className = 'pill';
+    } else {
+      pv.textContent = s.verdict;
+      pv.className = 'pill ' + (s.known ? 'ok' : 'bad');
+    }
     document.getElementById('pillLat').textContent = s.paused
       ? 'latencia: —'
       : 'latencia: ' + (s.latency_ms || 0).toFixed(1) + ' ms';
@@ -1207,8 +1376,13 @@ function pintarIdle(s) {
   const hint  = document.getElementById('idleHint');
   if (!badge) return;
 
-  const arrancado = (s && s.arrancado === true);
-  const pausado = (s && s.pausado === true);
+  // CORRECCION 2026-11-14 (demo): el estado del panel se deriva del estado
+  // REAL del pipeline (`estado`), no del flag `arrancado`. El flag podia
+  // quedar en True con el hilo muerto y el panel mostraba EN EJECUCION /
+  // INFERENCIA FACIAL: ACTIVA sin que nada estuviera capturando.
+  const estadoReal = (s && s.estado) ? String(s.estado) : 'IDLE';
+  const arrancado = (estadoReal === 'RUNNING') && (s && s.running === true);
+  const pausado = (s && s.paused === true);
   // Bandera global para que el resto del JS sepa si hay proceso activo
   // (SDD-P5.4 Fase F: el sondeo de recursos solo corre si esto es true).
   window.__arrancado = arrancado;
@@ -1242,7 +1416,13 @@ function pintarIdle(s) {
   setv('stCamara', arrancado ? 'ACTIVA' : 'INACTIVA', arrancado ? 'ok' : null);
   setv('stVideo', _videoOn ? 'EN VIVO' : 'OFF', _videoOn ? 'ok' : null);
 
+  // CORRECCION 2026-11-14 (v2): tres estados distintos por modo, para que el
+  // usuario entienda que puede tener el modo ELEGIDO sin estar EN EJECUCION:
+  //   ACTIVA       -> el modo esta seleccionado y el proceso capturando
+  //   SELECCIONADO -> elegido pero sin INICIAR (o la placa aun no arranca)
+  //   INACTIVA     -> no es el modo elegido
   const modo = _modoActivo || 'NINGUNO';
+  const enMarcha = (s && s.modo && s.modo.ejecutando === true);
   const mapa = {
     'INFERENCIA_FACIAL': 'stMdFacialInf',
     'ENTRENAMIENTO_FACIAL': 'stMdFacialTra',
@@ -1250,9 +1430,10 @@ function pintarIdle(s) {
     'ENTRENAMIENTO_EMOCIONAL': 'stMdEmoTra'
   };
   for (const [k, id] of Object.entries(mapa)) {
-    const on = (k === modo) && arrancado;
-    setv(id, on ? 'ACTIVA' : (k.indexOf('ENTRENAMIENTO') === 0 ? 'INACTIVO' : 'INACTIVA'),
-         on ? 'ok' : null);
+    const elegido = (k === modo);
+    if (elegido && enMarcha) setv(id, 'ACTIVA', 'ok');
+    else if (elegido) setv(id, 'SELECCIONADO (sin iniciar)', 'warn');
+    else setv(id, k.indexOf('ENTRENAMIENTO') === 0 ? 'INACTIVO' : 'INACTIVA', null);
   }
 
   // Flash: se distingue ORDEN, LOGICO y FISICO. Nunca se afirma lo fisico.
@@ -1340,6 +1521,41 @@ _config: dict = {}
 _network_ip: dict = {"ip": ""}
 
 
+def _pipeline_en_marcha() -> bool:
+    """Estado REAL del hilo de inferencia, frente al flag `_arrancado`.
+
+    El flag `_arrancado` solo cambia via /api/resume (->True) y /api/stop
+    (->False). Pero el hilo del pipeline puede terminar por si solo: si la
+    camara agota los reintentos (ver pipeline._run) o si el bucle exterior
+    sale, el hilo muere y `state.running` queda False SIN que pase por
+    /api/stop. En ese caso `_arrancado` quedaria obsoleto (True) y el panel
+    mostraria RUNNING aunque nada este capturando.
+
+    Aqui se concilia: se considera "en marcha" solo si el hilo existe, sigue
+    vivo **y** el pipeline dice que esta corriendo. Cualquier otra combinacion
+    es un estado real parado, aunque el flag diga lo contrario.
+    """
+    hilo = getattr(_pipeline, "_thread", None)
+    return bool(
+        hilo is not None
+        and hilo.is_alive()
+        and _pipeline is not None
+        and _pipeline.state.running
+    )
+
+
+def _reconciliar_arrancado() -> None:
+    """Alinea el flag `_arrancado` con el estado real del pipeline.
+
+    Si el hilo murio por si solo (camara fallida) pero `_arrancado` quedo en
+    True, lo devolvemos a False para que el panel vuelva a coherencia (IDLE /
+    ningun boton encendido) y /api/resume pueda arrancar de nuevo.
+    """
+    global _arrancado
+    if _pipeline is not None and not _pipeline_en_marcha():
+        _arrancado = False
+
+
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
     return HTMLResponse(INDEX_HTML)
@@ -1350,19 +1566,91 @@ def api_status() -> JSONResponse:
     if _pipeline is None:
         return JSONResponse({"running": False, "last_error": "pipeline no iniciado"},
                             status_code=503)
+    _reconciliar_arrancado()
     snap = _pipeline.snapshot()
     # SDD-P5.4: se distingue el estado del HILO de la maquina de estados.
     #   arrancado=False, estado=IDLE  -> reposo real, nada capturando
+    # El flag se concilia recien con el estado real del hilo, de modo que un
+    # hilo que murio por fallo de camara tambien refleja IDLE (coherencia).
     snap["arrancado"] = _arrancado
-    snap["estado"] = "RUNNING" if _arrancado else "IDLE"
+    snap["estado"] = "RUNNING" if _pipeline_en_marcha() else "IDLE"
     # Mientras el pipeline NO corre, no hay modo elegido. El pipeline conserva
     # internamente su modo por defecto para no tocar su logica, pero la web
     # debe mostrar que no hay nada seleccionado (ningun boton encendido).
-    if not _arrancado and isinstance(snap.get("modo"), dict):
-        snap["modo"]["activo"] = "NINGUNO"
-        snap["modo"]["etiqueta"] = "Ninguno"
-        snap["modo"]["descripcion"] = "Ningun proceso activo."
+    # CORRECCION 2026-11-14 (v2): se distingue el MODO SELECCIONADO del PROCESO
+    # EN MARCHA. Antes, si el pipeline no corria, se forzaba "NINGUNO" y el
+    # usuario no veia el modo que acababa de elegir: parecia que su clic no
+    # hacia nada (visto en la trazabilidad T1). Ahora:
+    #   modo.activo    = lo que el usuario selecciono (se conserve o no corriendo)
+    #   modo.ejecutando= True solo si el proceso esta realmente en marcha
+    # Asi el panel puede decir "Inferencia facial: SELECCIONADO (sin iniciar)".
+    if isinstance(snap.get("modo"), dict):
+        snap["modo"]["ejecutando"] = _pipeline_en_marcha()
+        if not _pipeline_en_marcha() and snap["modo"].get("activo") == "NINGUNO":
+            snap["modo"]["etiqueta"] = "Ninguno"
+            snap["modo"]["descripcion"] = "Ningun modo seleccionado."
+    # =====================================================================
+    #  CORRECCION 2026-11-14 (demo): estado de imagen EXPLICITO.
+    # =====================================================================
+    # El requisito exige NO afirmar "sin rostro" cuando no hay fotograma
+    # valido. El veredicto del pipeline ("sin_rostro") solo tiene sentido si
+    # existe una imagen real y decodificada. Aqui se publica el estado de
+    # imagen para que la UI muestre el mensaje correcto:
+    #   sin_imagen      -> "Esperando imagen de camara"
+    #   frame_invalido  -> "Fotograma invalido"
+    #   camara_no_disp  -> "Camara no disponible"
+    #   ok              -> se puede hablar de rostro (si/no)
+    img = _estado_imagen(snap)
+    snap["imagen"] = img
+    if img["estado"] != "ok":
+        # Sin fotograma valido el veredicto NO es "sin rostro": es el motivo.
+        snap["verdict"] = img["estado"]
+        snap["face_detected"] = False
+        snap["known"] = False
+        snap["distance"] = None
+    snap["led"] = _led_real()
     return JSONResponse(snap)
+
+
+def _led_real() -> bool | None:
+    """Estado del LED de la placa. None = no se puede confirmar.
+
+    CORRECCION 2026-11-14 (demo): antes se devolvia el valor del pipeline
+    (`state.led`), que podia quedar en True residual y hacer creer que el LED
+    estaba encendido. Ahora, si no hay dato real, se informa None (sin datos)
+    en vez de inventar un estado.
+    """
+    if _pipeline is None:
+        return None
+    try:
+        v = _pipeline.state.led
+    except Exception:
+        return None
+    return v if isinstance(v, bool) else None
+
+
+def _estado_imagen(snap: dict) -> dict:
+    """Clasifica el estado de la imagen segun datos REALES del pipeline."""
+    if not _pipeline_en_marcha():
+        return {"estado": "sin_imagen", "detalle": "Proceso detenido (IDLE)."}
+    src = snap.get("source") or {}
+    frames_ok = int(snap.get("frames_ok") or 0)
+    frames_err = int(snap.get("frames_error") or 0)
+    if snap.get("stopped_after_attempts"):
+        return {"estado": "camara_no_disp",
+                "detalle": snap.get("alert") or "La camara no respondio."}
+    if frames_ok <= 0:
+        if frames_err > 0:
+            return {"estado": "sin_imagen",
+                    "detalle": "Aun no se ha recibido ningun fotograma valido."}
+        return {"estado": "sin_imagen", "detalle": "Esperando primer fotograma."}
+    if not src.get("kind") or src.get("kind") == "none":
+        return {"estado": "camara_no_disp", "detalle": "Sin fuente de camara."}
+    if src.get("frames", 0) > 0 and src.get("frames_corrupt", 0) > 0 and frames_ok <= 1:
+        # Solo se recibieron fotogramas corruptos desde el ultimo valido.
+        return {"estado": "frame_invalido",
+                "detalle": "El ultimo fotograma no se pudo decodificar."}
+    return {"estado": "ok", "detalle": f"{frames_ok} fotograma(s) valido(s)."}
 
 
 @app.get("/api/events")
@@ -1406,6 +1694,9 @@ def api_resume() -> JSONResponse:
     global _arrancado
     if _pipeline is None:
         return JSONResponse({"error": "pipeline no iniciado"}, status_code=503)
+    # Conciliar: si el flag quedo obsoleto (True) pero el hilo en realidad NO
+    # corre (murio por fallo de camara), tratarlo como un arranque en fresco.
+    _reconciliar_arrancado()
     arrancado_ahora = False
     if not _arrancado:
         _pipeline.start()
@@ -1436,20 +1727,34 @@ def api_stop() -> JSONResponse:
     global _arrancado
     if _pipeline is None:
         return JSONResponse({"error": "pipeline no iniciado"}, status_code=503)
-    # 1) Orden explicita de apagar el LED (unica ruta de escritura).
+    # 1) Orden explicita de apagar el flash (unica ruta de escritura).
     aviso_led = ""
+    led_ok = False
     try:
-        from src.web.network_state import esp32_led as _led_off, find_esp32_ip
-        ip = find_esp32_ip() or ""
+        from src.web.network_state import esp32_led as _led_off
+        ip = _ip_esp32()
         if ip:
-            _led_off(ip, False)
+            r_led = _led_off(ip, False)
+            led_ok = bool(r_led.get("ok")) and r_led.get("led") is False
+            if not led_ok:
+                aviso_led = r_led.get("detail") or "no se pudo confirmar el apagado"
+        else:
+            aviso_led = "sin IP de la ESP32: apagado no verificado"
     except Exception as exc:
         aviso_led = f"no se pudo confirmar el apagado del LED: {type(exc).__name__}"
     # 2) Parar el pipeline.
     _pipeline.stop()
     _arrancado = False
+    # CORRECCION 2026-11-14 (demo): DETENER vuelve a modo NINGUNO para que el
+    # panel no muestre ningun modo activo y el sistema quede en reposo real.
+    try:
+        _pipeline.set_modo("NINGUNO")
+    except Exception:
+        pass
     with _pipeline._lock:
-        _pipeline.state.led = False
+        # Solo se afirma "apagado" si la placa lo confirmo; si no, queda
+        # como desconocido (None) para que la web muestre NO VERIFICADO.
+        _pipeline.state.led = False if led_ok else None
     try:
         from src.web import bitacora as _b
         _b.log("process_stopped", component="proceso", level="INFO", flush=True,
@@ -1487,13 +1792,60 @@ def api_network() -> JSONResponse:
     return JSONResponse(snap)
 
 
+def _ip_esp32() -> str:
+    """IP de la ESP32-CAM para hablar con la placa.
+
+    CORRECCION 2026-11-14: antes solo se miraba `_network_ip` (que rellena el
+    descubrimiento) y el `--device-ip`. Con el pipeline en IDLE el
+    descubrimiento no corre, asi que `_network_ip` quedaba vacio y el boton
+    del LED respondia "No se conoce la IP" aunque la placa estuviera
+    accesible. Ahora se prueban, en orden: la IP conocida, la URL Wi-Fi
+    configurada y las IPs pasadas por linea de comandos.
+    """
+    ip = _network_ip.get("ip", "")
+    if ip:
+        return ip
+    # De la URL Wi-Fi configurada (--wifi-url http://IP/mjpeg)
+    wurl = (_config.get("wifi_url") or "")
+    if wurl:
+        try:
+            from urllib.parse import urlparse
+            host = urlparse(wurl).hostname or ""
+            if host:
+                _network_ip["ip"] = host
+                return host
+        except Exception:
+            pass
+    for cand in (_config.get("device_ip") or []):
+        if cand:
+            _network_ip["ip"] = cand
+            return cand
+    # Ultimo recurso: la IP que el pipeline tenga del descubrimiento.
+    try:
+        if _pipeline is not None:
+            st = _pipeline.snapshot()
+            dev = st.get("device") or {}
+            if dev.get("ip"):
+                _network_ip["ip"] = dev["ip"]
+                return dev["ip"]
+    except Exception:
+        pass
+    return ""
+
+
 @app.post("/api/led")
 def api_led(payload: dict | None = None) -> JSONResponse:
-    """Enciende o apaga el LED de la ESP32-CAM (GPIO4).
+    """Enciende o apaga el flash GPIO4 de la ESP32-CAM.
 
-    Usa la API autenticada de la placa. El token nunca sale al navegador.
+    Usa la API autenticada del firmware dual: GET /api/control?led=0|1 con
+    Authorization: Bearer. El firmware responde {accepted, applied:{led}}.
+
+    CORRECCION 2026-11-14: se VERIFICA que la placa confirme el estado pedido.
+    Si no confirma (timeout, 401, respuesta incoherente), se devuelve
+    ok=False y la web muestra NO VERIFICADO en vez de afirmar un estado que
+    nadie ha comprobado.
     """
-    from src.web.network_state import esp32_led
+    from src.web.network_state import esp32_led, esp32_status
     from src.web.secrets_local import has_token
 
     on = None
@@ -1503,29 +1855,60 @@ def api_led(payload: dict | None = None) -> JSONResponse:
         return JSONResponse({"error": "falta 'on' (true|false)"}, status_code=400)
     if not has_token():
         return JSONResponse(
-            {"ok": False, "detail": "Falta DEVICE_TOKEN en config/secrets.h"},
+            {"ok": False, "verificado": False,
+             "detail": "Falta DEVICE_TOKEN en config/secrets.h"},
             status_code=503)
 
-    ip = _network_ip.get("ip", "") or (_config.get("device_ip") or [""])[0]
+    ip = _ip_esp32()
     if not ip:
         return JSONResponse(
-            {"ok": False, "detail": "No se conoce la IP de la ESP32-CAM. "
-                                    "Pulsa 'Re-escanear red'."},
+            {"ok": False, "verificado": False,
+             "detail": "No se conoce la IP de la ESP32-CAM. "
+                       "Arranca con --wifi-url http://<ip>/mjpeg "
+                       "o pulsa 'Re-escanear red'."},
             status_code=503)
+
     result = esp32_led(ip, on)
-    # Reflejar el cambio INMEDIATAMENTE en el estado, sin esperar al sondeo
-    # de 20 s: si no, la web muestra el valor viejo y parece que el boton
-    # no funciona aunque la placa ya obedecio (visto 2026-11-13).
-    if result.get("ok") and _pipeline is not None:
+    result["verificado"] = False
+    result["ip"] = ip
+
+    # --- Verificacion posterior: la placa informa del estado REAL ---------
+    # applied.led ya viene del firmware; se confirma ademas leyendo
+    # /api/status para descartar que una orden posterior lo haya revertido.
+    if result.get("ok"):
+        st = esp32_status(ip, timeout=4.0)
+        if st.get("reachable"):
+            led_real = st.get("led")
+            result["led"] = led_real
+            result["verificado"] = (led_real == on)
+            if not result["verificado"]:
+                result["ok"] = False
+                result["detail"] = (
+                    f"la placa respondio pero su estado es "
+                    f"{'encendido' if led_real else 'apagado'}, no el pedido")
+            else:
+                result["detail"] = ("flash apagado y confirmado" if not on
+                                    else "flash encendido y confirmado")
+        else:
+            # Respondio a la orden pero no se pudo releer el estado.
+            result["verificado"] = False
+            result["detail"] = ("orden aceptada por la placa, estado no "
+                                "reconfirmado (la placa no respondio a la "
+                                "lectura)")
+
+    # Reflejar en el estado interno SOLO lo que la placa confirmo.
+    if _pipeline is not None:
         with _pipeline._lock:
-            _pipeline.state.led = result.get("led")
-    # SDD-P5.4 Fase E: registrar la ORDEN y el estado logico.
-    # El estado FISICO no se puede confirmar desde aqui: queda NOT_VERIFIED.
+            _pipeline.state.led = (result.get("led")
+                                   if result.get("verificado") else None)
+
+    # Bitacora: se registra la ORDEN y lo que la placa confirmo.
     try:
         from src.web import bitacora as _b
         _b.log("flash_on_requested" if on else "flash_off_requested",
                component="iluminacion", level="INFO", flush=True,
-               **_b.estado_flash(on, result.get("led")))
+               **_b.estado_flash(on, result.get("led")
+                                 if result.get("verificado") else None))
     except Exception:
         pass
     return JSONResponse(result, status_code=200)
@@ -1533,15 +1916,24 @@ def api_led(payload: dict | None = None) -> JSONResponse:
 
 @app.get("/api/led")
 def api_led_state() -> JSONResponse:
-    """Estado actual del LED leido de la placa."""
+    """Estado actual del flash leido de la PLACA (no del estado interno).
+
+    CORRECCION 2026-11-14: usa la resolucion robusta de IP y devuelve
+    verificado=False cuando la placa no responde, para que la web muestre
+    NO VERIFICADO en lugar de afirmar un estado no comprobado.
+    """
     from src.web.network_state import esp32_status
-    ip = _network_ip.get("ip", "") or (_config.get("device_ip") or [""])[0]
+    ip = _ip_esp32()
     if not ip:
-        return JSONResponse({"led": None, "detail": "sin IP"})
+        return JSONResponse({"led": None, "verificado": False,
+                             "detail": "sin IP de la ESP32-CAM"})
     st = esp32_status(ip, timeout=4.0)
     if not st.get("reachable"):
-        return JSONResponse({"led": None, "detail": st.get("detail", "sin respuesta")})
-    return JSONResponse({"led": st.get("led"), "ip": ip})
+        return JSONResponse({"led": None, "verificado": False, "ip": ip,
+                             "detail": st.get("detail", "la placa no responde")})
+    led = st.get("led")
+    return JSONResponse({"led": led, "verificado": led in (True, False),
+                         "ip": ip})
 
 
 @app.post("/api/reboot")

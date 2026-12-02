@@ -28,3 +28,5 @@
 {"ts":"2026-11-14T00:44:08.3061283-05:00","kind":"servidor_reutilizado","detail":"ya respondia HTTP 200","origin":"SOFTWARE_ONLY","instance_id":"USB\\VID_0403&PID_6001\\A5069RR4","com":"COM11","server":true,"browser":false}
 {"ts":"2026-11-14T00:44:08.3969332-05:00","kind":"navegador_abierto","detail":"http://127.0.0.1:8000/","origin":"SOFTWARE_ONLY","instance_id":"USB\\VID_0403&PID_6001\\A5069RR4","com":"COM11","server":true,"browser":true}
 {"ts":"2026-11-14T00:53:58.4930325-05:00","kind":"ftdi_desconectado","detail":"dispositivo retirado; servidor se mantiene","origin":"SOFTWARE_ONLY","instance_id":"USB\\VID_0403&PID_6001\\A5069RR4","com":"COM11","server":true,"browser":true}
+{"ts":"2026-11-14T02:06:54.8010950-05:00","kind":"ftdi_conectado","detail":"FTDI detectado: COM_SIM","origin":"SIMULATED","instance_id":"SIMULADO\\VID_0403+PID_6001+SIM0001\\0000","com":"COM_SIM","server":true,"browser":false}
+{"ts":"2026-11-14T02:06:54.8352944-05:00","kind":"servidor_reutilizado","detail":"ya respondia HTTP 200","origin":"SOFTWARE_ONLY","instance_id":"SIMULADO\\VID_0403+PID_6001+SIM0001\\0000","com":"COM_SIM","server":true,"browser":false}

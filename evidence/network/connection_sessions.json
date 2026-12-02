@@ -1,203 +1,90 @@
 {
-  "updated": "2026-11-14T00:47:33-05:00",
-  "sessions": [
-    {
-      "source": "usb",
-      "started": "2026-11-14T00:37:18-05:00",
-      "ended": "2026-11-14T00:47:33-05:00",
-      "duration_s": 615.7,
-      "duration_human": "10 min 15 s",
-      "frames": 151,
-      "ip": "192.168.1.94",
-      "rssi": -62
-    }
-  ],
+  "updated": "2026-11-14T11:27:47-05:00",
+  "sessions": [],
   "attempts": [
     {
-      "at": "2026-11-13T23:32:38-05:00",
+      "at": "2026-11-14T11:05:11-05:00",
       "attempt": 1,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+      "total": 3,
+      "error": "No se pudo abrir el stream Wi-Fi http://192.168.1.94/mjpeg: URLError: <urlopen error timed out>. Verifica que la ESP32 tenga firmware/esp32cam_wifi y este en la misma red."
     },
     {
-      "at": "2026-11-13T23:32:46-05:00",
+      "at": "2026-11-14T11:05:29-05:00",
       "attempt": 2,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-13T23:32:54-05:00",
+      "at": "2026-11-14T11:05:47-05:00",
       "attempt": 3,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-13T23:33:02-05:00",
+      "at": "2026-11-14T11:06:35-05:00",
       "attempt": 4,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-13T23:33:10-05:00",
-      "attempt": 5,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:33:18-05:00",
-      "attempt": 6,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:33:26-05:00",
-      "attempt": 7,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:33:34-05:00",
-      "attempt": 8,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:33:42-05:00",
-      "attempt": 9,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:33:50-05:00",
-      "attempt": 10,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:34:09-05:00",
+      "at": "2026-11-14T11:23:26-05:00",
       "attempt": 1,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-13T23:34:17-05:00",
+      "at": "2026-11-14T11:23:46-05:00",
       "attempt": 2,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-13T23:34:25-05:00",
+      "at": "2026-11-14T11:24:07-05:00",
       "attempt": 3,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-13T23:34:33-05:00",
+      "at": "2026-11-14T11:25:08-05:00",
       "attempt": 4,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-13T23:34:41-05:00",
-      "attempt": 5,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:34:49-05:00",
-      "attempt": 6,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:34:57-05:00",
-      "attempt": 7,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:35:05-05:00",
-      "attempt": 8,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:35:13-05:00",
-      "attempt": 9,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:35:21-05:00",
-      "attempt": 10,
-      "total": 10,
-      "error": "Sin fuente: ni USB enumerado ni Wi-Fi configurado. USB COM11: ausente"
-    },
-    {
-      "at": "2026-11-13T23:52:15-05:00",
+      "at": "2026-11-14T11:25:34-05:00",
       "attempt": 1,
-      "total": 10,
-      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-13T23:53:02-05:00",
-      "attempt": 3,
-      "total": 10,
-      "error": "La camara no inicializo en 6 intentos (fallo intermitente conocido). Ultimo error: La ESP32 no pudo inicializar la cámara. Revisa alimentación/cable; si persiste, desconecta y reconecta el USB (sin to"
-    },
-    {
-      "at": "2026-11-13T23:53:42-05:00",
-      "attempt": 4,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-13T23:54:39-05:00",
-      "attempt": 5,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-14T00:37:45-05:00",
-      "attempt": 1,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-14T00:43:11-05:00",
+      "at": "2026-11-14T11:25:52-05:00",
       "attempt": 2,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-14T00:43:52-05:00",
-      "attempt": 4,
-      "total": 10,
-      "error": "lectura: SerialException: ClearCommError failed (PermissionError(13, 'Acceso denegado.', None, 5))"
+      "at": "2026-11-14T11:26:15-05:00",
+      "attempt": 3,
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-14T00:44:57-05:00",
-      "attempt": 6,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
+      "at": "2026-11-14T11:27:07-05:00",
+      "attempt": 1,
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-14T00:46:03-05:00",
-      "attempt": 8,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
+      "at": "2026-11-14T11:27:29-05:00",
+      "attempt": 2,
+      "total": 3,
+      "error": "http://192.168.1.94/mjpeg abierto pero no entrego ningun JPEG valido. Verifica que la camara de la ESP32 inicializo (revisa /api/status -> camera.initialized)."
     },
     {
-      "at": "2026-11-14T00:47:02-05:00",
-      "attempt": 9,
-      "total": 10,
-      "error": "lectura: Timeout esperando JPEG_BEGIN"
-    },
-    {
-      "at": "2026-11-14T00:47:33-05:00",
-      "attempt": 10,
-      "total": 10,
-      "error": "lectura: TypeError: byref() argument 1 must be _ctypes._CData, not None"
+      "at": "2026-11-14T11:27:47-05:00",
+      "attempt": 3,
+      "total": 3,
+      "error": "No se pudo abrir el stream Wi-Fi http://192.168.1.94/mjpeg: TimeoutError: timed out. Verifica que la ESP32 tenga firmware/esp32cam_wifi y este en la misma red."
     }
   ]
 }

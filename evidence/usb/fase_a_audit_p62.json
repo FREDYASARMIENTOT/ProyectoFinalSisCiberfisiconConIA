@@ -1,0 +1,42 @@
+{
+  "fase": "A",
+  "mision": "SDD-P6.2",
+  "generado": "2026-11-14T01:52:00.6639121-05:00",
+  "veredicto": "AUTOSTART OPERATIVO; 2 defectos y 1 fragilidad identificados",
+  "supervisor": {
+    "pid": 23432,
+    "inicio": "2026-11-14T00:42:50",
+    "script": "D:\\Proyectos\\ProyectoFinalSisCiberfisiconConIA\\scripts\\usb_autostart.ps1"
+  },
+  "tarea_planificada": {
+    "nombre": "ESP32CAM_USB_Autostart",
+    "estado": "En ejecucion",
+    "logon": "InteractiveToken",
+    "multiples": "IgnoreNew",
+    "execution_time_limit": "PT0S",
+    "restart_on_failure": "Count=2 Interval=PT1M"
+  },
+  "servidor": {
+    "url": "http://127.0.0.1:8000/",
+    "health": "HTTP 200 (91ms)",
+    "modo": "IDLE",
+    "arrancado": false,
+    "running": false,
+    "inferencia": "NINGUNA",
+    "led": null,
+    "camara": false,
+    "cadena": "servir.py(PID 13036, 4MB) -> uvicorn(PID 7912, 74MB) @127.0.0.1:8000"
+  },
+  "ftdi": {
+    "instance_id": "USB\\VID_0403&PID_6001\\A5069RR4",
+    "com": "COM11",
+    "deteccion": "PnP-only"
+  },
+  "defectos": [
+    "server=false en eventos que en realidad reutilizaron un servidor sano (Write-Event usa $script:ServerAlive de la iteracion, no el resultado de la sonda del branch)",
+    "race de arranque: la decision reutilizar/lanzar depende de UNA sonda Test-WebApp; si uvicorn va lento se relanza (ovservados servidor_arrancado PID 21404 y 19140)"
+  ],
+  "fragilidad": "Get-CimInstance y Get-NetTCPConnection se cuelgan en este sandbox; son las llamadas que en un arranque en frio pueden dejar al supervisor lento o congelado",
+  "seguridad_sdd_p53": true,
+  "origen": "HARDWARE_VERIFIED"
+}
